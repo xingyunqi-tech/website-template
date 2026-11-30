@@ -1,0 +1,33 @@
+// 业务枚举集中定义。
+// drizzle schema 字段为 varchar，值域不在 DB 层约束；
+// zod schema、admin Select、Tag 颜色 / Label 都从这里派生，避免漂移。
+
+export const LEAD_SOURCES = ['contact'] as const;
+export type LeadSource = (typeof LEAD_SOURCES)[number];
+export const LEAD_SOURCE_LABELS: Record<LeadSource, string> = {
+  contact: '联系我们',
+};
+export const LEAD_SOURCE_TAG_COLORS: Record<LeadSource, string> = {
+  contact: 'purple',
+};
+
+export const LEAD_STATUSES = ['new', 'following', 'closed'] as const;
+export type LeadStatus = (typeof LEAD_STATUSES)[number];
+export const LEAD_STATUS_LABELS: Record<LeadStatus, string> = {
+  new: '新建',
+  following: '跟进中',
+  closed: '已关闭',
+};
+export const LEAD_STATUS_BADGE_COLORS: Record<LeadStatus, string> = {
+  new: 'blue',
+  following: 'orange',
+  closed: 'default',
+};
+
+// 把 enum 数组转成 antd Select options
+export function toSelectOptions<T extends string>(
+  values: readonly T[],
+  labels: Record<T, string>,
+): { value: T; label: string }[] {
+  return values.map((v) => ({ value: v, label: labels[v] }));
+}

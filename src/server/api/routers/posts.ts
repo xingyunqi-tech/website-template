@@ -1,0 +1,152 @@
+import { TRPCError } from '@trpc/server';
+import { and, desc, eq, sql } from 'drizzle-orm';
+import { z } from 'zod';
+import { posts } from '@/server/db/schema';
+import { assertUpdated } from '@/server/db/utils';
+import { deleteFileIfChanged } from '@/server/services/storage';
+import { adminProcedure, createTRPCRouter, publicProcedure } from '../trpc';
+
+const postWriteSchema = z.object({
+  title: z.string().min(1).max(512),
+  publishedAt: z.date(),
+  content: z.string().max(50_000).nullish(),
+  coverImage: z.string().nullable().optional(),
+  isPublished: z.boolean().default(false),
+});
+
+export const postsRouter = createTRPCRouter({
+  list: publicProcedure
+    .input(z.object({ year: z.number().int().min(1900).max(2100).optional() }))
+    .query(async ({ input, ctx }) => {
+      return ctx.db
+        .select()
+        .from(posts)
+        .where(
+          input.year
+            ? and(
+                eq(posts.isPublished, true),
+                sql<boolean>`extract(year from ${posts.publishedAt})::int = ${input.year}`,
+              )
+            : eq(posts.isPublished, true),
+        )
+        .orderBy(desc(posts.publishedAt));
+    }),
+
+  getById: publicProcedure
+    .input(z.object({ id: z.number().int().positive().max(2_147_483_647) }))
+    .query(async ({ input, ctx }) => {
+      const [row] = await ctx.db
+        .select()
+        .from(posts)
+        .where(and(eq(posts.id, input.id), eq(posts.isPublished, true)))
+        .limit(1);
+      if (!row) throw new TRPCError({ code: 'NOT_FOUND' });
+      return row;
+    }),
+
+  availableYears: publicProcedure.query(async ({ ctx }) => {
+    // Postgres 要求 SELECT DISTINCT 的 ORDER BY 表达式必须出现在 select 列表中，
+    // 因此 orderBy 这里必须复用 select 中带 ::int cast 的同一表达式
+    const yearExpr = sql<number>`extract(year from ${posts.publishedAt})::int`;
+    const rows = await ctx.db
+      .selectDistinct({ year: yearExpr })
+      .from(posts)
+      .where(eq(posts.isPublished, true))
+      .orderBy(desc(yearExpr));
+    return rows.map((r) => r.year);
+  }),
+
+  adminList: adminProcedure
+    .input(
+      z
+        .object({
+          page: z.number().int().min(1).default(1),
+          pageSize: z.number().int().min(1).max(100).default(20),
+        })
+        .default({ page: 1, pageSize: 20 }),
+    )
+    .query(async ({ input, ctx }) => {
+      const { page, pageSize } = input;
+      const offset = (page - 1) * pageSize;
+      const [rows, total] = await Promise.all([
+        ctx.db
+          .select()
+          .from(posts)
+          .orderBy(desc(posts.publishedAt))
+          .limit(pageSize)
+          .offset(offset),
+        ctx.db.$count(posts),
+      ]);
+      return { items: rows, total, page, pageSize };
+    }),
+
+  adminGet: adminProcedure
+    .input(z.object({ id: z.number().int() }))
+    .query(async ({ input, ctx }) => {
+      const [row] = await ctx.db
+        .select()
+        .from(posts)
+        .where(eq(posts.id, input.id))
+        .limit(1);
+      if (!row) throw new TRPCError({ code: 'NOT_FOUND' });
+      return row;
+    }),
+
+  adminCreate: adminProcedure
+    .input(postWriteSchema)
+    .mutation(async ({ input, ctx }) => {
+      const [row] = await ctx.db
+        .insert(posts)
+        .values(input)
+        .returning({ id: posts.id });
+      return row;
+    }),
+
+  adminUpdate: adminProcedure
+    .input(z.object({ id: z.number().int() }).merge(postWriteSchema))
+    .mutation(async ({ input, ctx }) => {
+      const { id, ...data } = input;
+      const [before] = await ctx.db
+        .select({ coverImage: posts.coverImage })
+        .from(posts)
+        .where(eq(posts.id, id))
+        .limit(1);
+      const result = await ctx.db
+        .update(posts)
+        .set(data)
+        .where(eq(posts.id, id))
+        .returning({ id: posts.id });
+      assertUpdated(result);
+      deleteFileIfChanged(before?.coverImage, data.coverImage);
+      return { success: true };
+    }),
+
+  adminDelete: adminProcedure
+    .input(z.object({ id: z.number().int() }))
+    .mutation(async ({ input, ctx }) => {
+      const [before] = await ctx.db
+        .select({ coverImage: posts.coverImage })
+        .from(posts)
+        .where(eq(posts.id, input.id))
+        .limit(1);
+      const result = await ctx.db
+        .delete(posts)
+        .where(eq(posts.id, input.id))
+        .returning({ id: posts.id });
+      assertUpdated(result);
+      deleteFileIfChanged(before?.coverImage, null);
+      return { success: true };
+    }),
+
+  adminTogglePublish: adminProcedure
+    .input(z.object({ id: z.number().int(), isPublished: z.boolean() }))
+    .mutation(async ({ input, ctx }) => {
+      const result = await ctx.db
+        .update(posts)
+        .set({ isPublished: input.isPublished })
+        .where(eq(posts.id, input.id))
+        .returning({ id: posts.id });
+      assertUpdated(result);
+      return { success: true };
+    }),
+});
