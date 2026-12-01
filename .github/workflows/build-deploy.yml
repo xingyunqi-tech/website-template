@@ -10,6 +10,7 @@
 #     ALIYUN_HOST  / ALIYUN_USER  / ALIYUN_PATH  / ALIYUN_SSH_KEY
 #     AWS_HOST     / AWS_USER     / AWS_PATH     / AWS_SSH_KEY
 #     TENCENT_HOST / TENCENT_USER / TENCENT_PATH / TENCENT_SSH_KEY
+#     ALIYUN_PORT / AWS_PORT / TENCENT_PORT（可选，SSH 端口，默认 22）
 #     TENCENT_TCR_PASSWORD（TCR 个人版登录密码，阿里云与腾讯云部署共用）
 #   在 Settings → Secrets and variables → Actions → Variables 中配置仓库级 Variables:
 #     TENCENT_TCR_REGISTRY（如 ccr.ccs.tencentyun.com）
@@ -118,7 +119,8 @@ jobs:
     name: Build & Push
     needs: prepare
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # 首次向 TCR 跨境推送全部镜像层耗时较长
+    timeout-minutes: 60
     permissions:
       contents: read
       packages: write
@@ -257,6 +259,7 @@ jobs:
       enable_https: false
     secrets:
       HOST: ${{ secrets.ALIYUN_HOST }}
+      PORT: ${{ secrets.ALIYUN_PORT }}
       USER: ${{ secrets.ALIYUN_USER }}
       DEPLOY_PATH: ${{ secrets.ALIYUN_PATH }}
       SSH_KEY: ${{ secrets.ALIYUN_SSH_KEY }}
@@ -281,6 +284,7 @@ jobs:
       enable_https: true
     secrets:
       HOST: ${{ secrets.AWS_HOST }}
+      PORT: ${{ secrets.AWS_PORT }}
       USER: ${{ secrets.AWS_USER }}
       DEPLOY_PATH: ${{ secrets.AWS_PATH }}
       SSH_KEY: ${{ secrets.AWS_SSH_KEY }}
@@ -304,6 +308,7 @@ jobs:
       enable_https: false
     secrets:
       HOST: ${{ secrets.TENCENT_HOST }}
+      PORT: ${{ secrets.TENCENT_PORT }}
       USER: ${{ secrets.TENCENT_USER }}
       DEPLOY_PATH: ${{ secrets.TENCENT_PATH }}
       SSH_KEY: ${{ secrets.TENCENT_SSH_KEY }}
