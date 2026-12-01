@@ -554,7 +554,7 @@ function SchemaFields({
   );
 }
 
-function SchemaForm({
+export function SchemaForm({
   schema,
   value,
   onChange,

@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  DownOutlined,
   FileTextOutlined,
   FormOutlined,
   GlobalOutlined,
@@ -11,7 +12,17 @@ import {
   SettingOutlined,
 } from '@ant-design/icons';
 import type { MenuProps } from 'antd';
-import { App, Button, Dropdown, Layout, Menu, Tooltip, theme } from 'antd';
+import {
+  App,
+  Avatar,
+  Button,
+  Dropdown,
+  Layout,
+  Menu,
+  Tooltip,
+  Typography,
+  theme,
+} from 'antd';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -39,6 +50,20 @@ const MENU_ITEMS: MenuProps['items'] = [
   },
 ];
 
+const PAGE_TITLES: Record<string, string> = {
+  '/admin/posts': '文章',
+  '/admin/leads': '用户咨询',
+  '/admin/audit-logs': '审计日志',
+  '/admin/setting': '门户设置',
+};
+
+function getPageTitle(pathname: string): string {
+  const match = Object.keys(PAGE_TITLES).find(
+    (key) => pathname === key || pathname.startsWith(`${key}/`),
+  );
+  return match ? (PAGE_TITLES[match] ?? '') : '';
+}
+
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const { modal } = App.useApp();
   const pathname = usePathname();
@@ -52,8 +77,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     SITE_NAME_FALLBACK,
   );
   const {
-    token: { colorBgContainer },
+    token: { colorBgContainer, colorPrimary, colorBorderSecondary },
   } = theme.useToken();
+  const pageTitle = getPageTitle(pathname);
+  const userLabel = session?.user?.email ?? session?.user?.name ?? '';
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
@@ -87,7 +114,44 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             }}
           >
             {!collapsed && (
-              <span style={{ fontWeight: 600, fontSize: 16 }}>{siteName}</span>
+              <span
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 10,
+                  minWidth: 0,
+                }}
+              >
+                <span
+                  aria-hidden
+                  style={{
+                    display: 'inline-flex',
+                    flexShrink: 0,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    width: 28,
+                    height: 28,
+                    borderRadius: 8,
+                    background: colorPrimary,
+                    color: '#fff',
+                    fontWeight: 700,
+                    fontSize: 14,
+                  }}
+                >
+                  {siteName.slice(0, 1).toUpperCase()}
+                </span>
+                <span
+                  style={{
+                    overflow: 'hidden',
+                    fontWeight: 600,
+                    fontSize: 16,
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {siteName}
+                </span>
+              </span>
             )}
             <Button
               icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
@@ -154,11 +218,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             padding: '0 24px',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'flex-end',
-            borderBottom: '1px solid #f0f0f0',
+            justifyContent: 'space-between',
+            borderBottom: `1px solid ${colorBorderSecondary}`,
             height: 64,
           }}
         >
+          <Typography.Text strong style={{ fontSize: 16 }}>
+            {pageTitle}
+          </Typography.Text>
           {session?.user && (
             <Dropdown
               menu={{
@@ -184,8 +251,21 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               }}
               trigger={['hover']}
             >
-              <span style={{ color: '#666', fontSize: 14, cursor: 'pointer' }}>
-                {session.user.email ?? session.user.name}
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  color: '#555',
+                  fontSize: 14,
+                  cursor: 'pointer',
+                }}
+              >
+                <Avatar size={28} style={{ background: colorPrimary }}>
+                  {userLabel.slice(0, 1).toUpperCase()}
+                </Avatar>
+                {userLabel}
+                <DownOutlined style={{ fontSize: 10, color: '#999' }} />
               </span>
             </Dropdown>
           )}

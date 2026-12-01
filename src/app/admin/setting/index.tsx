@@ -1,14 +1,37 @@
 'use client';
 
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { App, Button, Card, Radio, Space, Spin, Tooltip } from 'antd';
+import {
+  Anchor,
+  App,
+  Button,
+  Card,
+  Radio,
+  Space,
+  Spin,
+  Tag,
+  Tooltip,
+  Typography,
+  theme,
+} from 'antd';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import ConfigEditor, { type EditMode } from '@/components/ConfigEditor';
+import ConfigEditor, {
+  type EditMode,
+  SchemaForm,
+} from '@/components/ConfigEditor';
 import { frontendConfigSchema } from '@/constants/frontend-config';
 import { type FrontendConfig, mergeConfig } from '@/lib/frontend-config';
 import { useTRPC } from '@/lib/trpc/react';
 
+const SECTIONS = Object.entries(frontendConfigSchema) as [
+  keyof FrontendConfig,
+  (typeof frontendConfigSchema)[keyof typeof frontendConfigSchema],
+][];
+
+const sectionId = (key: string) => `setting-${key}`;
+
 export default function AdminSettingPage() {
+  const { token } = theme.useToken();
   const trpc = useTRPC();
   const { message, modal } = App.useApp();
   const {
@@ -103,13 +126,31 @@ export default function AdminSettingPage() {
     jsonError && editMode === 'code' ? '请先修正 JSON 格式错误' : '';
 
   return (
-    <Card
-      extra={
+    <div style={{ padding: '0 24px 48px' }}>
+      <div
+        style={{
+          position: 'sticky',
+          top: 0,
+          zIndex: 10,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 16,
+          padding: '20px 0 16px',
+          marginBottom: 8,
+          background: token.colorBgLayout,
+        }}
+      >
+        <Space align="center" size={12}>
+          <Typography.Text type="secondary">
+            品牌、导航、首页区块、SEO 与页脚，保存后门户即时生效
+          </Typography.Text>
+          {isDirty && <Tag color="warning">有未保存的修改</Tag>}
+        </Space>
         <Space>
           <Radio.Group
-            buttonStyle="solid"
             onChange={(e) => setEditMode(e.target.value as EditMode)}
-            size="middle"
+            optionType="button"
             value={editMode}
           >
             <Tooltip title={visualDisabledTip}>
@@ -135,18 +176,70 @@ export default function AdminSettingPage() {
             保存配置
           </Button>
         </Space>
-      }
-      title="门户配置"
-    >
+      </div>
+
       <Spin spinning={isLoading}>
-        <ConfigEditor
-          mode={editMode}
-          onChange={(v) => setDraft(v as FrontendConfig)}
-          onValidityChange={setJsonError}
-          schema={frontendConfigSchema}
-          value={draft}
-        />
+        {editMode === 'visual' ? (
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: '180px minmax(0, 1fr)',
+              gap: 24,
+              alignItems: 'start',
+            }}
+          >
+            <Anchor
+              items={SECTIONS.map(([key, section]) => ({
+                key,
+                href: `#${sectionId(key)}`,
+                title: section.title,
+              }))}
+              offsetTop={104}
+              targetOffset={112}
+            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              {SECTIONS.map(([key, section]) => (
+                <Card
+                  id={sectionId(key)}
+                  key={key}
+                  style={{ scrollMarginTop: 112 }}
+                  title={
+                    <div style={{ padding: '4px 0' }}>
+                      <div>{section.title}</div>
+                      {'description' in section && section.description && (
+                        <Typography.Text
+                          style={{ fontSize: 13, fontWeight: 400 }}
+                          type="secondary"
+                        >
+                          {section.description}
+                        </Typography.Text>
+                      )}
+                    </div>
+                  }
+                >
+                  <SchemaForm
+                    onChange={(v) =>
+                      setDraft((prev) => ({ ...prev, [key]: v }))
+                    }
+                    schema={section.properties}
+                    value={(draft[key] ?? {}) as Record<string, unknown>}
+                  />
+                </Card>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <Card>
+            <ConfigEditor
+              mode="code"
+              onChange={(v) => setDraft(v as FrontendConfig)}
+              onValidityChange={setJsonError}
+              schema={frontendConfigSchema}
+              value={draft}
+            />
+          </Card>
+        )}
       </Spin>
-    </Card>
+    </div>
   );
 }
