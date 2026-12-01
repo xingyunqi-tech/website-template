@@ -1,6 +1,7 @@
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
+import { postExcerpt } from '@/lib/post-excerpt';
 import { posts } from '@/server/db/schema';
 import { assertUpdated } from '@/server/db/utils';
 import { deleteFileIfChanged } from '@/server/services/storage';
@@ -10,15 +11,21 @@ const postWriteSchema = z.object({
   title: z.string().min(1).max(512),
   publishedAt: z.date(),
   content: z.string().max(50_000).nullish(),
+  summary: z.string().max(512).nullish(),
   coverImage: z.string().nullable().optional(),
   isPublished: z.boolean().default(false),
 });
 
 export const postsRouter = createTRPCRouter({
   list: publicProcedure
-    .input(z.object({ year: z.number().int().min(1900).max(2100).optional() }))
+    .input(
+      z.object({
+        year: z.number().int().min(1900).max(2100).optional(),
+        limit: z.number().int().min(1).max(50).optional(),
+      }),
+    )
     .query(async ({ input, ctx }) => {
-      return ctx.db
+      const query = ctx.db
         .select()
         .from(posts)
         .where(
@@ -30,6 +37,65 @@ export const postsRouter = createTRPCRouter({
             : eq(posts.isPublished, true),
         )
         .orderBy(desc(posts.publishedAt));
+      return input.limit ? query.limit(input.limit) : query;
+    }),
+
+  paged: publicProcedure
+    .input(
+      z.object({
+        page: z.number().int().min(1).max(10_000).default(1),
+        pageSize: z.number().int().min(1).max(50).default(9),
+      }),
+    )
+    .query(async ({ input, ctx }) => {
+      const { page, pageSize } = input;
+      const published = eq(posts.isPublished, true);
+      const [rows, total] = await Promise.all([
+        ctx.db
+          .select({
+            id: posts.id,
+            title: posts.title,
+            publishedAt: posts.publishedAt,
+            coverImage: posts.coverImage,
+            summary: posts.summary,
+            content: posts.content,
+          })
+          .from(posts)
+          .where(published)
+          .orderBy(desc(posts.publishedAt), desc(posts.id))
+          .limit(pageSize)
+          .offset((page - 1) * pageSize),
+        ctx.db.$count(posts, published),
+      ]);
+      const items = rows.map(({ content, summary, ...rest }) => ({
+        ...rest,
+        excerpt: postExcerpt({ summary, content }),
+      }));
+      return { items, total, page, pageSize };
+    }),
+
+  adjacent: publicProcedure
+    .input(z.object({ id: z.number().int().positive().max(2_147_483_647) }))
+    .query(async ({ input, ctx }) => {
+      const published = eq(posts.isPublished, true);
+      const cols = { id: posts.id, title: posts.title };
+      const current = sql`((select ${posts.publishedAt} from ${posts} where ${posts.id} = ${input.id}), ${input.id})`;
+      const key = sql`(${posts.publishedAt}, ${posts.id})`;
+      const [[prev], [next]] = await Promise.all([
+        ctx.db
+          .select(cols)
+          .from(posts)
+          .where(and(published, sql`${key} < ${current}`))
+          .orderBy(desc(posts.publishedAt), desc(posts.id))
+          .limit(1),
+        ctx.db
+          .select(cols)
+          .from(posts)
+          .where(and(published, sql`${key} > ${current}`))
+          .orderBy(posts.publishedAt, posts.id)
+          .limit(1),
+      ]);
+      return { prev: prev ?? null, next: next ?? null };
     }),
 
   getById: publicProcedure

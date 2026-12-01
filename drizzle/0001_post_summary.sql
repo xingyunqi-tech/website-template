@@ -1,0 +1,1 @@
+ALTER TABLE "app_post" ADD COLUMN "summary" varchar(512);

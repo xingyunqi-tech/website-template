@@ -51,6 +51,7 @@ export const posts = createTable(
     title: d.varchar({ length: 512 }).notNull(),
     publishedAt: d.timestamp('published_at', { withTimezone: true }).notNull(),
     content: d.text(), // 富文本 HTML
+    summary: d.varchar({ length: 512 }),
     coverImage: d.text('cover_image'),
     isPublished: d.boolean('is_published').notNull().default(false),
     createdAt: d

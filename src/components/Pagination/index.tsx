@@ -1,78 +1,106 @@
-'use client';
-
+import Link from 'next/link';
 import { SvgIcon } from '@/components/SvgIcon';
 import styles from './index.module.scss';
 
 interface PaginationProps {
   currentPage: number;
   totalPages: number;
-  onPageChange: (page: number) => void;
+  /** 列表页路径，页码通过 ?page=n 传递，第 1 页不带参数 */
+  basePath: string;
   className?: string;
 }
 
-/**
- * 分页器
- * 布局：[← Previous Page]  [1 2 …]  [Next Page →]，三组间距 80px
- * - Prev/Next 在边界页禁用并置灰（#C4C6CC），可用态 #979BA5
- * - 当前页码 Roboto Bold 20px 黑色，其余 Regular 20px #979BA5，页码间距 40px
- * 总页数 ≤ 1 时不渲染。
- */
+type PageSlot = number | 'gap';
+
+export function getPageSlots(current: number, total: number): PageSlot[] {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const pages = new Set([1, total, current - 1, current, current + 1]);
+  const sorted = [...pages]
+    .filter((p) => p >= 1 && p <= total)
+    .sort((a, b) => a - b);
+  const slots: PageSlot[] = [];
+  for (const p of sorted) {
+    const last = slots[slots.length - 1];
+    if (typeof last === 'number' && p - last > 1) {
+      slots.push(p - last === 2 ? last + 1 : 'gap');
+    }
+    slots.push(p);
+  }
+  return slots;
+}
+
 export function Pagination({
   currentPage,
   totalPages,
-  onPageChange,
+  basePath,
   className,
 }: PaginationProps) {
   if (totalPages <= 1) return null;
 
+  const href = (p: number) => (p <= 1 ? basePath : `${basePath}?page=${p}`);
   const canPrev = currentPage > 1;
   const canNext = currentPage < totalPages;
-  const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
+
+  const prevContent = (
+    <>
+      <SvgIcon
+        className={styles.flip}
+        height={20}
+        name="arrow-thin-right"
+        width={20}
+      />
+      <span>Previous Page</span>
+    </>
+  );
+  const nextContent = (
+    <>
+      <span>Next Page</span>
+      <SvgIcon height={20} name="arrow-thin-right" width={20} />
+    </>
+  );
 
   return (
     <nav
       aria-label="Pagination"
       className={`${styles.pagination} ${className ?? ''}`}
     >
-      <button
-        className={styles.nav}
-        disabled={!canPrev}
-        onClick={() => onPageChange(currentPage - 1)}
-        type="button"
-      >
-        <SvgIcon
-          className={styles.flip}
-          height={20}
-          name="arrow-thin-right"
-          width={20}
-        />
-        <span>Previous Page</span>
-      </button>
+      {canPrev ? (
+        <Link className={styles.nav} href={href(currentPage - 1)}>
+          {prevContent}
+        </Link>
+      ) : (
+        <span aria-disabled className={`${styles.nav} ${styles.disabled}`}>
+          {prevContent}
+        </span>
+      )}
 
       <div className={styles.pages}>
-        {pages.map((p) => (
-          <button
-            aria-current={p === currentPage ? 'page' : undefined}
-            className={p === currentPage ? styles.pageActive : styles.page}
-            disabled={p === currentPage}
-            key={p}
-            onClick={() => onPageChange(p)}
-            type="button"
-          >
-            {p}
-          </button>
-        ))}
+        {getPageSlots(currentPage, totalPages).map((slot, idx) =>
+          slot === 'gap' ? (
+            <span className={styles.gap} key={`gap-${idx}`}>
+              …
+            </span>
+          ) : slot === currentPage ? (
+            <span aria-current="page" className={styles.pageActive} key={slot}>
+              {slot}
+            </span>
+          ) : (
+            <Link className={styles.page} href={href(slot)} key={slot}>
+              {slot}
+            </Link>
+          ),
+        )}
       </div>
 
-      <button
-        className={styles.nav}
-        disabled={!canNext}
-        onClick={() => onPageChange(currentPage + 1)}
-        type="button"
-      >
-        <span>Next Page</span>
-        <SvgIcon height={20} name="arrow-thin-right" width={20} />
-      </button>
+      {canNext ? (
+        <Link className={styles.nav} href={href(currentPage + 1)}>
+          {nextContent}
+        </Link>
+      ) : (
+        <span aria-disabled className={`${styles.nav} ${styles.disabled}`}>
+          {nextContent}
+        </span>
+      )}
     </nav>
   );
 }

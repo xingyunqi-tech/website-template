@@ -25,11 +25,11 @@
   color: #979ba5;
   transition: color 0.15s ease;
 
-  &:hover:not(:disabled) {
+  &:hover {
     color: #000;
   }
 
-  &:disabled {
+  &.disabled {
     color: #c4c6cc;
     cursor: not-allowed;
   }
@@ -74,4 +74,10 @@
   font-weight: 700;
   color: #000;
   cursor: default;
+}
+
+.gap {
+  color: #979ba5;
+  font-size: 20px;
+  line-height: 1.2;
 }

@@ -2,6 +2,7 @@ import { TRPCError } from '@trpc/server';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
+import { postExcerpt } from '@/lib/post-excerpt';
 import { api } from '@/lib/trpc/server';
 import PostDetailView from '.';
 
@@ -22,13 +23,6 @@ const getPostRow = cache(async (rawId: string) => {
   }
 });
 
-function stripHtml(html: string): string {
-  return html
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
 export async function generateMetadata({
   params,
 }: {
@@ -38,9 +32,7 @@ export async function generateMetadata({
   const row = await getPostRow(id);
   if (!row) return { title: 'Posts' };
 
-  const description = row.content
-    ? stripHtml(row.content).slice(0, 160)
-    : undefined;
+  const description = postExcerpt(row) || undefined;
   return {
     title: row.title,
     description,
@@ -62,5 +54,6 @@ export default async function PostDetailPage({
   const { id } = await params;
   const row = await getPostRow(id);
   if (!row) notFound();
-  return <PostDetailView post={row} />;
+  const adjacent = await api.posts.adjacent({ id: row.id });
+  return <PostDetailView adjacent={adjacent} post={row} />;
 }

@@ -1,23 +1,70 @@
 import dayjs from 'dayjs';
+import Link from 'next/link';
 import SafeHtml from '@/components/SafeHtml';
 import type { posts } from '@/server/db/schema';
 import { BackLink } from './back-link';
+import styles from './index.module.scss';
 
 type PostRow = typeof posts.$inferSelect;
+type AdjacentPost = { id: number; title: string } | null;
 
-export default function PostDetailView({ post }: { post: PostRow }) {
+export default function PostDetailView({
+  post,
+  adjacent,
+}: {
+  post: PostRow;
+  adjacent: { prev: AdjacentPost; next: AdjacentPost };
+}) {
   return (
-    <article className="mx-auto max-w-3xl px-6 py-24">
-      <h1 className="text-4xl font-semibold">{post.title}</h1>
-      <p className="mt-4 text-sm text-gray-500">
-        {dayjs(post.publishedAt).format('YYYY-MM-DD')}
-      </p>
-      {post.content && (
-        <SafeHtml className="rich-text mt-10 text-lg" html={post.content} />
+    <article className={styles.article}>
+      <header className={styles.head}>
+        <BackLink className={styles.back}>← All posts</BackLink>
+        <time
+          className={styles.date}
+          dateTime={dayjs(post.publishedAt).toISOString()}
+        >
+          {dayjs(post.publishedAt).format('YYYY-MM-DD')}
+        </time>
+        <h1 className={styles.title}>{post.title}</h1>
+        {post.summary && <p className={styles.summary}>{post.summary}</p>}
+      </header>
+
+      {post.coverImage && (
+        <img alt={post.title} className={styles.cover} src={post.coverImage} />
       )}
-      <BackLink className="mt-12 inline-block underline">
-        ← Back to Posts
-      </BackLink>
+
+      {post.content && (
+        <SafeHtml className={`rich-text ${styles.body}`} html={post.content} />
+      )}
+
+      {(adjacent.prev || adjacent.next) && (
+        <nav aria-label="More posts" className={styles.adjacent}>
+          {adjacent.prev ? (
+            <Link
+              className={styles.adjacentItem}
+              href={`/posts/${adjacent.prev.id}`}
+            >
+              <span className={styles.adjacentLabel}>← Older</span>
+              <span className={styles.adjacentTitle}>
+                {adjacent.prev.title}
+              </span>
+            </Link>
+          ) : (
+            <span />
+          )}
+          {adjacent.next && (
+            <Link
+              className={`${styles.adjacentItem} ${styles.alignEnd}`}
+              href={`/posts/${adjacent.next.id}`}
+            >
+              <span className={styles.adjacentLabel}>Newer →</span>
+              <span className={styles.adjacentTitle}>
+                {adjacent.next.title}
+              </span>
+            </Link>
+          )}
+        </nav>
+      )}
     </article>
   );
 }

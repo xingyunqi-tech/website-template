@@ -98,6 +98,7 @@ export default function AdminPostsView() {
       ...vals,
       publishedAt: (vals.publishedAt as dayjs.Dayjs).toDate(),
       content,
+      summary: (vals.summary as string | undefined)?.trim() || null,
       coverImage: coverImage || null,
       isPublished: editing?.isPublished ?? false,
     };
@@ -270,6 +271,13 @@ export default function AdminPostsView() {
             rules={[{ required: true }]}
           >
             <DatePicker style={{ width: '100%' }} />
+          </Form.Item>
+          <Form.Item
+            extra="用于列表卡片与 SEO 描述，留空则从正文自动截取"
+            label="摘要"
+            name="summary"
+          >
+            <Input.TextArea maxLength={512} rows={3} showCount />
           </Form.Item>
           <Form.Item label="封面图片">
             <ImageUploader

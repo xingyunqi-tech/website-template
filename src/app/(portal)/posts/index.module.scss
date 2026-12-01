@@ -1,0 +1,82 @@
+.page {
+  padding: 220px 120px 140px;
+}
+
+.head {
+  margin-bottom: 80px;
+}
+
+.title {
+  color: #111;
+  font-family: var(--portal-hero-font-family);
+  font-size: 72px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.subtitle {
+  margin-top: 20px;
+  color: #666;
+  font-size: 22px;
+  line-height: 1.5;
+}
+
+.empty {
+  color: #888;
+  font-size: 20px;
+}
+
+.pagination {
+  margin-top: 96px;
+}
+
+.skeletonGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 40px;
+}
+
+.skeletonBlock {
+  border-radius: 8px;
+  background: linear-gradient(90deg, #eee 25%, #f6f6f6 50%, #eee 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.skeletonCover {
+  aspect-ratio: 16 / 10;
+  border-radius: 16px;
+}
+
+.skeletonDate {
+  width: 120px;
+  height: 16px;
+  margin-top: 28px;
+}
+
+.skeletonTitle {
+  width: 80%;
+  height: 28px;
+  margin-top: 16px;
+}
+
+.skeletonLine {
+  height: 18px;
+  margin-top: 14px;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeletonBlock {
+    animation: none;
+  }
+}
