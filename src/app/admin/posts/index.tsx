@@ -13,11 +13,11 @@ import {
   Tag,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import dayjs from 'dayjs';
 import { useState } from 'react';
 import { EllipsisCell } from '@/components/EllipsisCell';
 import { ImageUploader } from '@/components/ImageUploader';
 import { RichTextEditor } from '@/components/RichTextEditor';
+import dayjs, { type Dayjs } from '@/lib/dayjs';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc/react';
 
 type PostItem = RouterOutputs['posts']['adminList']['items'][number];
@@ -96,7 +96,7 @@ export default function AdminPostsView() {
   const handleSubmit = (vals: Record<string, unknown>) => {
     const payload = {
       ...vals,
-      publishedAt: (vals.publishedAt as dayjs.Dayjs).toDate(),
+      publishedAt: (vals.publishedAt as Dayjs).toDate(),
       content,
       summary: (vals.summary as string | undefined)?.trim() || null,
       coverImage: coverImage || null,

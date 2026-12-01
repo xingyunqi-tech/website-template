@@ -1,14 +1,9 @@
 import dayjs from 'dayjs';
-import isoWeek from 'dayjs/plugin/isoWeek';
-import isToday from 'dayjs/plugin/isToday';
-import relativeTime from 'dayjs/plugin/relativeTime';
-import utc from 'dayjs/plugin/utc';
+import customParseFormat from 'dayjs/plugin/customParseFormat';
 import 'dayjs/locale/zh-cn';
 import 'dayjs/locale/en';
 
-dayjs.extend(relativeTime);
-dayjs.extend(utc);
-dayjs.extend(isoWeek);
-dayjs.extend(isToday);
+dayjs.extend(customParseFormat);
 
+export type { Dayjs } from 'dayjs';
 export default dayjs;

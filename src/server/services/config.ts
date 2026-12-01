@@ -12,35 +12,6 @@ const SITE_NAME_FALLBACK = 'Website';
 // 跨请求缓存 tag —— admin 保存配置时通过 revalidateTag(FRONTEND_CONFIG_TAG) 立即失效
 export const FRONTEND_CONFIG_TAG = 'frontend-config';
 
-export async function getConfigValue(key: string): Promise<string | null> {
-  try {
-    const row = await db
-      .select({ value: systemConfig.value })
-      .from(systemConfig)
-      .where(eq(systemConfig.key, key))
-      .limit(1);
-    if (row.length > 0 && row[0]?.value != null) {
-      const v = row[0]?.value;
-      return typeof v === 'string' ? v : String(v);
-    }
-    return null;
-  } catch (error) {
-    console.warn(
-      `[config] getConfigValue 读取失败，已降级为 null (key=${key}):`,
-      error,
-    );
-    return null;
-  }
-}
-
-export async function getConfigString(
-  key: string,
-  fallback: string,
-): Promise<string> {
-  const value = await getConfigValue(key);
-  return value ?? fallback;
-}
-
 // 读取失败时回退为空配置，并以 1s revalidate 短暂缓存，下次请求即重新读库
 async function readStoredFrontendConfig(): Promise<Partial<FrontendConfig>> {
   'use cache';

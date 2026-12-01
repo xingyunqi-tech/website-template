@@ -1,5 +1,5 @@
-import dayjs from 'dayjs';
 import Link from 'next/link';
+import dayjs from '@/lib/dayjs';
 import styles from './index.module.scss';
 
 export interface PostCardData {

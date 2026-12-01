@@ -1,9 +1,7 @@
 import type { Metadata } from 'next';
 import { Roboto, Roboto_Serif } from 'next/font/google';
-import { Suspense } from 'react';
 import { Toaster } from 'sonner';
 import '@/styles/globals.css';
-import { DebugPanel } from '@/components/DebugPanel';
 import { env } from '@/env';
 import { pickI18nText } from '@/lib/i18n-text';
 import { TRPCReactProvider } from '@/lib/trpc/react';
@@ -71,9 +69,6 @@ export default function RootLayout({
       <body style={{ fontFamily: 'var(--font-roboto), sans-serif' }}>
         <TRPCReactProvider>{children}</TRPCReactProvider>
         <Toaster position="top-center" richColors />
-        <Suspense>
-          <DebugPanel />
-        </Suspense>
       </body>
     </html>
   );

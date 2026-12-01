@@ -1,6 +1,6 @@
-import dayjs from 'dayjs';
 import Link from 'next/link';
 import SafeHtml from '@/components/SafeHtml';
+import dayjs from '@/lib/dayjs';
 import type { posts } from '@/server/db/schema';
 import { BackLink } from './back-link';
 import styles from './index.module.scss';

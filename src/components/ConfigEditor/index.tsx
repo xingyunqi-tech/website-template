@@ -26,9 +26,9 @@ import {
   TimePicker,
   theme,
 } from 'antd';
-import dayjs from 'dayjs';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ImageUploader } from '@/components/ImageUploader';
+import dayjs from '@/lib/dayjs';
 import {
   extractDefaults,
   type IObjectSchema,
