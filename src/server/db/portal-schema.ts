@@ -1,6 +1,5 @@
 import { index, serial } from 'drizzle-orm/pg-core';
 import type { LeadSource, LeadStatus } from '@/types/enums';
-import { user } from './auth-schema';
 import { createTable } from './table-creator';
 
 // 线索表，source 区分表单来源
@@ -67,16 +66,3 @@ export const posts = createTable(
     index('post_is_published_idx').on(t.isPublished),
   ],
 );
-
-export const userProfiles = createTable('user_profile', (d) => ({
-  userId: d
-    .text('user_id')
-    .primaryKey()
-    .references(() => user.id, { onDelete: 'cascade' }),
-  displayName: d.varchar('display_name', { length: 256 }),
-  avatar: d.text(),
-  bio: d.text(),
-  updatedAt: d
-    .timestamp('updated_at', { withTimezone: true })
-    .$onUpdate(() => new Date()),
-}));

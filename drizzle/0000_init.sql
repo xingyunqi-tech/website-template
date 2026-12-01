@@ -90,24 +90,16 @@ CREATE TABLE "app_post" (
 	"title" varchar(512) NOT NULL,
 	"published_at" timestamp with time zone NOT NULL,
 	"content" text,
+	"summary" varchar(512),
 	"cover_image" text,
 	"is_published" boolean DEFAULT false NOT NULL,
 	"created_at" timestamp with time zone NOT NULL,
 	"updated_at" timestamp with time zone
 );
 --> statement-breakpoint
-CREATE TABLE "app_user_profile" (
-	"user_id" text PRIMARY KEY NOT NULL,
-	"display_name" varchar(256),
-	"avatar" text,
-	"bio" text,
-	"updated_at" timestamp with time zone
-);
---> statement-breakpoint
 ALTER TABLE "app_admin_audit_log" ADD CONSTRAINT "app_admin_audit_log_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "account" ADD CONSTRAINT "account_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "session" ADD CONSTRAINT "session_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "app_user_profile" ADD CONSTRAINT "app_user_profile_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX "audit_log_created_at_idx" ON "app_admin_audit_log" USING btree ("created_at");--> statement-breakpoint
 CREATE INDEX "audit_log_action_idx" ON "app_admin_audit_log" USING btree ("action");--> statement-breakpoint
 CREATE INDEX "audit_log_user_email_idx" ON "app_admin_audit_log" USING btree ("user_email");--> statement-breakpoint
