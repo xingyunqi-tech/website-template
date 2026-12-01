@@ -44,8 +44,6 @@ const config = {
     fallback: { stale: 30, revalidate: 1, expire: 300 },
   },
   generateBuildId: () => process.env.BUILD_ID || null,
-  // @aws-sdk/client-s3 含 Node.js 原生依赖，不能被 Turbopack 打包
-  serverExternalPackages: ['@aws-sdk/client-s3'],
   images: {
     remotePatterns: buildRemotePatterns(),
   },

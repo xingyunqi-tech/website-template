@@ -66,19 +66,17 @@ async function main() {
   const password = secret.password;
   const sslmode = stripQuotes(process.env.DB_SSLMODE) || 'require';
 
-  const missing: string[] = [];
-  if (!host) missing.push('host');
-  if (!user) missing.push('user');
-  if (!password) missing.push('password');
-  if (missing.length > 0) {
+  if (!host || !user || !password) {
+    const missing = Object.entries({ host, user, password })
+      .filter(([, v]) => !v)
+      .map(([k]) => k);
     process.stderr.write(
       `[resolve-db-url] missing required field(s): ${missing.join(', ')}\n`,
     );
     process.exit(1);
-    return;
   }
 
-  const url = `postgresql://${encodeURIComponent(user!)}:${encodeURIComponent(password!)}@${host}:${port}/${dbname}?sslmode=${sslmode}`;
+  const url = `postgresql://${encodeURIComponent(user)}:${encodeURIComponent(password)}@${host}:${port}/${dbname}?sslmode=${sslmode}`;
   process.stdout.write(url);
 }
 

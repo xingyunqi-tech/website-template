@@ -7,8 +7,6 @@ export default defineConfig({
       SKIP_ENV_VALIDATION: '1',
       ADMIN_EMAILS: 'admin@test.local',
     },
-    environment: 'node',
-    globals: true,
     passWithNoTests: true,
     include: ['tests/**/*.{test,spec}.{ts,tsx}'],
     setupFiles: ['./tests/setup.ts'],
@@ -23,19 +21,14 @@ export default defineConfig({
         statements: 28,
       },
     },
-    exclude: [
-      'node_modules',
-      '.next',
-      'coverage',
-      'e2e',
-      'playwright-report',
-      'test-results',
-    ],
   },
   resolve: {
+    tsconfigPaths: true,
     alias: {
-      '@': path.resolve(__dirname, './src'),
-      'server-only': path.resolve(__dirname, './tests/stubs/empty.ts'),
+      'server-only': path.resolve(
+        import.meta.dirname,
+        './tests/stubs/empty.ts',
+      ),
     },
   },
 });

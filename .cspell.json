@@ -20,12 +20,8 @@
     "rsc",
     "fmt",
     "vnd",
-    "wch",
     "lte",
-    "CNY",
     "HMR",
-    "oli",
-    "uli",
     "ilike",
     "otp",
     "LLM",
@@ -36,8 +32,6 @@
     "aliyun",
     "antd",
     "Tiptap",
-    "JSAPI",
-    "Dingtalk",
     "nextjs",
     "trpc",
     "tanstack",
@@ -64,11 +58,9 @@
     "corepack",
     "breakline",
     "typesafety",
-    "CLIENTVAR",
     "Segoe",
     "Noto",
     "t3-oss",
-    "deepseek",
     "Blockquotes",
     "nanoid",
     "Popconfirm",
@@ -104,8 +96,7 @@
     "rediss",
     "pincode",
     "verif",
-    "ication",
-    "codev"
+    "ication"
   ],
   "patterns": [
     {

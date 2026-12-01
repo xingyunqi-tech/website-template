@@ -7,7 +7,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "next dev --turbo",
+    "dev": "next dev",
     "start": "next start",
     "preview": "next build && next start",
     "build": "next build",
@@ -27,7 +27,7 @@
     "test:coverage": "vitest --run --coverage",
     "test:e2e": "playwright test",
     "test:e2e:report": "playwright show-report",
-    "prepare": "npx husky"
+    "prepare": "husky"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,cjs,mjs}": [
@@ -40,11 +40,6 @@
     "*.css": [
       "biome check --write --no-errors-on-unmatched"
     ]
-  },
-  "config": {
-    "commitizen": {
-      "path": "node_modules/cz-git"
-    }
   },
   "dependencies": {
     "@ant-design/icons": "^6.3.4",
@@ -98,10 +93,8 @@
     "babel-plugin-react-compiler": "^1.0.0",
     "chalk": "^6.0.1",
     "cspell": "^10.6.0",
-    "cz-git": "^1.14.1",
     "czg": "^1.14.1",
     "drizzle-kit": "^0.31.11",
-    "eruda": "^3.4.3",
     "esbuild": "^0.28.2",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.3",

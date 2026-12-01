@@ -159,18 +159,12 @@ importers:
       cspell:
         specifier: ^10.6.0
         version: 10.6.0
-      cz-git:
-        specifier: ^1.14.1
-        version: 1.14.1
       czg:
         specifier: ^1.14.1
         version: 1.14.1
       drizzle-kit:
         specifier: ^0.31.11
         version: 0.31.11
-      eruda:
-        specifier: ^3.4.3
-        version: 3.4.3
       esbuild:
         specifier: ^0.28.2
         version: 0.28.2
@@ -2888,10 +2882,6 @@ packages:
   csstype@3.2.4:
     resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
 
-  cz-git@1.14.1:
-    resolution: {integrity: sha512-dc6Bg+CeulQoc9gKRl7KZoZ13ayUBvKkLaAyP5TuY7V/rKsZjz6l3KfpAoTr/drvVfKVLcH9asr/wDjGE1NMBg==}
-    engines: {node: '>=v12.20.0'}
-
   czg@1.14.1:
     resolution: {integrity: sha512-En1vawZd5zeJUrVuD8d8PRMLNhbEnn1xJv3dig0CXUMT2BaWVT4+2r1/gqR8AUnNC6+K08SEKtfHoLEu9om05w==}
     engines: {node: '>=v12.20.0'}
@@ -3076,9 +3066,6 @@ packages:
 
   error-ex@1.3.4:
     resolution: {integrity: sha512-sqQamAnR14VgCr1A618A3sGrygcpK+HEbenA/HiEAkkUwcZIIB/tgWqHFxWgOyDh4nB4JCRimh79dR5Ywc9MDQ==}
-
-  eruda@3.4.3:
-    resolution: {integrity: sha512-J2TsF4dXSspOXev5bJ6mljv0dRrxj21wklrDzbvPmYaEmVoC+2psylyRi70nUPFh1mTQfIBsSusUtAMZtUN+/w==}
 
   es-abstract-get@1.0.0:
     resolution: {integrity: sha512-6PMWXpdhshVvFp+FoWYs1EvG1Nj0tvk0dZM+XcK0xMEM1czRVcP6ohqPWHy6qPagSpC8j4+p89WXlT+xXJs/fg==}
@@ -6922,8 +6909,6 @@ snapshots:
 
   csstype@3.2.4: {}
 
-  cz-git@1.14.1: {}
-
   czg@1.14.1: {}
 
   data-urls@8.0.0(@noble/hashes@2.4.0):
@@ -7020,8 +7005,6 @@ snapshots:
   error-ex@1.3.4:
     dependencies:
       is-arrayish: 0.2.1
-
-  eruda@3.4.3: {}
 
   es-abstract-get@1.0.0:
     dependencies:
