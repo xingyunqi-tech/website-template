@@ -9,7 +9,6 @@ import { getFrontendConfig, getPortalTitle } from '@/server/services/config';
 
 const roboto = Roboto({
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700', '800', '900'],
   style: ['normal', 'italic'],
   variable: '--font-roboto',
   display: 'swap',
@@ -66,7 +65,7 @@ export default function RootLayout({
 }) {
   return (
     <html className={`${roboto.variable} ${robotoSerif.variable}`} lang="en">
-      <body style={{ fontFamily: 'var(--font-roboto), sans-serif' }}>
+      <body>
         <TRPCReactProvider>{children}</TRPCReactProvider>
         <Toaster position="top-center" richColors />
       </body>

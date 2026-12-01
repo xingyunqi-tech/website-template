@@ -1,8 +1,7 @@
+import { getSessionCookie } from 'better-auth/cookies';
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import { isMalformedPortalUrl } from '@/lib/portal-params';
-import { auth } from '@/server/better-auth';
-import { isAdminEmail } from '@/server/services/admin-check';
 import { getClientIp } from '@/server/services/get-client-ip';
 import {
   authIpLimiter,
@@ -10,7 +9,7 @@ import {
   otpSendLimiter,
 } from '@/server/services/rate-limiter';
 
-// /admin/* 路径需要登录且必须是 admin 角色
+// /admin/* 未携带 session cookie 时直接跳转登录；会话有效性与管理员身份由 admin layout 校验
 const adminPatterns = [/^\/admin(\/|$)/];
 
 // 有成本的验证码发送端点（邮件），单独严格限流
@@ -76,19 +75,13 @@ export async function proxy(request: NextRequest) {
     return NextResponse.rewrite(new URL('/_not-found-page', request.url));
   }
 
-  // 页面认证保护：admin 路径必须登录且为 admin 角色
-  if (adminPatterns.some((p) => p.test(pathname))) {
-    const session = await auth.api.getSession({ headers: request.headers });
-
-    if (!session) {
-      const signinUrl = new URL('/signin', request.url);
-      signinUrl.searchParams.set('callbackUrl', pathname);
-      return NextResponse.redirect(signinUrl);
-    }
-
-    if (!isAdminEmail(session.user.email)) {
-      return NextResponse.redirect(new URL('/', request.url));
-    }
+  if (
+    adminPatterns.some((p) => p.test(pathname)) &&
+    !getSessionCookie(request)
+  ) {
+    const signinUrl = new URL('/signin', request.url);
+    signinUrl.searchParams.set('callbackUrl', pathname);
+    return NextResponse.redirect(signinUrl);
   }
 
   return NextResponse.next();

@@ -20,7 +20,6 @@ const handler = (req: NextRequest) =>
     endpoint: '/api/trpc',
     req,
     router: appRouter,
-    allowMethodOverride: true,
     createContext: () => createContext(req),
     onError: ({ path, error }) => {
       if (env.NODE_ENV === 'development') {

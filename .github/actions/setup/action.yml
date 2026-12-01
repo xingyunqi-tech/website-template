@@ -1,0 +1,13 @@
+name: Setup
+description: 安装 pnpm、Node.js 并安装依赖
+
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        node-version-file: ".nvmrc"
+        cache: "pnpm"
+    - shell: bash
+      run: pnpm install --frozen-lockfile

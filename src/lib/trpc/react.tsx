@@ -55,7 +55,7 @@ export function TRPCReactProvider(props: { children: React.ReactNode }) {
         }),
         httpBatchStreamLink({
           transformer: SuperJSON,
-          methodOverride: 'POST',
+          maxURLLength: 2083,
           url: `${getBaseUrl()}/api/trpc`,
           headers: () => {
             const headers = new Headers();
