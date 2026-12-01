@@ -42,6 +42,243 @@ export const frontendConfigSchema = {
       },
     },
   },
+  nav: {
+    type: 'object',
+    title: '导航配置',
+    description: '门户顶部导航菜单',
+    properties: {
+      links: {
+        type: 'array',
+        title: '菜单项',
+        items: {
+          type: 'object',
+          title: '菜单项',
+          properties: {
+            label: { type: 'string', title: '名称', defaultValue: '' },
+            href: { type: 'string', title: '链接', defaultValue: '/' },
+          },
+        },
+        defaultValue: [
+          { label: 'Home', href: '/' },
+          { label: 'Posts', href: '/posts' },
+          { label: 'Contact', href: '/contact' },
+        ],
+      },
+      ctaText: {
+        type: 'string',
+        title: '右侧按钮文字',
+        description: '留空则不显示',
+        defaultValue: 'Get in touch',
+      },
+      ctaHref: {
+        type: 'string',
+        title: '右侧按钮链接',
+        defaultValue: '/contact',
+      },
+    },
+  },
+  home: {
+    type: 'object',
+    title: '首页配置',
+    description: '首页按区块从上到下渲染，关闭开关即隐藏该区块',
+    properties: {
+      hero: {
+        type: 'object',
+        title: '首屏 Hero',
+        properties: {
+          enabled: { type: 'boolean', title: '启用', defaultValue: true },
+          eyebrow: {
+            type: 'string',
+            title: '标题上方小字',
+            defaultValue: 'Website Template',
+          },
+          title: {
+            type: 'string',
+            title: '主标题',
+            defaultValue: 'Build a modern company website in days',
+            span: 24,
+          },
+          subtitle: {
+            type: 'string',
+            title: '副标题',
+            inputType: 'textarea',
+            defaultValue:
+              'A full-stack starter with a configurable portal, a content admin and lead capture built in.',
+            span: 24,
+          },
+          backgroundImage: {
+            type: 'string',
+            title: '背景图',
+            description: '建议 1920x1080，留空使用渐变背景',
+            inputType: 'image',
+            uploadModule: 'portal',
+            defaultValue: '',
+            span: 24,
+          },
+          primaryText: {
+            type: 'string',
+            title: '主按钮文字',
+            defaultValue: 'Contact us',
+          },
+          primaryHref: {
+            type: 'string',
+            title: '主按钮链接',
+            defaultValue: '/contact',
+          },
+          secondaryText: {
+            type: 'string',
+            title: '次按钮文字',
+            description: '留空则不显示',
+            defaultValue: 'Read our posts',
+          },
+          secondaryHref: {
+            type: 'string',
+            title: '次按钮链接',
+            defaultValue: '/posts',
+          },
+        },
+      },
+      features: {
+        type: 'object',
+        title: '核心卖点',
+        properties: {
+          enabled: { type: 'boolean', title: '启用', defaultValue: true },
+          title: {
+            type: 'string',
+            title: '区块标题',
+            defaultValue: 'What we offer',
+          },
+          subtitle: {
+            type: 'string',
+            title: '区块副标题',
+            defaultValue: 'Everything you need to launch and grow.',
+          },
+          items: {
+            type: 'array',
+            title: '卖点',
+            items: {
+              type: 'object',
+              title: '卖点',
+              properties: {
+                icon: {
+                  type: 'string',
+                  title: '图标',
+                  description: '留空显示序号',
+                  inputType: 'image',
+                  uploadModule: 'portal',
+                  defaultValue: '',
+                  span: 24,
+                },
+                title: { type: 'string', title: '标题', defaultValue: '' },
+                description: {
+                  type: 'string',
+                  title: '描述',
+                  inputType: 'textarea',
+                  defaultValue: '',
+                  span: 24,
+                },
+              },
+            },
+            defaultValue: [
+              {
+                icon: '',
+                title: 'Configurable portal',
+                description:
+                  'Edit navigation, home sections, SEO and footer from the admin without touching code.',
+              },
+              {
+                icon: '',
+                title: 'Content management',
+                description:
+                  'Publish posts with a rich text editor, cover images and scheduled dates.',
+              },
+              {
+                icon: '',
+                title: 'Lead capture',
+                description:
+                  'Contact submissions are stored, rate limited and forwarded by email.',
+              },
+            ],
+          },
+        },
+      },
+      stats: {
+        type: 'object',
+        title: '数据亮点',
+        properties: {
+          enabled: { type: 'boolean', title: '启用', defaultValue: true },
+          items: {
+            type: 'array',
+            title: '指标',
+            items: {
+              type: 'object',
+              title: '指标',
+              properties: {
+                value: { type: 'string', title: '数值', defaultValue: '' },
+                label: { type: 'string', title: '说明', defaultValue: '' },
+              },
+            },
+            defaultValue: [
+              { value: '10+', label: 'Years of experience' },
+              { value: '500+', label: 'Clients served' },
+              { value: '30', label: 'Countries' },
+              { value: '99%', label: 'Satisfaction' },
+            ],
+          },
+        },
+      },
+      latestPosts: {
+        type: 'object',
+        title: '最新文章',
+        properties: {
+          enabled: { type: 'boolean', title: '启用', defaultValue: true },
+          title: {
+            type: 'string',
+            title: '区块标题',
+            defaultValue: 'Latest posts',
+          },
+          count: {
+            type: 'number',
+            title: '展示数量',
+            min: 1,
+            max: 6,
+            defaultValue: 3,
+          },
+        },
+      },
+      cta: {
+        type: 'object',
+        title: '底部行动号召',
+        properties: {
+          enabled: { type: 'boolean', title: '启用', defaultValue: true },
+          title: {
+            type: 'string',
+            title: '标题',
+            defaultValue: "Let's build something together",
+            span: 24,
+          },
+          description: {
+            type: 'string',
+            title: '描述',
+            inputType: 'textarea',
+            defaultValue:
+              'Tell us about your project and we will get back to you within one business day.',
+            span: 24,
+          },
+          buttonText: {
+            type: 'string',
+            title: '按钮文字',
+            defaultValue: 'Contact us',
+          },
+          buttonHref: {
+            type: 'string',
+            title: '按钮链接',
+            defaultValue: '/contact',
+          },
+        },
+      },
+    },
+  },
   seo: {
     type: 'object',
     title: 'SEO 配置',

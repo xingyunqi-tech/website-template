@@ -1,0 +1,52 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+}
+
+.card {
+  padding: 48px 40px;
+  border: 1px solid #ececec;
+  border-radius: 20px;
+  background: #fff;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+
+  &:hover {
+    transform: translateY(-6px);
+    border-color: transparent;
+    box-shadow: 0 24px 48px rgb(0 0 0 / 0.08);
+  }
+}
+
+.icon {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+
+.index {
+  display: block;
+  color: var(--portal-primary);
+  font-family: var(--portal-hero-font-family);
+  font-size: 40px;
+  line-height: 56px;
+}
+
+.title {
+  margin-top: 32px;
+  color: #111;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.description {
+  margin-top: 16px;
+  color: #666;
+  font-size: 18px;
+  line-height: 1.6;
+  white-space: pre-line;
+}

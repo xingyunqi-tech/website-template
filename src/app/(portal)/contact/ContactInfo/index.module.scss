@@ -1,0 +1,33 @@
+.info {
+  display: flex;
+  flex-direction: column;
+  margin-top: auto;
+  padding-top: 64px;
+  gap: 32px;
+}
+
+.item {
+  padding-top: 24px;
+  border-top: 1px solid rgb(255 255 255 / 0.15);
+}
+
+.label {
+  color: rgb(255 255 255 / 0.5);
+  font-size: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.value,
+.link {
+  display: block;
+  margin-top: 10px;
+  color: #fff;
+  font-size: 22px;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.link:hover {
+  color: var(--portal-primary);
+}

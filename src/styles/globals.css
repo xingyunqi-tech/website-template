@@ -16,6 +16,20 @@
   --portal-body-font-family: var(--font-roboto), "Roboto", sans-serif;
 }
 
+body {
+  margin: 0;
+}
+
+.portal-root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.portal-root > main {
+  flex: 1 0 auto;
+}
+
 /* portal 子树用 UnoCSS reset，会把 button background 设为 transparent；
  * 用 .portal-root scope 把覆盖收敛到 portal，避免影响 admin AntD 按钮 token。 */
 .portal-root .ant-btn-primary:not(:disabled) {

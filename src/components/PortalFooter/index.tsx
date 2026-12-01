@@ -1,4 +1,6 @@
-import { getFrontendConfig } from '@/server/services/config';
+import Link from 'next/link';
+import { DEFAULT_PORTAL_LOGO } from '@/constants/portal';
+import { getFrontendConfig, getPortalTitle } from '@/server/services/config';
 import styles from './index.module.scss';
 
 interface SocialLink {
@@ -15,63 +17,106 @@ function buildSocialLinks(
   if (social.x) items.push({ label: 'X', url: social.x });
   if (social.youtube) items.push({ label: 'YouTube', url: social.youtube });
   if (social.weibo) items.push({ label: '微博', url: social.weibo });
-  if (social.email)
-    items.push({ label: social.email, url: `mailto:${social.email}` });
   return items;
 }
 
 export async function PortalFooter() {
-  const cfg = await getFrontendConfig();
+  const [cfg, siteName] = await Promise.all([
+    getFrontendConfig(),
+    getPortalTitle('en-US'),
+  ]);
   const footer = cfg.footer ?? {};
   const tagline = footer.tagline || '';
   const address = footer.address || '';
   const copyright = footer.copyright || '';
   const icp = footer.icp || '';
   const icpLink = footer.icpLink || 'https://beian.miit.gov.cn/';
-
+  const email = cfg.social?.email || '';
+  const logo = cfg.basic?.logoImage || DEFAULT_PORTAL_LOGO;
+  const navLinks = (cfg.nav?.links ?? []).filter((l) => l.label && l.href);
   const socialLinks = buildSocialLinks(
     cfg.social as Record<string, string> | undefined,
   );
 
   return (
     <footer className={styles.footer} id="site-footer">
-      <h2 className={styles.tagline}>{tagline}</h2>
-      <div className={styles.right}>
-        <div className={styles.info}>
-          <div className={styles.address}>{address}</div>
+      <div className={styles.top}>
+        <div className={styles.brand}>
+          <Link aria-label={siteName} className={styles.logo} href="/">
+            <img alt={siteName} src={logo} />
+          </Link>
+          {tagline && <p className={styles.tagline}>{tagline}</p>}
+        </div>
+
+        <div className={styles.columns}>
+          {navLinks.length > 0 && (
+            <nav aria-label="Footer" className={styles.column}>
+              <h2 className={styles.heading}>Explore</h2>
+              <ul className={styles.list}>
+                {navLinks.map((link) => (
+                  <li key={`${link.href}-${link.label}`}>
+                    <Link className={styles.link} href={link.href}>
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+
+          {(email || address) && (
+            <div className={styles.column}>
+              <h2 className={styles.heading}>Contact</h2>
+              <ul className={styles.list}>
+                {email && (
+                  <li>
+                    <a className={styles.link} href={`mailto:${email}`}>
+                      {email}
+                    </a>
+                  </li>
+                )}
+                {address && <li className={styles.address}>{address}</li>}
+              </ul>
+            </div>
+          )}
+
           {socialLinks.length > 0 && (
-            <div className={styles.social}>
-              {socialLinks.map((s) => (
-                <a
-                  className={styles.socialLink}
-                  href={s.url}
-                  key={s.label}
-                  rel="noreferrer"
-                  target={s.url.startsWith('mailto:') ? undefined : '_blank'}
-                >
-                  {s.label}
-                </a>
-              ))}
+            <div className={styles.column}>
+              <h2 className={styles.heading}>Follow</h2>
+              <ul className={styles.list}>
+                {socialLinks.map((s) => (
+                  <li key={s.label}>
+                    <a
+                      className={styles.link}
+                      href={s.url}
+                      rel="noreferrer"
+                      target="_blank"
+                    >
+                      {s.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
         </div>
-        <p className={styles.copyright}>
-          {copyright}
-          {icp && (
-            <>
-              {' · '}
-              <a
-                className={styles.socialLink}
-                href={icpLink}
-                rel="noreferrer"
-                target="_blank"
-              >
-                {icp}
-              </a>
-            </>
-          )}
-        </p>
       </div>
+
+      {(copyright || icp) && (
+        <div className={styles.bottom}>
+          {copyright && <span>{copyright}</span>}
+          {icp && (
+            <a
+              className={styles.link}
+              href={icpLink}
+              rel="noreferrer"
+              target="_blank"
+            >
+              {icp}
+            </a>
+          )}
+        </div>
+      )}
     </footer>
   );
 }

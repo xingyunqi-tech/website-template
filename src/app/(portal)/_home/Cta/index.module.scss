@@ -1,0 +1,40 @@
+.wrap {
+  padding: 140px 120px;
+}
+
+.box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 88px 96px;
+  border-radius: 28px;
+  background: var(--portal-primary);
+  color: #fff;
+  gap: 64px;
+}
+
+.title {
+  font-family: var(--portal-hero-font-family);
+  font-size: 56px;
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.description {
+  max-width: 820px;
+  margin-top: 20px;
+  color: rgb(255 255 255 / 0.85);
+  font-size: 22px;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.btn {
+  flex-shrink: 0;
+  background: #111;
+
+  &:hover {
+    filter: none;
+    background: #000;
+  }
+}

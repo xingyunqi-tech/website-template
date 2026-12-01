@@ -1,0 +1,64 @@
+import { expect, test } from '@playwright/test';
+
+test.describe('门户', () => {
+  test('首页渲染 Hero 并可通过导航进入各页面', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
+    const nav = page.getByRole('banner').getByRole('navigation');
+    await nav.getByRole('link', { name: 'Posts', exact: true }).click();
+    await expect(page).toHaveURL(/\/posts$/);
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Posts' }),
+    ).toBeVisible();
+
+    await nav.getByRole('link', { name: 'Contact', exact: true }).click();
+    await expect(page).toHaveURL(/\/contact$/);
+  });
+
+  test('内容较少时页脚贴在视口底部', async ({ page }) => {
+    await page.goto('/posts?page=1');
+    const viewport = page.viewportSize();
+    const box = await page.locator('#site-footer').boundingBox();
+    expect(viewport && box).toBeTruthy();
+    if (viewport && box) {
+      expect(box.y + box.height).toBeGreaterThanOrEqual(viewport.height - 1);
+    }
+  });
+
+  test('文章列表页码非法时返回 404', async ({ page }) => {
+    const res = await page.goto('/posts?page=abc');
+    expect(res?.status()).toBe(404);
+  });
+
+  test('不存在的地址返回带门户导航与页脚的 404 页', async ({ page }) => {
+    const res = await page.goto('/no-such-page/deep');
+    expect(res?.status()).toBe(404);
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Page not found' }),
+    ).toBeVisible();
+    await expect(page.getByRole('banner')).toBeVisible();
+    await expect(page.locator('#site-footer')).toBeVisible();
+  });
+
+  test('导航右侧按钮在其目标页隐藏', async ({ page }) => {
+    const cta = page.getByRole('banner').getByRole('link', {
+      name: 'Get in touch',
+    });
+    await page.goto('/');
+    await expect(cta).toBeVisible();
+    await page.goto('/contact');
+    await expect(cta).toHaveCount(0);
+  });
+
+  test('联系表单提交空表单时提示必填项', async ({ page }) => {
+    await page.goto('/contact');
+    await page.getByRole('button', { name: /Send message/ }).click();
+    await expect(page.getByText('This field is required.')).toHaveCount(4);
+    await page.locator('#contact-email').fill('bad');
+    await page.getByRole('button', { name: /Send message/ }).click();
+    await expect(
+      page.getByText('Please enter a valid email address.'),
+    ).toBeVisible();
+  });
+});

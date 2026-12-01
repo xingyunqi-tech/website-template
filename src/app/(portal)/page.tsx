@@ -1,25 +1,37 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { api } from '@/lib/trpc/server';
+import { getFrontendConfig } from '@/server/services/config';
+import { HomeCta } from './_home/Cta';
+import { HomeFeatures } from './_home/Features';
+import { HomeHero } from './_home/Hero';
+import { HomeLatestPosts } from './_home/LatestPosts';
+import { HomeStats } from './_home/Stats';
 
 export const metadata: Metadata = {
   title: 'Home',
 };
 
-export default function HomePage() {
+export default async function HomePage() {
+  const cfg = await getFrontendConfig();
+  const home = cfg.home;
+  const postsCfg = home?.latestPosts;
+
+  const latestPosts = postsCfg?.enabled
+    ? await api.posts.list({ limit: postsCfg.count || 3 }).catch((err) => {
+        console.warn('[home] 最新文章读取失败:', err);
+        return [];
+      })
+    : [];
+
   return (
-    <section className="mx-auto max-w-5xl px-6 py-24">
-      <h1 className="text-4xl font-semibold">Welcome</h1>
-      <p className="mt-4 text-lg text-gray-600">
-        This is the portal home page. Replace it with your own content.
-      </p>
-      <div className="mt-8 flex gap-4">
-        <Link className="underline" href="/posts">
-          Posts
-        </Link>
-        <Link className="underline" href="/contact">
-          Contact
-        </Link>
-      </div>
-    </section>
+    <>
+      {home?.hero?.enabled && <HomeHero {...home.hero} />}
+      {home?.features?.enabled && <HomeFeatures {...home.features} />}
+      {home?.stats?.enabled && <HomeStats items={home.stats.items ?? []} />}
+      {postsCfg?.enabled && latestPosts.length > 0 && (
+        <HomeLatestPosts posts={latestPosts} title={postsCfg.title} />
+      )}
+      {home?.cta?.enabled && <HomeCta {...home.cta} />}
+    </>
   );
 }

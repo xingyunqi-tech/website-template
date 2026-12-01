@@ -1,0 +1,56 @@
+.section {
+  padding: 140px 120px;
+}
+
+.sectionHead {
+  max-width: 900px;
+  margin-bottom: 72px;
+}
+
+.sectionTitle {
+  color: #111;
+  font-family: var(--portal-hero-font-family);
+  font-size: 56px;
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.sectionSubtitle {
+  margin-top: 20px;
+  color: #666;
+  font-size: 22px;
+  line-height: 1.5;
+}
+
+.btnPrimary,
+.btnGhost {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 40px;
+  border-radius: 999px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1;
+  transition:
+    filter 0.2s ease,
+    background 0.2s ease;
+}
+
+.btnPrimary {
+  background: var(--portal-primary);
+  color: #fff;
+
+  &:hover {
+    filter: brightness(1.1);
+  }
+}
+
+.btnGhost {
+  border: 1px solid rgb(255 255 255 / 0.5);
+  color: #fff;
+
+  &:hover {
+    background: rgb(255 255 255 / 0.1);
+  }
+}

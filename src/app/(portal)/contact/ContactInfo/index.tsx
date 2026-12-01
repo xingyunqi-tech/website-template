@@ -1,4 +1,5 @@
 import { getFrontendConfig } from '@/server/services/config';
+import styles from './index.module.scss';
 
 export async function ContactInfo() {
   const cfg = await getFrontendConfig();
@@ -8,21 +9,23 @@ export async function ContactInfo() {
   if (!address && !email) return null;
 
   return (
-    <div className="flex flex-col gap-6">
-      {address && (
-        <div>
-          <span className="text-sm text-gray-500">Address</span>
-          <p className="mt-1 whitespace-pre-line">{address}</p>
-        </div>
-      )}
+    <dl className={styles.info}>
       {email && (
-        <div>
-          <span className="text-sm text-gray-500">Email</span>
-          <a className="mt-1 block underline" href={`mailto:${email}`}>
-            {email}
-          </a>
+        <div className={styles.item}>
+          <dt className={styles.label}>Email</dt>
+          <dd>
+            <a className={styles.link} href={`mailto:${email}`}>
+              {email}
+            </a>
+          </dd>
         </div>
       )}
-    </div>
+      {address && (
+        <div className={styles.item}>
+          <dt className={styles.label}>Address</dt>
+          <dd className={styles.value}>{address}</dd>
+        </div>
+      )}
+    </dl>
   );
 }

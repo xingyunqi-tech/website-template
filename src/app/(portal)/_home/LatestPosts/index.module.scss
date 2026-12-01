@@ -1,0 +1,20 @@
+.wrap {
+  background: #f6f6f4;
+}
+
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 64px;
+}
+
+.more {
+  color: #111;
+  font-size: 20px;
+  font-weight: 600;
+
+  &:hover {
+    color: var(--portal-primary);
+  }
+}

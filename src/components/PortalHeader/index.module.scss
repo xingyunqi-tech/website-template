@@ -1,6 +1,3 @@
-/* header 不再占用文档流（无 spacer），以 fixed 覆盖在 main（首屏 hero）之上，
- * 并在向下滚动时始终固定在视口顶部
- */
 .header {
   display: flex;
   position: fixed;
@@ -11,16 +8,32 @@
   box-sizing: border-box;
   align-items: center;
   justify-content: space-between;
-  height: 60px;
-  padding: 0 48px;
-  border-bottom: 1px solid rgb(255 255 255 / 0.4);
-  background: rgb(0 0 0 / 0.8);
+  height: 88px;
+  padding: 0 120px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.12);
+  background: rgb(10 10 12 / 0.92);
+  backdrop-filter: blur(12px);
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease;
+
+  &.transparent {
+    border-bottom-color: transparent;
+    background: transparent;
+    backdrop-filter: none;
+  }
 }
 
 .logo {
-  color: rgb(255 255 255 / 0.8);
-  font-size: 16px;
-  line-height: 1;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  height: 40px;
+}
+
+.logoImg {
+  height: 100%;
+  object-fit: contain;
 }
 
 .menu {
@@ -30,25 +43,49 @@
 }
 
 .link {
-  color: rgb(255 255 255 / 0.8);
-  font-size: 16px;
-  font-weight: 400;
+  position: relative;
+  padding: 8px 0;
+  color: rgb(255 255 255 / 0.75);
+  font-size: 18px;
+  font-weight: 500;
   line-height: 1;
+  white-space: nowrap;
+  transition: color 0.2s ease;
 
-  &:hover {
-    color: rgb(255 255 255 / 1);
+  &::after {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    transform: scaleX(0);
+    transition: transform 0.2s ease;
+    background: var(--portal-primary);
+    content: "";
+  }
+
+  &:hover,
+  &.active {
+    color: #fff;
+  }
+
+  &.active::after {
+    transform: scaleX(1);
   }
 }
 
-.authBtn {
-  border: none;
-  background: none;
-  color: rgb(255 255 255 / 0.8);
-  font-size: 16px;
-  font-weight: 400;
-  cursor: pointer;
+.cta {
+  padding: 14px 28px;
+  border-radius: 999px;
+  background: var(--portal-primary);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition: filter 0.2s ease;
 
   &:hover {
-    color: rgb(255 255 255 / 1);
+    filter: brightness(1.1);
   }
 }

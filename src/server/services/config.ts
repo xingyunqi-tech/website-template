@@ -45,21 +45,20 @@ export async function getConfigString(
 // 立即失效；revalidate 60s 兜底（即使 admin 直接改库也会在 1 分钟内生效）。
 // 注意：try/catch 必须放在 cached 函数 **外面**——否则 DB 抖动时的默认配置会被
 // 缓存 60s，全站品牌/SEO/联系方式静默回退到默认值且无法立即恢复。
-const readFrontendConfigCached = unstable_cache(
-  async (): Promise<FrontendConfig> => {
+// 缓存的是库中原值，默认值在缓存外合并，schema 新增字段即时生效。
+const readStoredFrontendConfigCached = unstable_cache(
+  async (): Promise<Partial<FrontendConfig>> => {
     const row = await db
       .select({ value: systemConfig.value })
       .from(systemConfig)
       .where(eq(systemConfig.key, FRONTEND_CONFIG_KEY))
       .limit(1);
     const stored = row[0]?.value;
-    return mergeConfig(
-      typeof stored === 'object' && stored !== null
-        ? (stored as Partial<FrontendConfig>)
-        : {},
-    );
+    return typeof stored === 'object' && stored !== null
+      ? (stored as Partial<FrontendConfig>)
+      : {};
   },
-  ['frontend-config-v1'],
+  ['frontend-config-stored-v1'],
   { tags: [FRONTEND_CONFIG_TAG], revalidate: 60 },
 );
 
@@ -68,7 +67,7 @@ const readFrontendConfigCached = unstable_cache(
 // 降级在外层完成：DB 失败 → 返回默认配置，但 **不** 进缓存，下次请求立刻重试。
 export const getFrontendConfig = cache(async (): Promise<FrontendConfig> => {
   try {
-    return await readFrontendConfigCached();
+    return mergeConfig(await readStoredFrontendConfigCached());
   } catch (error) {
     console.warn(
       '[config] getFrontendConfig 读取失败，已降级为默认配置:',

@@ -3,6 +3,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTRPC } from '@/lib/trpc/react';
+import styles from './index.module.scss';
 
 const FIELDS = [
   { key: 'firstName', label: 'First Name', type: 'text', required: true },
@@ -31,9 +32,6 @@ const INITIAL_FORM: FormData = {
 const REQUIRED_MESSAGE = 'This field is required.';
 const EMAIL_MESSAGE = 'Please enter a valid email address.';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-const inputClass =
-  'w-full rounded border border-gray-300 px-3 py-2 outline-none focus:border-[var(--portal-primary)]';
 
 export function ContactForm() {
   const trpc = useTRPC();
@@ -85,10 +83,16 @@ export function ContactForm() {
 
   if (submitted) {
     return (
-      <div className="flex flex-col items-start gap-4">
-        <p>Thank you for reaching out. We will get back to you shortly.</p>
+      <div className={styles.success}>
+        <span aria-hidden className={styles.successIcon}>
+          ✓
+        </span>
+        <h2 className={styles.successTitle}>Message sent</h2>
+        <p className={styles.successText}>
+          Thank you for reaching out. We will get back to you shortly.
+        </p>
         <button
-          className="underline"
+          className={styles.linkBtn}
           onClick={() => setSubmitted(false)}
           type="button"
         >
@@ -99,19 +103,23 @@ export function ContactForm() {
   }
 
   return (
-    <form className="flex flex-col gap-5" noValidate onSubmit={handleSubmit}>
+    <form className={styles.form} noValidate onSubmit={handleSubmit}>
       {FIELDS.map((field) => {
         const id = `contact-${field.key}`;
         const error = errors[field.key];
         return (
-          <div key={field.key}>
-            <label className="mb-1 block text-sm" htmlFor={id}>
+          <div
+            className={`${styles.field} ${field.type === 'textarea' ? styles.full : ''}`}
+            key={field.key}
+          >
+            <label className={styles.label} htmlFor={id}>
               {field.label}
-              {field.required && <span className="text-red-500"> *</span>}
+              {field.required && <span className={styles.required}> *</span>}
             </label>
             {field.type === 'textarea' ? (
               <textarea
-                className={inputClass}
+                aria-invalid={!!error}
+                className={`${styles.input} ${error ? styles.invalid : ''}`}
                 id={id}
                 onChange={(e) => handleChange(field.key)(e.target.value)}
                 rows={5}
@@ -119,26 +127,30 @@ export function ContactForm() {
               />
             ) : (
               <input
-                className={inputClass}
+                aria-invalid={!!error}
+                className={`${styles.input} ${error ? styles.invalid : ''}`}
                 id={id}
                 onChange={(e) => handleChange(field.key)(e.target.value)}
                 type={field.type}
                 value={form[field.key]}
               />
             )}
-            {error && <p className="mt-1 text-sm text-red-500">{error}</p>}
+            {error && <p className={styles.error}>{error}</p>}
           </div>
         );
       })}
-      <button
-        className="self-start rounded bg-[var(--portal-primary)] px-6 py-2 text-white disabled:opacity-60"
-        disabled={submit.isPending}
-        type="submit"
-      >
-        {submit.isPending ? 'Submitting...' : 'Submit'}
-      </button>
+      <div className={`${styles.full} ${styles.actions}`}>
+        <button
+          className={styles.submit}
+          disabled={submit.isPending}
+          type="submit"
+        >
+          {submit.isPending ? 'Submitting...' : 'Send message'}
+          {!submit.isPending && <span aria-hidden>→</span>}
+        </button>
+      </div>
       {submit.isError && (
-        <p className="text-sm text-red-500">
+        <p className={`${styles.full} ${styles.error}`}>
           {submit.error?.message || 'Something went wrong. Please try again.'}
         </p>
       )}
