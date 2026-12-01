@@ -37,6 +37,12 @@ const config = {
   output: 'standalone',
   poweredByHeader: false,
   reactCompiler: true,
+  cacheComponents: true,
+  partialPrefetching: true,
+  cacheLife: {
+    // 数据源读取失败时的降级结果：1s 后即重新读取
+    fallback: { stale: 30, revalidate: 1, expire: 300 },
+  },
   generateBuildId: () => process.env.BUILD_ID || null,
   // @aws-sdk/client-s3 含 Node.js 原生依赖，不能被 Turbopack 打包
   serverExternalPackages: ['@aws-sdk/client-s3'],

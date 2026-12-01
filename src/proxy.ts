@@ -1,5 +1,6 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
+import { isMalformedPortalUrl } from '@/lib/portal-params';
 import { auth } from '@/server/better-auth';
 import { isAdminEmail } from '@/server/services/admin-check';
 import { getClientIp } from '@/server/services/get-client-ip';
@@ -68,6 +69,11 @@ export async function proxy(request: NextRequest) {
   // API 路由直接放行
   if (pathname.startsWith('/api/')) {
     return NextResponse.next();
+  }
+
+  // 页面在 Suspense 内调用 notFound() 只能返回 200，格式非法的地址在此返回 404
+  if (isMalformedPortalUrl(request.nextUrl)) {
+    return NextResponse.rewrite(new URL('/_not-found-page', request.url));
   }
 
   // 页面认证保护：admin 路径必须登录且为 admin 角色

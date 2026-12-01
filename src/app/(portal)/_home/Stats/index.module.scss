@@ -1,5 +1,7 @@
+@use "../../../../styles/mixin.scss" as *;
+
 .stats {
-  padding: 100px 120px;
+  padding: fluid(67px, 100px) fluid(80px, 120px);
   background: #0a0a0c;
   color: #fff;
 }
@@ -26,7 +28,7 @@
 .value {
   color: var(--portal-primary);
   font-family: var(--portal-hero-font-family);
-  font-size: 72px;
+  font-size: fluid(54px, 72px);
   line-height: 1;
 }
 

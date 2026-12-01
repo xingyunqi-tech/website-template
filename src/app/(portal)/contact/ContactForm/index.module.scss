@@ -1,3 +1,5 @@
+@use "../../../../styles/mixin.scss" as *;
+
 .form {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -115,7 +117,7 @@ textarea.input {
   margin-top: 32px;
   color: #111;
   font-family: var(--portal-hero-font-family);
-  font-size: 48px;
+  font-size: fluid(36px, 48px);
   font-weight: 400;
 }
 

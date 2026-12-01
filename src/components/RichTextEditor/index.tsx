@@ -28,43 +28,38 @@ export function RichTextEditor({
     onUpdate: ({ editor: ed }) => {
       onChange(ed.getHTML());
     },
-    editorProps: {
-      attributes: {
-        class: 'focus:outline-none',
-      },
-    },
     immediatelyRender: false,
   });
 
   return (
-    <div className="rich-text-editor overflow-hidden rounded-lg border border-gray-200">
+    <div className="rich-text-editor">
       {/* 工具栏 */}
-      <div className="flex flex-wrap items-center gap-0.5 border-b border-gray-200 bg-gray-50 px-2 py-1.5">
+      <div className="rich-text-editor__toolbar">
         {/* 文本格式 */}
         <ToolbarButton
           active={editor?.isActive('bold')}
-          className="font-bold"
+          className="rich-text-editor__btn--bold"
           label="B"
           onClick={() => editor?.chain().focus().toggleBold().run()}
           title="加粗 (Ctrl+B)"
         />
         <ToolbarButton
           active={editor?.isActive('italic')}
-          className="italic"
+          className="rich-text-editor__btn--italic"
           label="I"
           onClick={() => editor?.chain().focus().toggleItalic().run()}
           title="斜体 (Ctrl+I)"
         />
         <ToolbarButton
           active={editor?.isActive('underline')}
-          className="underline"
+          className="rich-text-editor__btn--underline"
           label="U"
           onClick={() => editor?.chain().focus().toggleUnderline().run()}
           title="下划线 (Ctrl+U)"
         />
         <ToolbarButton
           active={editor?.isActive('strike')}
-          className="line-through"
+          className="rich-text-editor__btn--strike"
           label="S"
           onClick={() => editor?.chain().focus().toggleStrike().run()}
           title="删除线"
@@ -159,10 +154,8 @@ function ToolbarButton({
 }) {
   return (
     <button
-      className={`rounded px-2 py-1 text-xs transition-colors ${extraClass} ${
-        active
-          ? 'bg-orange-100 text-orange-700'
-          : 'text-gray-600 hover:bg-gray-200'
+      className={`rich-text-editor__btn ${extraClass} ${
+        active ? 'rich-text-editor__btn--active' : ''
       }`}
       onClick={onClick}
       title={title}
@@ -174,5 +167,5 @@ function ToolbarButton({
 }
 
 function Divider() {
-  return <div className="mx-1 h-4 w-px bg-gray-300" />;
+  return <div className="rich-text-editor__divider" />;
 }

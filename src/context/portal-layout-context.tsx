@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation';
 import {
   createContext,
+  Suspense,
   useCallback,
   useContext,
   useEffect,
@@ -41,12 +42,6 @@ export function PortalLayoutProvider({
     ...DEFAULT,
   });
 
-  const pathname = usePathname();
-  const initialPathname = useRef(pathname);
-  useEffect(() => {
-    if (pathname !== initialPathname.current) hasInAppHistory = true;
-  }, [pathname]);
-
   const setLayoutVisible = useCallback(
     (visible: Partial<PortalLayoutVisible>) => {
       setLayoutVisibleState((prev) => ({ ...prev, ...visible }));
@@ -66,9 +61,21 @@ export function PortalLayoutProvider({
 
   return (
     <PortalLayoutContext.Provider value={value}>
+      <Suspense fallback={null}>
+        <InAppHistoryTracker />
+      </Suspense>
       {children}
     </PortalLayoutContext.Provider>
   );
+}
+
+function InAppHistoryTracker() {
+  const pathname = usePathname();
+  const initialPathname = useRef(pathname);
+  useEffect(() => {
+    if (pathname !== initialPathname.current) hasInAppHistory = true;
+  }, [pathname]);
+  return null;
 }
 
 export function usePortalLayout(): PortalLayoutContextType {

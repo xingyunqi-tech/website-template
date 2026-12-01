@@ -1,32 +1,25 @@
-import { TRPCError } from '@trpc/server';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { cache } from 'react';
+import { Suspense } from 'react';
+import { parsePostId } from '@/lib/portal-params';
 import { postExcerpt } from '@/lib/post-excerpt';
-import { api } from '@/lib/trpc/server';
+import {
+  getAdjacentPosts,
+  getPublishedPost,
+} from '@/server/services/portal-posts';
 import PostDetailView from '.';
 
-// React.cache 让 generateMetadata 与页面渲染共享同一次查询结果。
-// 仅接受纯数字 id；越界或不存在均返回 404
-const getPostRow = cache(async (rawId: string) => {
-  if (!/^[1-9]\d*$/.test(rawId)) return null;
-  try {
-    return await api.posts.getById({ id: Number(rawId) });
-  } catch (err) {
-    if (
-      err instanceof TRPCError &&
-      (err.code === 'NOT_FOUND' || err.code === 'BAD_REQUEST')
-    ) {
-      return null;
-    }
-    throw err;
-  }
-});
+type PostParams = Promise<{ id: string }>;
+
+async function getPostRow(rawId: string) {
+  const id = parsePostId(rawId);
+  return id === null ? null : getPublishedPost(id);
+}
 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: PostParams;
 }): Promise<Metadata> {
   const { id } = await params;
   const row = await getPostRow(id);
@@ -46,14 +39,18 @@ export async function generateMetadata({
   };
 }
 
-export default async function PostDetailPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default function PostDetailPage({ params }: { params: PostParams }) {
+  return (
+    <Suspense>
+      <PostDetail params={params} />
+    </Suspense>
+  );
+}
+
+async function PostDetail({ params }: { params: PostParams }) {
   const { id } = await params;
   const row = await getPostRow(id);
   if (!row) notFound();
-  const adjacent = await api.posts.adjacent({ id: row.id });
+  const adjacent = await getAdjacentPosts(row.id);
   return <PostDetailView adjacent={adjacent} post={row} />;
 }

@@ -1,6 +1,6 @@
 import 'server-only';
 import { eq } from 'drizzle-orm';
-import { unstable_cache } from 'next/cache';
+import { cacheLife, cacheTag } from 'next/cache';
 import { cache } from 'react';
 import { type FrontendConfig, mergeConfig } from '@/lib/frontend-config';
 import { pickI18nText } from '@/lib/i18n-text';
@@ -41,41 +41,36 @@ export async function getConfigString(
   return value ?? fallback;
 }
 
-// 跨请求持久缓存的底层读取。tag 让 saveFrontendConfig 后通过 revalidateTag
-// 立即失效；revalidate 60s 兜底（即使 admin 直接改库也会在 1 分钟内生效）。
-// 注意：try/catch 必须放在 cached 函数 **外面**——否则 DB 抖动时的默认配置会被
-// 缓存 60s，全站品牌/SEO/联系方式静默回退到默认值且无法立即恢复。
-// 缓存的是库中原值，默认值在缓存外合并，schema 新增字段即时生效。
-const readStoredFrontendConfigCached = unstable_cache(
-  async (): Promise<Partial<FrontendConfig>> => {
+// 读取失败时回退为空配置，并以 1s revalidate 短暂缓存，下次请求即重新读库
+async function readStoredFrontendConfig(): Promise<Partial<FrontendConfig>> {
+  'use cache';
+  cacheTag(FRONTEND_CONFIG_TAG);
+  try {
     const row = await db
       .select({ value: systemConfig.value })
       .from(systemConfig)
       .where(eq(systemConfig.key, FRONTEND_CONFIG_KEY))
       .limit(1);
+    cacheLife('minutes');
     const stored = row[0]?.value;
     return typeof stored === 'object' && stored !== null
       ? (stored as Partial<FrontendConfig>)
       : {};
-  },
-  ['frontend-config-stored-v1'],
-  { tags: [FRONTEND_CONFIG_TAG], revalidate: 60 },
-);
-
-// 服务端读取门户前端配置（systemConfig 表 key='frontend' 下的 JSONB），
-// 与默认值合并后返回。React.cache 在单次请求内 dedupe；unstable_cache 跨请求持久化。
-// 降级在外层完成：DB 失败 → 返回默认配置，但 **不** 进缓存，下次请求立刻重试。
-export const getFrontendConfig = cache(async (): Promise<FrontendConfig> => {
-  try {
-    return mergeConfig(await readStoredFrontendConfigCached());
   } catch (error) {
     console.warn(
       '[config] getFrontendConfig 读取失败，已降级为默认配置:',
       error,
     );
-    return mergeConfig({});
+    cacheLife('fallback');
+    return {};
   }
-});
+}
+
+// 门户前端配置（systemConfig 表 key='frontend' 下的 JSONB）与默认值合并后返回
+export const getFrontendConfig = cache(
+  async (): Promise<FrontendConfig> =>
+    mergeConfig(await readStoredFrontendConfig()),
+);
 
 // 后台站点名（admin 顶栏、登录页 logo）。优先 basic.systemTitle，回退到 fallback。
 export async function getSiteName(

@@ -29,6 +29,7 @@ import { useState } from 'react';
 import { useFrontendConfig } from '@/hooks/useFrontendConfig';
 import { authClient } from '@/lib/auth-client';
 import { pickI18nText } from '@/lib/i18n-text';
+import styles from './admin-shell.module.scss';
 
 const SITE_NAME_FALLBACK = 'Website';
 
@@ -193,11 +194,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 </Link>
               </Tooltip>
             ) : (
-              <Link
-                className="flex items-center gap-2 text-sm text-gray-500 hover:text-gray-900"
-                href="/"
-                target="_blank"
-              >
+              <Link className={styles.frontLink} href="/" target="_blank">
                 <GlobalOutlined />
                 返回前台
               </Link>

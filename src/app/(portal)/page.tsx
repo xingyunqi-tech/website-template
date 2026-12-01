@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import { api } from '@/lib/trpc/server';
 import { getFrontendConfig } from '@/server/services/config';
+import { getLatestPosts } from '@/server/services/portal-posts';
 import { HomeCta } from './_home/Cta';
 import { HomeFeatures } from './_home/Features';
 import { HomeHero } from './_home/Hero';
@@ -17,10 +17,7 @@ export default async function HomePage() {
   const postsCfg = home?.latestPosts;
 
   const latestPosts = postsCfg?.enabled
-    ? await api.posts.list({ limit: postsCfg.count || 3 }).catch((err) => {
-        console.warn('[home] 最新文章读取失败:', err);
-        return [];
-      })
+    ? await getLatestPosts(postsCfg.count || 3)
     : [];
 
   return (

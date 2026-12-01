@@ -4,27 +4,27 @@
 
 ## 技术栈
 
-| 层级     | 技术                                                                      |
-| -------- | ------------------------------------------------------------------------- |
-| 框架     | [Next.js 16](https://nextjs.org) (App Router + Turbopack)                 |
-| API      | [tRPC](https://trpc.io) — 端到端类型安全                                  |
-| ORM      | [Drizzle ORM](https://orm.drizzle.team)                                   |
-| 数据库   | [PostgreSQL 18](https://www.postgresql.org/)                              |
-| 认证     | [Better Auth](https://www.better-auth.com/)（邮箱验证码 / 邮箱密码）      |
-| CSS      | [UnoCSS](https://unocss.dev/) + [Ant Design](https://ant.design/)（后台） |
-| 校验     | [Zod](https://zod.dev/)                                                   |
-| 文件存储 | 本地 / 阿里云 OSS / AWS S3                                                |
+| 层级     | 技术                                                                 |
+| -------- | -------------------------------------------------------------------- |
+| 框架     | [Next.js 16](https://nextjs.org) (App Router + Turbopack)            |
+| API      | [tRPC](https://trpc.io) — 端到端类型安全                             |
+| ORM      | [Drizzle ORM](https://orm.drizzle.team)                              |
+| 数据库   | [PostgreSQL 18](https://www.postgresql.org/)                         |
+| 认证     | [Better Auth](https://www.better-auth.com/)（邮箱验证码 / 邮箱密码） |
+| CSS      | SCSS Modules + [Ant Design](https://ant.design/)（后台）             |
+| 校验     | [Zod](https://zod.dev/)                                              |
+| 文件存储 | 本地 / 阿里云 OSS / AWS S3                                           |
 
 ## 工程化
 
-| 工具                                       | 用途                                            |
-| ------------------------------------------ | ----------------------------------------------- |
-| [Biome](https://biomejs.dev/)              | 代码格式化与 Lint                               |
-| [Vitest](https://vitest.dev/)              | 单元测试                                        |
-| [Playwright](https://playwright.dev/)      | E2E 测试                                        |
-| [Husky](https://typicode.github.io/husky/) | Git hooks（pre-commit / commit-msg / pre-push） |
-| [Commitlint](https://commitlint.js.org/)   | 提交信息规范 (`type: subject`)                  |
-| [cspell](https://cspell.org/)              | 拼写检查                                        |
+| 工具                                       | 用途                                 |
+| ------------------------------------------ | ------------------------------------ |
+| [Biome](https://biomejs.dev/)              | 代码格式化与 Lint                    |
+| [Vitest](https://vitest.dev/)              | 单元测试                             |
+| [Playwright](https://playwright.dev/)      | E2E 测试                             |
+| [Husky](https://typicode.github.io/husky/) | Git hooks（pre-commit / commit-msg） |
+| [Commitlint](https://commitlint.js.org/)   | 提交信息规范 (`type: subject`)       |
+| [cspell](https://cspell.org/)              | 拼写检查                             |
 
 ## 项目结构
 

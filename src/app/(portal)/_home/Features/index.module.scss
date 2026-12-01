@@ -1,3 +1,5 @@
+@use "../../../../styles/mixin.scss" as *;
+
 .grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -31,7 +33,7 @@
   display: block;
   color: var(--portal-primary);
   font-family: var(--portal-hero-font-family);
-  font-size: 40px;
+  font-size: fluid(30px, 40px);
   line-height: 56px;
 }
 

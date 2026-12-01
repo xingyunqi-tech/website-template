@@ -1,7 +1,6 @@
 {
   "recommendations": [
     "biomejs.biome",
-    "antfu.unocss",
     "lokalise.i18n-ally",
     "henrynguyen5-vsc.vsc-nvm",
     "clinyong.vscode-css-modules",

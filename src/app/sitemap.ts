@@ -1,11 +1,9 @@
 import type { MetadataRoute } from 'next';
+import { cacheLife } from 'next/cache';
 import { env } from '@/env';
-import { api } from '@/lib/trpc/server';
+import { getLatestPosts } from '@/server/services/portal-posts';
 
 const BASE_URL = env.BETTER_AUTH_URL ?? 'http://localhost:3000';
-
-// 构建期无数据库时生成的是降级结果，需定期重新生成
-export const revalidate = 300;
 
 const STATIC_PATHS = [
   { path: '', priority: 1.0 },
@@ -13,7 +11,13 @@ const STATIC_PATHS = [
   { path: '/contact', priority: 0.5 },
 ];
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+export default function sitemap(): Promise<MetadataRoute.Sitemap> {
+  return buildSitemap();
+}
+
+async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
+  'use cache';
+  cacheLife('minutes');
   const staticEntries: MetadataRoute.Sitemap = STATIC_PATHS.map(
     ({ path, priority }) => ({
       url: `${BASE_URL}${path}`,
@@ -23,12 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }),
   );
 
-  // 数据库不可用时降级为空列表，避免 CI/构建阶段崩溃；
-  // 仍记 warn 日志，避免生产返回不完整 sitemap 长期被忽略。
-  const postItems = await api.posts.list({}).catch((err) => {
-    console.warn('[sitemap] posts 查询失败，已降级为空', err);
-    return [];
-  });
+  const postItems = await getLatestPosts();
 
   const postEntries: MetadataRoute.Sitemap = postItems.map((p) => ({
     url: `${BASE_URL}/posts/${p.id}`,

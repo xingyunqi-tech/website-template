@@ -1,7 +1,9 @@
+@use "../../styles/mixin.scss" as *;
+
 .footer {
   position: relative;
   z-index: 2;
-  padding: 120px 120px 56px;
+  padding: fluid(80px, 120px) fluid(80px, 120px) 56px;
   background: #0a0a0c;
   color: #fff;
 }
@@ -10,7 +12,7 @@
   display: flex;
   justify-content: space-between;
   padding-bottom: 96px;
-  gap: 120px;
+  gap: fluid(80px, 120px);
 }
 
 .brand {
@@ -30,14 +32,14 @@
 .tagline {
   margin-top: 40px;
   font-family: var(--portal-hero-font-family);
-  font-size: 44px;
+  font-size: fluid(33px, 44px);
   font-weight: 400;
   line-height: 1.2;
 }
 
 .columns {
   display: flex;
-  gap: 120px;
+  gap: fluid(80px, 120px);
 }
 
 .column {

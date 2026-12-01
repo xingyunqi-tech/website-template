@@ -3,18 +3,21 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { Pagination } from '@/components/Pagination';
 import { PostCardGrid } from '@/components/PostCard';
-import { api } from '@/lib/trpc/server';
+import { parsePageParam } from '@/lib/portal-params';
+import { getPostsPage } from '@/server/services/portal-posts';
 import styles from './index.module.scss';
 import { PostsSkeleton } from './posts-skeleton';
 
 const PAGE_SIZE = 9;
 
+type PostsSearchParams = Promise<{ page?: string | string[] }>;
+
 export async function generateMetadata({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string | string[] }>;
+  searchParams: PostsSearchParams;
 }): Promise<Metadata> {
-  const page = parsePage((await searchParams).page);
+  const page = parsePageParam((await searchParams).page);
   return {
     title: page && page > 1 ? `Posts - Page ${page}` : 'Posts',
     alternates: {
@@ -23,38 +26,40 @@ export async function generateMetadata({
   };
 }
 
-function parsePage(raw: string | string[] | undefined): number | null {
-  if (raw === undefined) return 1;
-  if (typeof raw !== 'string' || !/^[1-9]\d{0,3}$/.test(raw)) return null;
-  return Number(raw);
-}
-
-export default async function PostsPage({
+export default function PostsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string | string[] }>;
+  searchParams: PostsSearchParams;
 }) {
-  const page = parsePage((await searchParams).page);
-  if (page === null) notFound();
-
   return (
     <section className={styles.page}>
       <header className={styles.head}>
         <h1 className={styles.title}>Posts</h1>
         <p className={styles.subtitle}>News, insights and updates.</p>
       </header>
-      <Suspense fallback={<PostsSkeleton />} key={page}>
-        <PostsGrid page={page} />
+      <Suspense fallback={<PostsSkeleton />}>
+        <PostsResults searchParams={searchParams} />
       </Suspense>
     </section>
   );
 }
 
+async function PostsResults({
+  searchParams,
+}: {
+  searchParams: PostsSearchParams;
+}) {
+  const page = parsePageParam((await searchParams).page);
+  if (page === null) notFound();
+  return (
+    <Suspense fallback={<PostsSkeleton />} key={page}>
+      <PostsGrid page={page} />
+    </Suspense>
+  );
+}
+
 async function PostsGrid({ page }: { page: number }) {
-  const { items, total } = await api.posts.paged({
-    page,
-    pageSize: PAGE_SIZE,
-  });
+  const { items, total } = await getPostsPage(page, PAGE_SIZE);
   const totalPages = Math.ceil(total / PAGE_SIZE);
   if (page > 1 && page > totalPages) notFound();
 

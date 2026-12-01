@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { usePortalLayout } from '@/context/portal-layout-context';
 import styles from './index.module.scss';
 
@@ -23,21 +23,36 @@ interface PortalHeaderProps {
 
 const SCROLL_THRESHOLD = 24;
 
-function isActive(pathname: string, href: string): boolean {
+function isActive(pathname: string | null, href: string): boolean {
+  if (pathname === null) return false;
   if (href === '/') return pathname === '/';
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function PortalHeader({
+// 动态路由预渲染时 pathname 未知，先渲染不带高亮状态的导航
+export function PortalHeader(props: PortalHeaderProps) {
+  return (
+    <Suspense fallback={<HeaderView {...props} pathname={null} />}>
+      <HeaderWithPathname {...props} />
+    </Suspense>
+  );
+}
+
+function HeaderWithPathname(props: PortalHeaderProps) {
+  const pathname = usePathname();
+  return <HeaderView {...props} pathname={pathname} />;
+}
+
+function HeaderView({
   logo,
   siteName,
   links,
   ctaText,
   ctaHref,
   transparentOnHome,
-}: PortalHeaderProps) {
+  pathname,
+}: PortalHeaderProps & { pathname: string | null }) {
   const { layoutVisible } = usePortalLayout();
-  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {

@@ -29,6 +29,13 @@
     "enabled": true,
     "rules": {
       "preset": "recommended",
+      "correctness": {
+        // src/styles/mixin.scss 中定义的 SCSS 函数
+        "noUnknownFunction": {
+          "level": "error",
+          "options": { "ignore": ["fluid"] }
+        }
+      },
       "suspicious": {
         // 数组索引作为 key 在只读列表中可接受
         "noArrayIndexKey": "off",
@@ -44,12 +51,6 @@
         // 项目未配置 next/image 远程域名，大量静态 SVG/图标也无需优化
         // 后续统一迁移 next/image 时再开启
         "noImgElement": "off"
-      },
-      "nursery": {
-        "useTailwindSortedClasses": {
-          "level": "warn",
-          "fix": "safe"
-        }
       }
     }
   },
@@ -83,6 +84,5 @@
     "parser": {
       "cssModules": true
     }
-  },
-  "tailwind": { "mergeFunctions": ["clsx", "cn"], "variantFunctions": ["cva"] }
+  }
 }

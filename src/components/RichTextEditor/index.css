@@ -1,3 +1,63 @@
+.rich-text-editor {
+  overflow: hidden;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+}
+
+.rich-text-editor__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.375rem 0.5rem;
+  border-bottom: 1px solid #e5e7eb;
+  background: #f9fafb;
+}
+
+.rich-text-editor__btn {
+  padding: 0.25rem 0.5rem;
+  transition:
+    color 150ms cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 0.25rem;
+  color: #4b5563;
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+.rich-text-editor__btn:hover {
+  background: #e5e7eb;
+}
+
+.rich-text-editor__btn--active,
+.rich-text-editor__btn--active:hover {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.rich-text-editor__btn--bold {
+  font-weight: 700;
+}
+
+.rich-text-editor__btn--italic {
+  font-style: italic;
+}
+
+.rich-text-editor__btn--underline {
+  text-decoration-line: underline;
+}
+
+.rich-text-editor__btn--strike {
+  text-decoration-line: line-through;
+}
+
+.rich-text-editor__divider {
+  width: 1px;
+  height: 1rem;
+  margin: 0 0.25rem;
+  background: #d1d5db;
+}
+
 /* Tiptap 编辑器内容区域样式 */
 .rich-text-editor .ProseMirror {
   min-height: 7rem;

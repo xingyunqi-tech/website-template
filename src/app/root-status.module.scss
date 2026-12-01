@@ -1,0 +1,46 @@
+.page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 0 1rem;
+  background: #fff;
+}
+
+.content {
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  color: #111827;
+  font-size: 3.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.text {
+  margin: 1rem 0 0;
+  color: #4b5563;
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+}
+
+.action {
+  display: inline-block;
+  margin-top: 2rem;
+  padding: 0.75rem 1.5rem;
+  transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  border: 0;
+  border-radius: 0.75rem;
+  background: #111827;
+  color: #fff;
+  font: inherit;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    background: #374151;
+  }
+}

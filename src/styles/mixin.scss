@@ -1,3 +1,5 @@
+@use "sass:math";
+
 /**
  * 隐藏滚动条
  */
@@ -26,4 +28,15 @@
   text-overflow: ellipsis;
   -webkit-line-clamp: $row;
   -webkit-box-orient: vertical;
+}
+
+// 视口 1280px → 1920px 区间内从 $min 线性过渡到 $max，区间外取端点值
+@function fluid($min, $max, $from: 1280px, $to: 1920px) {
+  $slope: math.div($max - $min, $to - $from);
+  $intercept: $min - $slope * $from;
+  @return clamp(
+    #{math.div($min, 16px)}rem,
+    #{math.div($intercept, 16px)}rem + #{$slope * 100}vw,
+    #{math.div($max, 16px)}rem
+  );
 }

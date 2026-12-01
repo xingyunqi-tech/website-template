@@ -7,20 +7,10 @@ import { authClient } from '@/lib/auth-client';
 import { isOtpInvalidated, resolveAuthError } from '@/lib/auth-error';
 import type { AuthMethod } from '@/lib/auth-methods';
 import { isSafeCallbackUrl } from '@/lib/safe-callback-url';
+import styles from './index.module.scss';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const OTP_LENGTH = 6;
-
-const inputClass =
-  'box-border h-12 w-full rounded-xl border border-solid border-gray-200 bg-gray-50 px-4 text-[0.9375rem] text-gray-900 transition-colors placeholder:text-gray-400 focus:border-[var(--signin-primary)] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[color-mix(in_srgb,var(--signin-primary)_15%,transparent)]';
-
-const labelClass = 'mb-2 block text-sm font-medium text-gray-700';
-
-const submitClass =
-  'box-border h-12 w-full cursor-pointer rounded-xl border-0 bg-[var(--signin-primary)] px-4 text-[0.9375rem] font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60';
-
-const errorClass =
-  'mb-5 rounded-xl bg-red-50 px-4 py-3 text-center text-sm text-red-600';
 
 function useCountdown() {
   const [countdown, setCountdown] = useState(0);
@@ -126,7 +116,7 @@ function OtpBoxes({
     <>
       <input
         autoComplete="one-time-code"
-        className="sr-only"
+        className={styles.srOnly}
         id={hiddenId}
         onChange={(e) => {
           const v = e.target.value.replace(/\D/g, '');
@@ -140,11 +130,11 @@ function OtpBoxes({
         tabIndex={-1}
         type="text"
       />
-      <div className="flex justify-between gap-2" onPaste={handlePaste}>
+      <div className={styles.otpBoxes} onPaste={handlePaste}>
         {digits.map((digit, i) => (
           <input
             aria-label={`验证码第 ${i + 1} 位`}
-            className="box-border h-12 w-12 flex-1 rounded-xl border border-solid border-gray-200 bg-gray-50 text-center text-lg font-semibold text-gray-900 transition-colors focus:border-[var(--signin-primary)] focus:bg-white focus:ring-4 focus:ring-[color-mix(in_srgb,var(--signin-primary)_15%,transparent)] focus:outline-none"
+            className={styles.otpBox}
             inputMode="numeric"
             key={i}
             maxLength={1}
@@ -196,15 +186,15 @@ function EmailPasswordForm({ onSuccess }: { onSuccess: () => void }) {
 
   return (
     <>
-      {error && <div className={errorClass}>{error}</div>}
-      <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
+      {error && <div className={styles.error}>{error}</div>}
+      <form className={styles.form} onSubmit={handleSubmit}>
         <div>
-          <label className={labelClass} htmlFor="ep-email">
+          <label className={styles.label} htmlFor="ep-email">
             邮箱
           </label>
           <input
             autoComplete="email"
-            className={inputClass}
+            className={styles.input}
             id="ep-email"
             onChange={(e) => setEmail(e.target.value)}
             placeholder="请输入邮箱"
@@ -214,12 +204,12 @@ function EmailPasswordForm({ onSuccess }: { onSuccess: () => void }) {
           />
         </div>
         <div>
-          <label className={labelClass} htmlFor="ep-password">
+          <label className={styles.label} htmlFor="ep-password">
             密码
           </label>
           <input
             autoComplete="current-password"
-            className={inputClass}
+            className={styles.input}
             id="ep-password"
             onChange={(e) => setPassword(e.target.value)}
             placeholder="请输入密码"
@@ -228,7 +218,7 @@ function EmailPasswordForm({ onSuccess }: { onSuccess: () => void }) {
             value={password}
           />
         </div>
-        <button className={submitClass} disabled={loading} type="submit">
+        <button className={styles.submit} disabled={loading} type="submit">
           {loading ? '登录中...' : '登录'}
         </button>
       </form>
@@ -321,16 +311,16 @@ function EmailOtpForm({ onSuccess }: { onSuccess: () => void }) {
 
   return (
     <>
-      {error && <div className={errorClass}>{error}</div>}
+      {error && <div className={styles.error}>{error}</div>}
       {step === 'input' ? (
-        <form className="flex flex-col gap-5" onSubmit={handleSend}>
+        <form className={styles.form} onSubmit={handleSend}>
           <div>
-            <label className={labelClass} htmlFor="eo-email">
+            <label className={styles.label} htmlFor="eo-email">
               邮箱
             </label>
             <input
               autoComplete="email"
-              className={inputClass}
+              className={styles.input}
               id="eo-email"
               onChange={(e) => setEmail(e.target.value)}
               placeholder="请输入邮箱"
@@ -339,30 +329,24 @@ function EmailOtpForm({ onSuccess }: { onSuccess: () => void }) {
               value={email}
             />
           </div>
-          <button className={submitClass} disabled={loading} type="submit">
+          <button className={styles.submit} disabled={loading} type="submit">
             {loading ? '发送中...' : '获取验证码'}
           </button>
         </form>
       ) : (
-        <form
-          className="flex flex-col gap-5"
-          onSubmit={handleVerify}
-          ref={formRef}
-        >
-          <p className="mb-2 text-center text-sm text-gray-500">
-            验证码已发送至 {email}
-          </p>
+        <form className={styles.form} onSubmit={handleVerify} ref={formRef}>
+          <p className={styles.otpHint}>验证码已发送至 {email}</p>
           <div>
-            <label className={labelClass} htmlFor="eo-otp-hidden">
+            <label className={styles.label} htmlFor="eo-otp-hidden">
               验证码
             </label>
             <OtpBoxes digits={digits} idPrefix="eo" onChange={updateDigits} />
           </div>
-          <button className={submitClass} disabled={loading} type="submit">
+          <button className={styles.submit} disabled={loading} type="submit">
             {loading ? '验证中...' : '验证'}
           </button>
           <button
-            className="w-full cursor-pointer border-0 bg-transparent text-center text-sm text-gray-500 hover:text-[var(--signin-primary)] disabled:cursor-not-allowed disabled:opacity-40"
+            className={styles.resend}
             disabled={countdown > 0}
             onClick={() => {
               setStep('input');
@@ -408,51 +392,39 @@ function SignInFormInner({
 
   return (
     <div
-      className="grid min-h-screen grid-cols-[minmax(0,5fr)_minmax(0,6fr)] bg-white"
+      className={styles.page}
       style={{ '--signin-primary': primaryColor } as React.CSSProperties}
     >
       <aside
-        className="relative flex flex-col justify-between overflow-hidden p-12 text-white"
+        className={styles.aside}
         style={{
           background: `radial-gradient(circle at 85% 15%, color-mix(in srgb, ${primaryColor} 55%, transparent), transparent 60%), radial-gradient(circle at 0% 100%, rgb(80 90 255 / 0.22), transparent 55%), #0a0a0c`,
         }}
       >
-        <Link
-          className="text-xl font-semibold text-white no-underline hover:opacity-80"
-          href="/"
-        >
+        <Link className={styles.brand} href="/">
           {siteName}
         </Link>
         <div>
-          <p className="m-0 text-sm font-semibold tracking-[0.2em] text-[var(--signin-primary)] uppercase">
-            Admin Console
-          </p>
-          <h2 className="m-0 mt-5 text-4xl leading-tight font-semibold">
-            管理内容、线索与门户配置
-          </h2>
-          <p className="m-0 mt-4 max-w-md text-base leading-relaxed text-white/65">
+          <p className={styles.eyebrow}>Admin Console</p>
+          <h2 className={styles.headline}>管理内容、线索与门户配置</h2>
+          <p className={styles.intro}>
             发布文章、跟进用户咨询、调整首页区块，所有改动保存后即时生效。
           </p>
         </div>
-        <p className="m-0 text-sm text-white/40">© {siteName}</p>
+        <p className={styles.copyright}>© {siteName}</p>
       </aside>
 
-      <main className="flex items-center justify-center px-8 py-12">
-        <div className="w-full max-w-[25rem]">
-          <h1 className="m-0 text-3xl font-semibold text-gray-900">登录</h1>
-          <p className="m-0 mt-2 mb-8 text-sm text-gray-500">
-            {subtitleMap[authMethod]}
-          </p>
+      <main className={styles.main}>
+        <div className={styles.panel}>
+          <h1 className={styles.title}>登录</h1>
+          <p className={styles.subtitle}>{subtitleMap[authMethod]}</p>
           {authMethod === 'email-password' && (
             <EmailPasswordForm onSuccess={handleSuccess} />
           )}
           {authMethod === 'email-otp' && (
             <EmailOtpForm onSuccess={handleSuccess} />
           )}
-          <Link
-            className="mt-8 inline-flex text-sm text-gray-500 no-underline hover:text-[var(--signin-primary)]"
-            href="/"
-          >
+          <Link className={styles.homeLink} href="/">
             ← 返回网站首页
           </Link>
         </div>

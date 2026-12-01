@@ -1,13 +1,15 @@
+@use "../../styles/mixin.scss" as *;
+
 .page {
   display: flex;
   align-items: center;
-  padding: 240px 120px 160px;
+  padding: fluid(160px, 240px) fluid(80px, 120px) fluid(107px, 160px);
 }
 
 .code {
   color: var(--portal-primary);
   font-family: var(--portal-hero-font-family);
-  font-size: 160px;
+  font-size: fluid(120px, 160px);
   line-height: 1;
 }
 
@@ -15,7 +17,7 @@
   margin-top: 32px;
   color: #111;
   font-family: var(--portal-hero-font-family);
-  font-size: 56px;
+  font-size: fluid(42px, 56px);
   font-weight: 400;
   line-height: 1.15;
 }

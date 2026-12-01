@@ -5,6 +5,8 @@ import { isAdminEmail } from '@/server/services/admin-check';
 import { AdminShell } from './admin-shell';
 import { AdminAntdProvider } from './antd-provider';
 
+export const instant = false;
+
 export default async function AdminLayout({
   children,
 }: {
