@@ -1,5 +1,6 @@
 'use client';
 
+import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   App,
   Button,
@@ -17,11 +18,12 @@ import { useState } from 'react';
 import { EllipsisCell } from '@/components/EllipsisCell';
 import { ImageUploader } from '@/components/ImageUploader';
 import { RichTextEditor } from '@/components/RichTextEditor';
-import { api, type RouterOutputs } from '@/lib/trpc/react';
+import { type RouterOutputs, useTRPC } from '@/lib/trpc/react';
 
 type PostItem = RouterOutputs['posts']['adminList']['items'][number];
 
 export default function AdminPostsView() {
+  const trpc = useTRPC();
   const { message, modal } = App.useApp();
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<PostItem | null>(null);
@@ -31,48 +33,56 @@ export default function AdminPostsView() {
   const pageSize = 20;
   const [form] = Form.useForm();
 
-  const { data, isLoading, refetch } = api.posts.adminList.useQuery({
-    page,
-    pageSize,
-  });
+  const { data, isLoading, refetch } = useQuery(
+    trpc.posts.adminList.queryOptions({
+      page,
+      pageSize,
+    }),
+  );
 
-  const create = api.posts.adminCreate.useMutation({
-    onSuccess: () => {
-      message.success('已添加');
-      setModalOpen(false);
-      void refetch();
-    },
-    onError: () => message.error('操作失败'),
-  });
+  const create = useMutation(
+    trpc.posts.adminCreate.mutationOptions({
+      onSuccess: () => {
+        message.success('已添加');
+        setModalOpen(false);
+        void refetch();
+      },
+      onError: () => message.error('操作失败'),
+    }),
+  );
 
-  const update = api.posts.adminUpdate.useMutation({
-    onSuccess: () => {
-      message.success('已保存');
-      setModalOpen(false);
-      void refetch();
-    },
-    onError: () => message.error('操作失败'),
-  });
+  const update = useMutation(
+    trpc.posts.adminUpdate.mutationOptions({
+      onSuccess: () => {
+        message.success('已保存');
+        setModalOpen(false);
+        void refetch();
+      },
+      onError: () => message.error('操作失败'),
+    }),
+  );
 
-  const del = api.posts.adminDelete.useMutation({
-    onSuccess: () => {
-      message.success('已删除');
-      void refetch();
-    },
-    onError: () => message.error('删除失败'),
-  });
+  const del = useMutation(
+    trpc.posts.adminDelete.mutationOptions({
+      onSuccess: () => {
+        message.success('已删除');
+        void refetch();
+      },
+      onError: () => message.error('删除失败'),
+    }),
+  );
 
-  const togglePublish = api.posts.adminTogglePublish.useMutation({
-    onSuccess: () => void refetch(),
-    onError: () => message.error('操作失败'),
-  });
+  const togglePublish = useMutation(
+    trpc.posts.adminTogglePublish.mutationOptions({
+      onSuccess: () => void refetch(),
+      onError: () => message.error('操作失败'),
+    }),
+  );
 
   const openCreate = () => {
     setEditing(null);
     setCoverImage('');
     setContent('');
-    form.resetFields();
-    form.setFieldsValue({ publishedAt: dayjs() });
     setModalOpen(true);
   };
 
@@ -80,7 +90,6 @@ export default function AdminPostsView() {
     setEditing(r);
     setCoverImage(r.coverImage ?? '');
     setContent(r.content ?? '');
-    form.setFieldsValue({ ...r, publishedAt: dayjs(r.publishedAt) });
     setModalOpen(true);
   };
 
@@ -242,8 +251,14 @@ export default function AdminPostsView() {
       >
         <Form
           form={form}
+          initialValues={
+            editing
+              ? { ...editing, publishedAt: dayjs(editing.publishedAt) }
+              : { publishedAt: dayjs() }
+          }
           layout="vertical"
           onFinish={handleSubmit}
+          preserve={false}
           style={{ marginTop: 16 }}
         >
           <Form.Item label="标题" name="title" rules={[{ required: true }]}>

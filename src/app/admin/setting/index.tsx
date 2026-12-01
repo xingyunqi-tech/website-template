@@ -1,19 +1,21 @@
 'use client';
 
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { App, Button, Card, Radio, Space, Spin, Tooltip } from 'antd';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import ConfigEditor, { type EditMode } from '@/components/ConfigEditor';
 import { frontendConfigSchema } from '@/constants/frontend-config';
 import { type FrontendConfig, mergeConfig } from '@/lib/frontend-config';
-import { api } from '@/lib/trpc/react';
+import { useTRPC } from '@/lib/trpc/react';
 
 export default function AdminSettingPage() {
+  const trpc = useTRPC();
   const { message, modal } = App.useApp();
   const {
     data: stored,
     isLoading,
     refetch,
-  } = api.page.getFrontendConfig.useQuery();
+  } = useQuery(trpc.page.getFrontendConfig.queryOptions());
   // 持有读取时的 updatedAt 作为乐观锁版本号，保存/重置时回传给后端
   const expectedUpdatedAt = useMemo(
     () =>
@@ -28,32 +30,36 @@ export default function AdminSettingPage() {
     void refetch();
   }, [message, refetch]);
 
-  const saveMutation = api.page.saveFrontendConfig.useMutation({
-    onSuccess: () => {
-      message.success('配置已保存');
-      void refetch();
-    },
-    onError: (err) => {
-      if (err.data?.code === 'CONFLICT') {
-        handleConflict();
-      } else {
-        message.error('保存失败，请重试');
-      }
-    },
-  });
-  const resetMutation = api.page.saveFrontendConfig.useMutation({
-    onSuccess: () => {
-      message.success('已恢复默认配置');
-      void refetch();
-    },
-    onError: (err) => {
-      if (err.data?.code === 'CONFLICT') {
-        handleConflict();
-      } else {
-        message.error('恢复失败，请重试');
-      }
-    },
-  });
+  const saveMutation = useMutation(
+    trpc.page.saveFrontendConfig.mutationOptions({
+      onSuccess: () => {
+        message.success('配置已保存');
+        void refetch();
+      },
+      onError: (err) => {
+        if (err.data?.code === 'CONFLICT') {
+          handleConflict();
+        } else {
+          message.error('保存失败，请重试');
+        }
+      },
+    }),
+  );
+  const resetMutation = useMutation(
+    trpc.page.saveFrontendConfig.mutationOptions({
+      onSuccess: () => {
+        message.success('已恢复默认配置');
+        void refetch();
+      },
+      onError: (err) => {
+        if (err.data?.code === 'CONFLICT') {
+          handleConflict();
+        } else {
+          message.error('恢复失败，请重试');
+        }
+      },
+    }),
+  );
 
   const savedConfig = useMemo(
     () => mergeConfig(stored?.value ?? {}),

@@ -1,6 +1,7 @@
 'use client';
 
 import { SettingOutlined } from '@ant-design/icons';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   App,
   Button,
@@ -24,7 +25,7 @@ import dayjs, { type Dayjs } from 'dayjs';
 import { useState } from 'react';
 import { EllipsisCell } from '@/components/EllipsisCell';
 import { exportToXlsx, type XlsxColumn } from '@/lib/export-xlsx';
-import { api, type RouterOutputs } from '@/lib/trpc/react';
+import { type RouterOutputs, useTRPC } from '@/lib/trpc/react';
 
 const { Text } = Typography;
 const { RangePicker } = DatePicker;
@@ -61,6 +62,7 @@ function buildAuditExportColumns(
 }
 
 export default function AdminAuditLogsView() {
+  const trpc = useTRPC();
   const { message, modal } = App.useApp();
   const [page, setPage] = useState(1);
   const [pageSize] = useState(20);
@@ -81,33 +83,44 @@ export default function AdminAuditLogsView() {
     userEmail: userEmail || undefined,
   };
 
-  const { data, isLoading, refetch } =
-    api.sys.listAuditLogs.useQuery(queryInput);
+  const { data, isLoading, refetch } = useQuery(
+    trpc.sys.listAuditLogs.queryOptions(queryInput),
+  );
 
-  const { data: actionOptions } = api.sys.listDistinctActions.useQuery();
-  const { data: stats } = api.sys.getAuditLogStats.useQuery();
+  const { data: actionOptions } = useQuery(
+    trpc.sys.listDistinctActions.queryOptions(),
+  );
+  const { data: stats } = useQuery(trpc.sys.getAuditLogStats.queryOptions());
 
-  const exportMutation = api.sys.exportAuditLogs.useMutation();
+  const exportMutation = useMutation(
+    trpc.sys.exportAuditLogs.mutationOptions(),
+  );
 
-  const purgeMutation = api.sys.purgeAuditLogs.useMutation({
-    onSuccess: (res) => {
-      message.success(`已清理 ${res.deleted} 条日志`);
-      void refetch();
-    },
-    onError: (err) => message.error(err.message ?? '清理失败'),
-  });
+  const purgeMutation = useMutation(
+    trpc.sys.purgeAuditLogs.mutationOptions({
+      onSuccess: (res) => {
+        message.success(`已清理 ${res.deleted} 条日志`);
+        void refetch();
+      },
+      onError: (err) => message.error(err.message ?? '清理失败'),
+    }),
+  );
 
   // 始终加载：handlePurgeNow 也需要 retentionDays 的真实值来展示和计算 beforeDate，
   // 不能等到「自动清理设置」弹窗被打开后才请求
-  const purgeConfigQuery = api.sys.getAuditPurgeConfig.useQuery();
-  const setPurgeConfig = api.sys.setAuditPurgeConfig.useMutation({
-    onSuccess: () => {
-      message.success('已保存自动清理设置');
-      setConfigOpen(false);
-      void purgeConfigQuery.refetch();
-    },
-    onError: (err) => message.error(err.message ?? '保存失败'),
-  });
+  const purgeConfigQuery = useQuery(
+    trpc.sys.getAuditPurgeConfig.queryOptions(),
+  );
+  const setPurgeConfig = useMutation(
+    trpc.sys.setAuditPurgeConfig.mutationOptions({
+      onSuccess: () => {
+        message.success('已保存自动清理设置');
+        setConfigOpen(false);
+        void purgeConfigQuery.refetch();
+      },
+      onError: (err) => message.error(err.message ?? '保存失败'),
+    }),
+  );
   const [configForm] = Form.useForm<{
     enabled: boolean;
     retentionDays: number;

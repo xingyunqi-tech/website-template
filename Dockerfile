@@ -84,6 +84,7 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=builder --chown=nextjs:nodejs /app/node_modules/postgres ./node_modules/postgres
 COPY --from=builder --chown=nextjs:nodejs /app/drizzle ./drizzle
 COPY --from=builder --chown=nextjs:nodejs /app/migrate.mjs ./migrate.mjs
+COPY --from=builder --chown=nextjs:nodejs /app/db-ssl.mjs ./db-ssl.mjs
 COPY --from=builder --chown=nextjs:nodejs /app/seed.mjs ./seed.mjs
 COPY --from=builder --chown=nextjs:nodejs /app/seed-admin.mjs ./seed-admin.mjs
 COPY --from=builder --chown=nextjs:nodejs /app/resolve-db-url.mjs ./resolve-db-url.mjs

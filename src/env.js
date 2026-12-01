@@ -8,6 +8,7 @@ const stripQuotes = (/** @type {string | undefined} */ v) =>
 export const env = createEnv({
   server: {
     DATABASE_URL: z.url(),
+    DATABASE_SSL: z.enum(['verify', 'require', 'disable']).optional(),
     NODE_ENV: z
       .enum(['development', 'test', 'production'])
       .default('development'),
@@ -80,6 +81,7 @@ export const env = createEnv({
 
   runtimeEnv: {
     DATABASE_URL: stripQuotes(process.env.DATABASE_URL),
+    DATABASE_SSL: stripQuotes(process.env.DATABASE_SSL),
     NODE_ENV: stripQuotes(process.env.NODE_ENV),
     BETTER_AUTH_SECRET: stripQuotes(process.env.BETTER_AUTH_SECRET),
     BETTER_AUTH_URL: stripQuotes(process.env.BETTER_AUTH_URL),

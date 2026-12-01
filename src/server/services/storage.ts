@@ -17,14 +17,10 @@ export async function uploadFile(
   downloadName?: string,
 ): Promise<string> {
   const key = `uploads/${module}/${fileName}`;
-  switch (env.STORAGE_PROVIDER) {
-    case 'oss':
-      return uploadToOss(key, buffer, contentType, downloadName);
-    case 's3':
-      return uploadToS3(key, buffer, contentType, downloadName);
-    default:
-      return uploadToLocal(module, fileName, buffer);
+  if (env.STORAGE_PROVIDER === 'local') {
+    return uploadToLocal(module, fileName, buffer);
   }
+  return uploadToBucket(key, buffer, contentType, downloadName);
 }
 
 // 按 RFC 5987 编码非 ASCII 文件名，让 Content-Disposition 在所有浏览器都正确显示
@@ -74,47 +70,16 @@ export async function deleteFile(
   if (!key) return;
 
   try {
-    switch (env.STORAGE_PROVIDER) {
-      case 'oss': {
-        const { accessKeyId, accessKeySecret, bucket, region } =
-          requireOssConfig();
-        const OSS = (await import('ali-oss')).default;
-        const client = new OSS({
-          region,
-          accessKeyId,
-          accessKeySecret,
-          bucket,
-        });
-        await client.delete(key);
-        return;
-      }
-      case 's3': {
-        const { region, accessKeyId, secretAccessKey, bucket, endpoint } =
-          requireS3Config();
-        const { S3Client, DeleteObjectCommand } = await import(
-          '@aws-sdk/client-s3'
-        );
-        const client = new S3Client({
-          region,
-          ...(accessKeyId && secretAccessKey
-            ? { credentials: { accessKeyId, secretAccessKey } }
-            : {}),
-          ...(endpoint ? { endpoint } : {}),
-          forcePathStyle: !!endpoint,
-        });
-        await client.send(
-          new DeleteObjectCommand({ Bucket: bucket, Key: key }),
-        );
-        return;
-      }
-      default: {
-        const fullPath = join(process.cwd(), 'public', key);
-        await unlink(fullPath).catch((err) => {
-          if (err?.code !== 'ENOENT') throw err;
-        });
-        return;
-      }
+    if (env.STORAGE_PROVIDER === 'local') {
+      const fullPath = join(process.cwd(), 'public', key);
+      await unlink(fullPath).catch((err) => {
+        if (err?.code !== 'ENOENT') throw err;
+      });
+      return;
     }
+    const { client, bucket } = await createBucketClient();
+    const { DeleteObjectCommand } = await import('@aws-sdk/client-s3');
+    await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
   } catch (err) {
     console.error(`[storage] deleteFile failed for ${key}:`, err);
   }
@@ -133,44 +98,14 @@ export function deleteFileIfChanged(
   }
 }
 
-async function uploadToOss(
+async function uploadToBucket(
   key: string,
   buffer: Buffer,
   contentType: string,
   downloadName?: string,
 ): Promise<string> {
-  const { region, accessKeyId, accessKeySecret, bucket, baseUrl } =
-    requireOssConfig();
-  const OSS = (await import('ali-oss')).default;
-  const client = new OSS({ region, accessKeyId, accessKeySecret, bucket });
-  // OSS SDK 透传 headers，Content-Disposition 让浏览器走下载流程而非内联
-  const headers: Record<string, string> = downloadName
-    ? { 'Content-Disposition': buildContentDisposition(downloadName) }
-    : {};
-  await client.put(key, buffer, { mime: contentType, headers });
-  const base = baseUrl ?? `https://${bucket}.${region}.aliyuncs.com`;
-  return `${base}/${key}`;
-}
-
-async function uploadToS3(
-  key: string,
-  buffer: Buffer,
-  contentType: string,
-  downloadName?: string,
-): Promise<string> {
-  const { region, accessKeyId, secretAccessKey, bucket, endpoint, baseUrl } =
-    requireS3Config();
-  const { S3Client, PutObjectCommand } = await import('@aws-sdk/client-s3');
-  const client = new S3Client({
-    region,
-    // 未提供 Access Key 时不传 credentials，自动使用 IAM Role（EC2/ECS 环境）
-    ...(accessKeyId && secretAccessKey
-      ? { credentials: { accessKeyId, secretAccessKey } }
-      : {}),
-    ...(endpoint ? { endpoint } : {}),
-    // 使用自定义 endpoint 时强制 path-style，兼容 MinIO 等服务
-    forcePathStyle: !!endpoint,
-  });
+  const { client, bucket, publicBase } = await createBucketClient();
+  const { PutObjectCommand } = await import('@aws-sdk/client-s3');
   await client.send(
     new PutObjectCommand({
       Bucket: bucket,
@@ -182,10 +117,47 @@ async function uploadToS3(
         : {}),
     }),
   );
+  return `${publicBase}/${key}`;
+}
+
+async function createBucketClient() {
+  const { S3Client } = await import('@aws-sdk/client-s3');
+
+  if (env.STORAGE_PROVIDER === 'oss') {
+    const { region, accessKeyId, accessKeySecret, bucket, baseUrl } =
+      requireOssConfig();
+    // OSS 的 S3 兼容接口只支持 virtual-hosted 风格，且不支持 aws-chunked 编码
+    const client = new S3Client({
+      region: region.replace(/^oss-/, ''),
+      endpoint: `https://s3.${region}.aliyuncs.com`,
+      credentials: { accessKeyId, secretAccessKey: accessKeySecret },
+      forcePathStyle: false,
+      requestChecksumCalculation: 'WHEN_REQUIRED',
+      responseChecksumValidation: 'WHEN_REQUIRED',
+    });
+    return {
+      client,
+      bucket,
+      publicBase: baseUrl ?? `https://${bucket}.${region}.aliyuncs.com`,
+    };
+  }
+
+  const { region, accessKeyId, secretAccessKey, bucket, endpoint, baseUrl } =
+    requireS3Config();
+  const client = new S3Client({
+    region,
+    // 未提供 Access Key 时不传 credentials，自动使用 IAM Role（EC2/ECS 环境）
+    ...(accessKeyId && secretAccessKey
+      ? { credentials: { accessKeyId, secretAccessKey } }
+      : {}),
+    ...(endpoint ? { endpoint } : {}),
+    // 使用自定义 endpoint 时强制 path-style，兼容 MinIO 等服务
+    forcePathStyle: !!endpoint,
+  });
   const defaultBase = endpoint
     ? `${endpoint}/${bucket}`
     : `https://${bucket}.s3.${region}.amazonaws.com`;
-  return `${baseUrl ?? defaultBase}/${key}`;
+  return { client, bucket, publicBase: baseUrl ?? defaultBase };
 }
 
 function requireOssConfig() {

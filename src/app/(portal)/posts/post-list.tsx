@@ -1,15 +1,19 @@
 'use client';
 
+import { useQuery } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Pagination } from '@/components/Pagination';
-import { api } from '@/lib/trpc/react';
+import { useTRPC } from '@/lib/trpc/react';
 
 const PAGE_SIZE = 10;
 
 export function PostList() {
-  const { data: items = [], isLoading } = api.posts.list.useQuery({});
+  const trpc = useTRPC();
+  const { data: items = [], isLoading } = useQuery(
+    trpc.posts.list.queryOptions({}),
+  );
   const [page, setPage] = useState(1);
   const totalPages = Math.ceil(items.length / PAGE_SIZE);
   const pageItems = items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);

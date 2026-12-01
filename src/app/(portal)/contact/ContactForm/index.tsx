@@ -1,7 +1,8 @@
 'use client';
 
+import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
-import { api } from '@/lib/trpc/react';
+import { useTRPC } from '@/lib/trpc/react';
 
 const FIELDS = [
   { key: 'firstName', label: 'First Name', type: 'text', required: true },
@@ -35,17 +36,20 @@ const inputClass =
   'w-full rounded border border-gray-300 px-3 py-2 outline-none focus:border-[var(--portal-primary)]';
 
 export function ContactForm() {
+  const trpc = useTRPC();
   const [form, setForm] = useState<FormData>(INITIAL_FORM);
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitted, setSubmitted] = useState(false);
 
-  const submit = api.leads.submitContact.useMutation({
-    onSuccess: () => {
-      setSubmitted(true);
-      setForm(INITIAL_FORM);
-      setErrors({});
-    },
-  });
+  const submit = useMutation(
+    trpc.leads.submitContact.mutationOptions({
+      onSuccess: () => {
+        setSubmitted(true);
+        setForm(INITIAL_FORM);
+        setErrors({});
+      },
+    }),
+  );
 
   const handleChange = (key: FormKey) => (value: string) => {
     setForm((prev) => ({ ...prev, [key]: value }));

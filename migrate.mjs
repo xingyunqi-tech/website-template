@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import postgres from 'postgres';
+import { resolveDbSslOptions } from './db-ssl.mjs';
 
 const DATABASE_URL = process.env.DATABASE_URL;
 if (!DATABASE_URL) {
@@ -8,13 +9,10 @@ if (!DATABASE_URL) {
   process.exit(0);
 }
 
-// URL 显式 sslmode=disable 时不走 TLS；生产环境开 SSL 但跳过证书校验（RDS / Aliyun RDS
-// 的自签证书场景）；非生产环境不传 ssl，由 URL 的 sslmode 决定（缺省不走 TLS）。
-const sslOptions = /[?&]sslmode=disable\b/.test(DATABASE_URL)
-  ? { ssl: false }
-  : process.env.NODE_ENV === 'production'
-    ? { ssl: { rejectUnauthorized: false } }
-    : {};
+const sslOptions = resolveDbSslOptions({
+  url: DATABASE_URL,
+  mode: process.env.DATABASE_SSL,
+});
 
 const sql = postgres(DATABASE_URL, { max: 1, ...sslOptions });
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   App,
   Badge,
@@ -17,7 +18,7 @@ import dayjs from 'dayjs';
 import { useState } from 'react';
 import { EllipsisCell } from '@/components/EllipsisCell';
 import { exportToXlsx, type XlsxColumn } from '@/lib/export-xlsx';
-import { api, type RouterOutputs } from '@/lib/trpc/react';
+import { type RouterOutputs, useTRPC } from '@/lib/trpc/react';
 import {
   LEAD_STATUS_BADGE_COLORS,
   LEAD_STATUS_LABELS,
@@ -51,6 +52,7 @@ const LEAD_EXPORT_COLUMNS: XlsxColumn<Lead>[] = [
 const LEADS_PAGE_SIZE = 20;
 
 export default function AdminLeadsView() {
+  const trpc = useTRPC();
   const { message } = App.useApp();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
@@ -59,26 +61,32 @@ export default function AdminLeadsView() {
   const [selected, setSelected] = useState<Lead | null>(null);
   const [exporting, setExporting] = useState(false);
 
-  const { data, isLoading, refetch } = api.leads.adminList.useQuery({
-    page,
-    pageSize: LEADS_PAGE_SIZE,
-    search: search || undefined,
-    status,
-  });
+  const { data, isLoading, refetch } = useQuery(
+    trpc.leads.adminList.queryOptions({
+      page,
+      pageSize: LEADS_PAGE_SIZE,
+      search: search || undefined,
+      status,
+    }),
+  );
 
-  const exportMutation = api.leads.adminExportAll.useMutation();
+  const exportMutation = useMutation(
+    trpc.leads.adminExportAll.mutationOptions(),
+  );
 
-  const updateStatus = api.leads.adminUpdateStatus.useMutation({
-    onSuccess: (_, vars) => {
-      message.success('状态已更新');
-      // 更新抽屉内选中记录的状态，无需关闭
-      setSelected((prev) =>
-        prev && prev.id === vars.id ? { ...prev, status: vars.status } : prev,
-      );
-      void refetch();
-    },
-    onError: () => message.error('更新失败'),
-  });
+  const updateStatus = useMutation(
+    trpc.leads.adminUpdateStatus.mutationOptions({
+      onSuccess: (_, vars) => {
+        message.success('状态已更新');
+        // 更新抽屉内选中记录的状态，无需关闭
+        setSelected((prev) =>
+          prev && prev.id === vars.id ? { ...prev, status: vars.status } : prev,
+        );
+        void refetch();
+      },
+      onError: () => message.error('更新失败'),
+    }),
+  );
 
   const handleSearch = (val: string) => {
     setSearch(val);

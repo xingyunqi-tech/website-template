@@ -1,6 +1,7 @@
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import * as schema from '@/server/db/schema';
+import { resolveDbSslOptions } from '../db-ssl.mjs';
 
 const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl) {
@@ -8,11 +9,11 @@ if (!databaseUrl) {
   process.exit(1);
 }
 
-// 与 src/server/db/index.ts 保持一致的 SSL 行为：
-// 非生产环境（本地 Postgres 默认不开 SSL）关闭 SSL，生产环境（RDS 强制 SSL）不强制校验 CA
-const ssl =
-  process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false;
-const conn = postgres(databaseUrl, { ssl });
+const sslOptions = resolveDbSslOptions({
+  url: databaseUrl,
+  mode: process.env.DATABASE_SSL,
+});
+const conn = postgres(databaseUrl, sslOptions);
 const db = drizzle(conn, { schema });
 
 async function seed() {

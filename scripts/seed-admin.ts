@@ -17,6 +17,7 @@ import { eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import * as authSchema from '@/server/db/auth-schema';
+import { resolveDbSslOptions } from '../db-ssl.mjs';
 
 // 优先读命令行参数，其次读环境变量（Docker 场景）
 const email = process.argv[2] ?? process.env.SEED_ADMIN_EMAIL;
@@ -40,15 +41,13 @@ if (!process.env.BETTER_AUTH_SECRET) {
   process.exit(1);
 }
 
-// 与 migrate.mjs 一致：sslmode=disable 不走 TLS；生产开 SSL 但不校验 CA（RDS）；
-// 非生产不传 ssl，由 URL 的 sslmode 决定
-const conn = postgres(process.env.DATABASE_URL, {
-  ...(/[?&]sslmode=disable\b/.test(process.env.DATABASE_URL)
-    ? { ssl: false }
-    : process.env.NODE_ENV === 'production'
-      ? { ssl: { rejectUnauthorized: false } }
-      : {}),
-});
+const conn = postgres(
+  process.env.DATABASE_URL,
+  resolveDbSslOptions({
+    url: process.env.DATABASE_URL,
+    mode: process.env.DATABASE_SSL,
+  }),
+);
 const db = drizzle(conn, { schema: authSchema });
 
 const auth = betterAuth({

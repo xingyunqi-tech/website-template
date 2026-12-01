@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { api, HydrateClient } from '@/lib/trpc/server';
+import { getQueryClient, HydrateClient, trpc } from '@/lib/trpc/server';
 import { PostList } from './post-list';
 
 export const metadata: Metadata = {
@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 };
 
 export default async function PostsPage() {
-  await api.posts.list.prefetch({});
+  await getQueryClient().prefetchQuery(trpc.posts.list.queryOptions({}));
   return (
     <HydrateClient>
       <section className="mx-auto max-w-5xl px-6 py-24">
