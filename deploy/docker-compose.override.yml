@@ -3,8 +3,12 @@
 services:
   website-app:
     image: website-app:local
+    env_file:
+      - path: ../.env
+        required: false
     build:
-      context: .
+      context: ..
+      dockerfile: deploy/Dockerfile
       target: runner
       args:
         NPM_REGISTRY: ${NPM_REGISTRY:-https://registry.npmmirror.com}
@@ -12,7 +16,8 @@ services:
   website-nginx:
     image: website-nginx:local
     build:
-      context: .
+      context: ..
+      dockerfile: deploy/Dockerfile
       target: nginx
       args:
         NPM_REGISTRY: ${NPM_REGISTRY:-https://registry.npmmirror.com}

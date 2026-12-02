@@ -3,7 +3,9 @@ FROM node:24-alpine AS base
 # 国内构建传入 --build-arg NPM_REGISTRY=https://registry.npmmirror.com
 ARG NPM_REGISTRY=https://registry.npmjs.org
 ENV COREPACK_NPM_REGISTRY=$NPM_REGISTRY
-RUN corepack enable && corepack prepare pnpm@10.20.0 --activate
+WORKDIR /app
+COPY package.json ./
+RUN corepack enable && corepack install
 
 ##### DEPENDENCIES
 FROM base AS deps

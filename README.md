@@ -73,8 +73,8 @@ src/
 
 - 表名前缀：`src/server/db/table-creator.ts`（默认 `app_`），同步修改 `drizzle.config.ts` 的 `tablesFilter`
 - 门户默认配置：`src/constants/frontend-config.ts`
-- 门户导航：`src/components/PortalNav`、`src/components/PortalHeader`
-- 后台菜单：`src/app/admin/admin-shell.tsx`
+- 门户导航：`src/components/PortalNav`、`src/app/(portal)/_components/PortalHeader`
+- 后台菜单：`src/app/admin/_components/AdminShell`
 - 线索通知收件人：环境变量 `LEAD_NOTIFY_EMAIL`（未设置时发给 `ADMIN_EMAILS`）
 
 ## 快速开始
@@ -90,7 +90,7 @@ cp .env.example .env
 # 编辑 .env，填入数据库连接和认证配置
 
 # 3. 启动数据库（Docker；compose 文件要求 APP_IMAGE / NGINX_IMAGE，仅起 db 时填占位值即可）
-APP_IMAGE=unused NGINX_IMAGE=unused docker compose --profile dev up -d db
+APP_IMAGE=unused NGINX_IMAGE=unused docker compose -f deploy/docker-compose.yml --profile dev up -d db
 
 # 4. 执行数据库迁移
 pnpm db:migrate
@@ -151,18 +151,18 @@ pnpm dev
 
 ## 部署
 
-项目提供 `Dockerfile` 和 `docker-compose.yml`，支持容器化部署。
+部署相关文件（`Dockerfile`、compose、nginx 配置、`manage.sh`、`package.sh`）统一放在 `deploy/` 目录，构建上下文为仓库根目录。
 
 ```bash
 # 构建应用镜像与 nginx 镜像（nginx 镜像内含 Next.js 静态资源，不能直接用官方 nginx:alpine）
-docker build --target runner -t website-app .
-docker build --target nginx -t website-nginx .
+docker build -f deploy/Dockerfile --target runner -t website-app .
+docker build -f deploy/Dockerfile --target nginx -t website-nginx .
 
 # 启动服务
-APP_IMAGE=website-app NGINX_IMAGE=website-nginx docker compose up -d
+APP_IMAGE=website-app NGINX_IMAGE=website-nginx docker compose -f deploy/docker-compose.yml up -d
 ```
 
-本地存在 `docker-compose.override.yml` 时，`docker compose up -d --build` 会自动构建并使用 `website-app:local` / `website-nginx:local`。
+在 `deploy/` 目录下执行 `docker compose up -d --build` 会自动加载 `docker-compose.override.yml`，构建并使用 `website-app:local` / `website-nginx:local`。
 
 生产环境默认监听 `HOST_PORT`（默认 80），通过 Nginx 反向代理到应用容器。线上部署走 GitHub Actions（`Build and Deploy`，仅允许默认分支且 Check Quality 通过的提交）。
 

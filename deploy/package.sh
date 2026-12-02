@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # 一键构建 Docker 镜像并打包部署文件
-# 用法: ./package.sh [--arm64|--amd64]
+# 用法: ./deploy/package.sh [--arm64|--amd64]
 #   --amd64   构建 linux/amd64 镜像（默认）
 #   --arm64   构建 linux/arm64 镜像
 #
@@ -17,6 +17,8 @@
 #   └── .env.example                 # 环境变量模板
 
 set -euo pipefail
+
+cd "$(dirname "$0")/.."
 
 # 日志函数
 log_info() { echo -e "\033[0;32m[INFO]\033[0m $*"; }
@@ -54,10 +56,10 @@ build_docker_images() {
     log_info "构建平台: ${platform}"
 
     log_info "Building app image (runner target)..."
-    docker build --platform "${platform}" --build-arg NPM_REGISTRY="${NPM_REGISTRY:-https://registry.npmmirror.com}" -t "${appImageTag}" --target runner .
+    docker build --platform "${platform}" --build-arg NPM_REGISTRY="${NPM_REGISTRY:-https://registry.npmmirror.com}" -t "${appImageTag}" --target runner -f deploy/Dockerfile .
 
     log_info "Building nginx image (nginx target)..."
-    docker build --platform "${platform}" --build-arg NPM_REGISTRY="${NPM_REGISTRY:-https://registry.npmmirror.com}" -t "${nginxImageTag}" --target nginx .
+    docker build --platform "${platform}" --build-arg NPM_REGISTRY="${NPM_REGISTRY:-https://registry.npmmirror.com}" -t "${nginxImageTag}" --target nginx -f deploy/Dockerfile .
 }
 
 # 计算文件 MD5
@@ -85,10 +87,10 @@ prepare_deployment_files() {
     docker save "${nginxImageTag}" -o "deploy_package/${nginx_tar}"
 
     # 复制部署所需的配置文件
-    cp docker-compose.yml deploy_package/
-    cp nginx.conf deploy_package/
+    cp deploy/docker-compose.yml deploy_package/
+    cp deploy/nginx.conf deploy_package/
     cp .env.example deploy_package/
-    cp manage.sh deploy_package/
+    cp deploy/manage.sh deploy_package/
 
     # 计算 MD5
     local app_md5
