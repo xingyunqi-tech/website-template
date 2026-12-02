@@ -55,7 +55,12 @@ export const frontendConfigSchema = {
           title: '菜单项',
           properties: {
             label: { type: 'string', title: '名称', defaultValue: '' },
-            href: { type: 'string', title: '链接', defaultValue: '/' },
+            href: {
+              type: 'string',
+              title: '链接',
+              inputType: 'link',
+              defaultValue: '/',
+            },
           },
         },
         defaultValue: [
@@ -73,6 +78,7 @@ export const frontendConfigSchema = {
       ctaHref: {
         type: 'string',
         title: '右侧按钮链接',
+        inputType: 'link',
         defaultValue: '/contact',
       },
     },

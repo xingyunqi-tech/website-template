@@ -1,4 +1,4 @@
-const MAX_POST_ID = 2_147_483_647;
+import { isValidSlug } from '@/lib/slug';
 
 export function parsePageParam(
   raw: string | string[] | null | undefined,
@@ -8,17 +8,27 @@ export function parsePageParam(
   return Number(raw);
 }
 
-export function parsePostId(raw: string): number | null {
-  if (!/^[1-9]\d{0,9}$/.test(raw)) return null;
-  const id = Number(raw);
-  return id <= MAX_POST_ID ? id : null;
+export function parseCategoryParam(
+  raw: string | string[] | null | undefined,
+): string | null | undefined {
+  if (raw === undefined || raw === null) return undefined;
+  if (typeof raw !== 'string' || !isValidSlug(raw)) return null;
+  return raw;
 }
 
 export function isMalformedPortalUrl(url: URL): boolean {
   if (url.pathname === '/posts') {
     const pages = url.searchParams.getAll('page');
-    return pages.length > 1 || parsePageParam(pages[0]) === null;
+    const categories = url.searchParams.getAll('category');
+    return (
+      pages.length > 1 ||
+      parsePageParam(pages[0]) === null ||
+      categories.length > 1 ||
+      parseCategoryParam(categories[0]) === null
+    );
   }
   const detail = /^\/posts\/([^/]+)\/?$/.exec(url.pathname);
-  return detail?.[1] !== undefined && parsePostId(detail[1]) === null;
+  if (detail?.[1] !== undefined) return !isValidSlug(detail[1]);
+  const single = /^\/([^/_][^/]*)\/?$/.exec(url.pathname);
+  return single?.[1] !== undefined && !isValidSlug(single[1]);
 }

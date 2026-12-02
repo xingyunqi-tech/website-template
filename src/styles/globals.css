@@ -80,6 +80,14 @@ body {
   color: #9ca3af;
   margin: 0.75rem 0;
 }
+.rich-text img,
+.rich-text video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.5rem auto;
+  border-radius: 6px;
+}
 .rich-text pre {
   background: #f3f4f6;
   padding: 0.75rem 1rem;

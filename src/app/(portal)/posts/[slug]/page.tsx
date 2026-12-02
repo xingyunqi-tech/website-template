@@ -1,19 +1,23 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import { parsePostId } from '@/lib/portal-params';
 import { postExcerpt } from '@/lib/post-excerpt';
+import { isValidSlug } from '@/lib/slug';
 import {
   getAdjacentPosts,
   getPublishedPost,
 } from '@/server/services/portal-posts';
+import {
+  getPreviewPost,
+  isAdminPreview,
+} from '@/server/services/portal-preview';
+import { PreviewBanner } from '../../_components/PreviewBanner';
 import PostDetailView from './_components/PostDetailView';
 
-type PostParams = Promise<{ id: string }>;
+type PostParams = Promise<{ slug: string }>;
 
-async function getPostRow(rawId: string) {
-  const id = parsePostId(rawId);
-  return id === null ? null : getPublishedPost(id);
+async function getPostRow(slug: string) {
+  return isValidSlug(slug) ? getPublishedPost(slug) : null;
 }
 
 export async function generateMetadata({
@@ -21,14 +25,15 @@ export async function generateMetadata({
 }: {
   params: PostParams;
 }): Promise<Metadata> {
-  const { id } = await params;
-  const row = await getPostRow(id);
+  const { slug } = await params;
+  const row = await getPostRow(slug);
   if (!row) return { title: 'Posts' };
 
   const description = postExcerpt(row) || undefined;
   return {
     title: row.title,
     description,
+    alternates: { canonical: `/posts/${row.slug}` },
     openGraph: {
       title: row.title,
       description,
@@ -48,9 +53,15 @@ export default function PostDetailPage({ params }: { params: PostParams }) {
 }
 
 async function PostDetail({ params }: { params: PostParams }) {
-  const { id } = await params;
-  const row = await getPostRow(id);
+  const { slug } = await params;
+  const preview = isValidSlug(slug) && (await isAdminPreview());
+  const row = preview ? await getPreviewPost(slug) : await getPostRow(slug);
   if (!row) notFound();
   const adjacent = await getAdjacentPosts(row.id);
-  return <PostDetailView adjacent={adjacent} post={row} />;
+  return (
+    <>
+      <PostDetailView adjacent={adjacent} post={row} />
+      {preview && <PreviewBanner path={`/posts/${slug}`} />}
+    </>
+  );
 }

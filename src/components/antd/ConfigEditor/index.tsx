@@ -6,6 +6,7 @@ import { oneDark } from '@codemirror/theme-one-dark';
 import CodeMirror from '@uiw/react-codemirror';
 import {
   Alert,
+  AutoComplete,
   Button,
   Card,
   Checkbox,
@@ -26,7 +27,15 @@ import {
   TimePicker,
   theme,
 } from 'antd';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { ImageUploader } from '@/components/antd/ImageUploader';
 import { LOCALES, type LocaleKey } from '@/constants/locale';
 import {
@@ -43,6 +52,14 @@ const localeLabels: Record<LocaleKey, string> = {
   'zh-CN': '中文',
   'en-US': 'English',
 };
+
+export interface LinkOption {
+  label: string;
+  value: string;
+}
+
+/** inputType 为 'link' 的字段可选的站内链接 */
+export const LinkOptionsContext = createContext<LinkOption[]>([]);
 
 // ==================== 子组件 ====================
 
@@ -90,6 +107,7 @@ function SchemaFields({
   onChange,
   disabled,
 }: SchemaFieldsProps) {
+  const linkOptions = useContext(LinkOptionsContext);
   const handleFieldChange = (key: string, fieldValue: any) => {
     onChange({ ...value, [key]: fieldValue });
   };
@@ -193,6 +211,25 @@ function SchemaFields({
                 accept="pdf"
                 module={moduleName}
                 onChange={(url) => onFieldChange(url ?? '')}
+                value={fieldValue}
+              />
+            );
+          }
+          if (fieldSchema.inputType === 'link') {
+            return (
+              <AutoComplete
+                disabled={disabled}
+                filterOption={(input, option) =>
+                  `${option?.label ?? ''} ${option?.value ?? ''}`
+                    .toLowerCase()
+                    .includes(input.toLowerCase())
+                }
+                onChange={(v: string) => onFieldChange(v)}
+                options={linkOptions.map((o) => ({
+                  value: o.value,
+                  label: `${o.label}（${o.value}）`,
+                }))}
+                placeholder="选择站内页面，或输入 / 开头的路径、https:// 外链"
                 value={fieldValue}
               />
             );
@@ -488,7 +525,7 @@ function SchemaFields({
           return <Input disabled value={String(fieldValue ?? '')} />;
       }
     },
-    [disabled],
+    [disabled, linkOptions],
   );
 
   return (

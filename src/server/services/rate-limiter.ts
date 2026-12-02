@@ -198,7 +198,7 @@ function rl(
   );
 }
 
-export const uploadLimiter = rl(env.RATE_LIMIT_UPLOAD, 5, 60_000);
+export const uploadLimiter = rl(env.RATE_LIMIT_UPLOAD, 30, 60_000);
 export const contactLimiter = rl(env.RATE_LIMIT_CONTACT, 3, 60_000);
 export const globalIpLimiter = rl(env.RATE_LIMIT_GLOBAL_IP, 60, 60_000);
 // 登录/验证端点限流：仅覆盖登录与验证尝试，验证本身另有 better-auth allowedAttempts 兜底，

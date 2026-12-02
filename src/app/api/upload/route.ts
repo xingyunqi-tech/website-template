@@ -8,8 +8,19 @@ import { uploadFile } from '@/server/services/storage';
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB
 const MAX_PDF_SIZE = 20 * 1024 * 1024; // 20MB
+const MAX_VIDEO_SIZE = 100 * 1024 * 1024; // 100MB
+const MAX_SIZE: Record<AcceptType, number> = {
+  image: MAX_IMAGE_SIZE,
+  pdf: MAX_PDF_SIZE,
+  video: MAX_VIDEO_SIZE,
+};
+const FORMAT_ERROR: Record<AcceptType, string> = {
+  image: '仅支持 jpg/png/webp 格式图片',
+  pdf: '仅支持 PDF 格式文件',
+  video: '仅支持 mp4/webm 格式视频',
+};
 const ALLOWED_MODULES = ['portal', 'avatars', 'misc'] as const;
-const ACCEPT_TYPES = ['image', 'pdf'] as const;
+const ACCEPT_TYPES = ['image', 'pdf', 'video'] as const;
 type AcceptType = (typeof ACCEPT_TYPES)[number];
 
 type DetectedFile = { ext: string; mime: string; kind: AcceptType };
@@ -52,6 +63,22 @@ function detectFileType(buffer: Buffer): DetectedFile | null {
   ) {
     return { ext: 'pdf', mime: 'application/pdf', kind: 'pdf' };
   }
+  // MP4: ....ftyp，排除 QuickTime（brand "qt  "）
+  if (
+    buffer.toString('latin1', 4, 8) === 'ftyp' &&
+    buffer.toString('latin1', 8, 12) !== 'qt  '
+  ) {
+    return { ext: 'mp4', mime: 'video/mp4', kind: 'video' };
+  }
+  // WebM: 1A 45 DF A3
+  if (
+    buffer[0] === 0x1a &&
+    buffer[1] === 0x45 &&
+    buffer[2] === 0xdf &&
+    buffer[3] === 0xa3
+  ) {
+    return { ext: 'webm', mime: 'video/webm', kind: 'video' };
+  }
   return null;
 }
 
@@ -90,7 +117,7 @@ export async function POST(request: Request) {
       ? (acceptParam as AcceptType)
       : 'image';
 
-    const maxSize = accept === 'pdf' ? MAX_PDF_SIZE : MAX_IMAGE_SIZE;
+    const maxSize = MAX_SIZE[accept];
     if (file.size > maxSize) {
       return NextResponse.json(
         {
@@ -105,12 +132,7 @@ export async function POST(request: Request) {
     const detected = detectFileType(buffer);
     if (!detected || detected.kind !== accept) {
       return NextResponse.json(
-        {
-          error:
-            accept === 'pdf'
-              ? '仅支持 PDF 格式文件'
-              : '仅支持 jpg/png/webp 格式图片',
-        },
+        { error: FORMAT_ERROR[accept] },
         { status: 400 },
       );
     }

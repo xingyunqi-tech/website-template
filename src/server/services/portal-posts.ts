@@ -16,17 +16,34 @@ export async function getLatestPosts(limit?: number) {
   }
 }
 
-export async function getPostsPage(page: number, pageSize: number) {
+export async function getPostsPage(
+  page: number,
+  pageSize: number,
+  category?: string,
+) {
   'use cache';
   cacheLife('minutes');
-  return api.posts.paged({ page, pageSize });
+  return api.posts.paged({ page, pageSize, category });
 }
 
-export async function getPublishedPost(id: number) {
+export async function getPostCategories() {
+  'use cache';
+  try {
+    const rows = await api.postCategories.list();
+    cacheLife('minutes');
+    return rows;
+  } catch (err) {
+    console.warn('[posts] 文章分类读取失败，已降级为空列表:', err);
+    cacheLife('fallback');
+    return [];
+  }
+}
+
+export async function getPublishedPost(slug: string) {
   'use cache';
   cacheLife('minutes');
   try {
-    return await api.posts.getById({ id });
+    return await api.posts.getBySlug({ slug });
   } catch (err) {
     if (
       err instanceof TRPCError &&

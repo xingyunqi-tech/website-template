@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { cacheLife } from 'next/cache';
 import { env } from '@/env';
+import { getPublishedPageSlugs } from '@/server/services/portal-pages';
 import { getLatestPosts } from '@/server/services/portal-posts';
 
 const BASE_URL = env.BETTER_AUTH_URL ?? 'http://localhost:3000';
@@ -27,14 +28,24 @@ async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
     }),
   );
 
-  const postItems = await getLatestPosts();
+  const [postItems, pageItems] = await Promise.all([
+    getLatestPosts(),
+    getPublishedPageSlugs(),
+  ]);
+
+  const pageEntries: MetadataRoute.Sitemap = pageItems.map((p) => ({
+    url: `${BASE_URL}/${p.slug}`,
+    lastModified: p.updatedAt ?? new Date(),
+    changeFrequency: 'monthly',
+    priority: 0.5,
+  }));
 
   const postEntries: MetadataRoute.Sitemap = postItems.map((p) => ({
-    url: `${BASE_URL}/posts/${p.id}`,
+    url: `${BASE_URL}/posts/${p.slug}`,
     lastModified: p.updatedAt ?? new Date(),
     changeFrequency: 'monthly',
     priority: 0.6,
   }));
 
-  return [...staticEntries, ...postEntries];
+  return [...staticEntries, ...pageEntries, ...postEntries];
 }

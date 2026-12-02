@@ -1,0 +1,61 @@
+import { asc, eq } from 'drizzle-orm';
+import { z } from 'zod';
+import { slugSchema } from '@/lib/slug';
+import { postCategories } from '@/server/db/schema';
+import {
+  assertUpdated,
+  rethrowUniqueConflict,
+  SLUG_CONFLICT_MESSAGE,
+} from '@/server/db/utils';
+import { adminProcedure, createTRPCRouter, publicProcedure } from '../trpc';
+
+const categoryWriteSchema = z.object({
+  name: z.string().trim().min(1).max(64),
+  slug: slugSchema,
+  sortOrder: z.number().int().min(0).max(9999).default(0),
+});
+
+export const postCategoriesRouter = createTRPCRouter({
+  list: publicProcedure.query(({ ctx }) =>
+    ctx.db
+      .select()
+      .from(postCategories)
+      .orderBy(asc(postCategories.sortOrder), asc(postCategories.id)),
+  ),
+
+  adminCreate: adminProcedure
+    .input(categoryWriteSchema)
+    .mutation(async ({ input, ctx }) => {
+      const [row] = await ctx.db
+        .insert(postCategories)
+        .values(input)
+        .returning({ id: postCategories.id })
+        .catch(rethrowUniqueConflict(SLUG_CONFLICT_MESSAGE));
+      return row;
+    }),
+
+  adminUpdate: adminProcedure
+    .input(z.object({ id: z.number().int() }).merge(categoryWriteSchema))
+    .mutation(async ({ input, ctx }) => {
+      const { id, ...data } = input;
+      const result = await ctx.db
+        .update(postCategories)
+        .set(data)
+        .where(eq(postCategories.id, id))
+        .returning({ id: postCategories.id })
+        .catch(rethrowUniqueConflict(SLUG_CONFLICT_MESSAGE));
+      assertUpdated(result);
+      return { success: true };
+    }),
+
+  adminDelete: adminProcedure
+    .input(z.object({ id: z.number().int() }))
+    .mutation(async ({ input, ctx }) => {
+      const result = await ctx.db
+        .delete(postCategories)
+        .where(eq(postCategories.id, input.id))
+        .returning({ id: postCategories.id });
+      assertUpdated(result);
+      return { success: true };
+    }),
+});

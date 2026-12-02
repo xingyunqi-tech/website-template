@@ -50,7 +50,19 @@ const contactSubmitSchema = z.object({
   jobTitle: z.string().max(256).optional(),
   phone: z.string().max(64).optional(),
   message: z.string().min(1).max(5000),
+  website: z.string().max(256).optional(),
+  elapsedMs: z.number().int().nonnegative().optional(),
 });
+
+// 蜜罐字段被填写或填表用时过短，视为机器人提交
+const MIN_FILL_MS = 3000;
+
+function isLikelyBot(input: { website?: string; elapsedMs?: number }) {
+  return (
+    !!input.website ||
+    (input.elapsedMs !== undefined && input.elapsedMs < MIN_FILL_MS)
+  );
+}
 
 function buildWhere(input: {
   search?: string;
@@ -74,7 +86,8 @@ function buildWhere(input: {
 export const leadsRouter = createTRPCRouter({
   submitContact: publicProcedure
     .input(contactSubmitSchema)
-    .mutation(async ({ input, ctx }) => {
+    .mutation(async ({ input: raw, ctx }) => {
+      const { website, elapsedMs, ...input } = raw;
       const ip = getClientIp(ctx.headers);
       const { allowed, retryAfterMs } = await contactLimiter.check(
         `lead:${ip}`,
@@ -84,6 +97,9 @@ export const leadsRouter = createTRPCRouter({
           code: 'TOO_MANY_REQUESTS',
           message: `请求过于频繁，请 ${Math.ceil(retryAfterMs / 1000)} 秒后重试`,
         });
+      }
+      if (isLikelyBot({ website, elapsedMs })) {
+        return { success: true };
       }
       const [row] = await ctx.db
         .insert(leads)

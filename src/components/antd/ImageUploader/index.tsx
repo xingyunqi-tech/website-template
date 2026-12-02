@@ -9,8 +9,15 @@ import {
 } from '@ant-design/icons';
 import { App, Upload } from 'antd';
 import { useRef, useState } from 'react';
+import {
+  UPLOAD_INPUT_ACCEPT,
+  UPLOAD_MAX_SIZE_MB,
+  type UploadAccept,
+  UploadError,
+  uploadToServer,
+} from '@/lib/upload-client';
 
-type AcceptType = 'image' | 'pdf';
+type AcceptType = Exclude<UploadAccept, 'video'>;
 
 interface ImageUploaderProps {
   /** 当前文件 URL */
@@ -30,16 +37,6 @@ interface ImageUploaderProps {
   /** 占位文字 */
   placeholder?: string;
 }
-
-const ACCEPT_INPUT_MAP: Record<AcceptType, string> = {
-  image: 'image/*',
-  pdf: 'application/pdf,.pdf',
-};
-
-const DEFAULT_MAX_SIZE: Record<AcceptType, number> = {
-  image: 5,
-  pdf: 20,
-};
 
 function getFileNameFromUrl(url: string): string {
   try {
@@ -64,32 +61,21 @@ export function ImageUploader({
   const [uploading, setUploading] = useState(false);
   const [hovered, setHovered] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const limit = maxSize ?? DEFAULT_MAX_SIZE[accept];
-  const inputAccept = ACCEPT_INPUT_MAP[accept];
+  const limit = maxSize ?? UPLOAD_MAX_SIZE_MB[accept];
+  const inputAccept = UPLOAD_INPUT_ACCEPT[accept];
   const defaultPlaceholder =
     accept === 'pdf' ? '点击或拖拽上传 PDF' : '点击或拖拽上传图片';
 
   async function handleUpload(file: File) {
-    if (file.size > limit * 1024 * 1024) {
-      message.error(`文件大小不能超过 ${limit}MB`);
-      return;
-    }
     setUploading(true);
     try {
-      const fd = new FormData();
-      fd.append('file', file);
-      const res = await fetch(`/api/upload?module=${module}&accept=${accept}`, {
-        method: 'POST',
-        body: fd,
-      });
-      const data = (await res.json()) as { url?: string; error?: string };
-      if (!res.ok || !data.url) {
-        message.error(data.error ?? '上传失败');
-        return;
-      }
-      onChange(data.url);
-    } catch {
-      message.error('上传失败，请重试');
+      onChange(
+        await uploadToServer(file, { module, accept, maxSizeMb: limit }),
+      );
+    } catch (err) {
+      message.error(
+        err instanceof UploadError ? err.message : '上传失败，请重试',
+      );
     } finally {
       setUploading(false);
     }

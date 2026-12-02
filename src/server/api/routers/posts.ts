@@ -1,20 +1,38 @@
 import { TRPCError } from '@trpc/server';
-import { and, desc, eq, sql } from 'drizzle-orm';
+import { and, desc, eq, getTableColumns, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { postExcerpt } from '@/lib/post-excerpt';
-import { posts } from '@/server/db/schema';
-import { assertUpdated } from '@/server/db/utils';
+import { generateSlug, slugSchema } from '@/lib/slug';
+import type { db as Db } from '@/server/db';
+import { postCategories, posts } from '@/server/db/schema';
+import {
+  assertUpdated,
+  isUniqueViolation,
+  rethrowUniqueConflict,
+  SLUG_CONFLICT_MESSAGE,
+} from '@/server/db/utils';
 import { deleteFileIfChanged } from '@/server/services/storage';
 import { adminProcedure, createTRPCRouter, publicProcedure } from '../trpc';
 
 const postWriteSchema = z.object({
   title: z.string().min(1).max(512),
+  slug: slugSchema.or(z.literal('')).optional(),
+  categoryId: z.number().int().positive().nullish(),
   publishedAt: z.date(),
   content: z.string().max(50_000).nullish(),
   summary: z.string().max(512).nullish(),
   coverImage: z.string().nullable().optional(),
   isPublished: z.boolean().default(false),
 });
+
+async function categoryIdBySlug(db: typeof Db, slug: string) {
+  const [row] = await db
+    .select({ id: postCategories.id })
+    .from(postCategories)
+    .where(eq(postCategories.slug, slug))
+    .limit(1);
+  return row?.id ?? null;
+}
 
 export const postsRouter = createTRPCRouter({
   list: publicProcedure
@@ -45,15 +63,27 @@ export const postsRouter = createTRPCRouter({
       z.object({
         page: z.number().int().min(1).max(10_000).default(1),
         pageSize: z.number().int().min(1).max(50).default(9),
+        category: slugSchema.optional(),
       }),
     )
     .query(async ({ input, ctx }) => {
       const { page, pageSize } = input;
-      const published = eq(posts.isPublished, true);
+      let categoryId: number | null = null;
+      if (input.category) {
+        categoryId = await categoryIdBySlug(ctx.db, input.category);
+        if (categoryId === null) {
+          return { items: [], total: 0, page, pageSize };
+        }
+      }
+      const published = and(
+        eq(posts.isPublished, true),
+        categoryId === null ? undefined : eq(posts.categoryId, categoryId),
+      );
       const [rows, total] = await Promise.all([
         ctx.db
           .select({
             id: posts.id,
+            slug: posts.slug,
             title: posts.title,
             publishedAt: posts.publishedAt,
             coverImage: posts.coverImage,
@@ -78,7 +108,7 @@ export const postsRouter = createTRPCRouter({
     .input(z.object({ id: z.number().int().positive().max(2_147_483_647) }))
     .query(async ({ input, ctx }) => {
       const published = eq(posts.isPublished, true);
-      const cols = { id: posts.id, title: posts.title };
+      const cols = { id: posts.id, slug: posts.slug, title: posts.title };
       const current = sql`((select ${posts.publishedAt} from ${posts} where ${posts.id} = ${input.id}), ${input.id})`;
       const key = sql`(${posts.publishedAt}, ${posts.id})`;
       const [[prev], [next]] = await Promise.all([
@@ -98,13 +128,13 @@ export const postsRouter = createTRPCRouter({
       return { prev: prev ?? null, next: next ?? null };
     }),
 
-  getById: publicProcedure
-    .input(z.object({ id: z.number().int().positive().max(2_147_483_647) }))
+  getBySlug: publicProcedure
+    .input(z.object({ slug: slugSchema }))
     .query(async ({ input, ctx }) => {
       const [row] = await ctx.db
         .select()
         .from(posts)
-        .where(and(eq(posts.id, input.id), eq(posts.isPublished, true)))
+        .where(and(eq(posts.slug, input.slug), eq(posts.isPublished, true)))
         .limit(1);
       if (!row) throw new TRPCError({ code: 'NOT_FOUND' });
       return row;
@@ -136,8 +166,12 @@ export const postsRouter = createTRPCRouter({
       const offset = (page - 1) * pageSize;
       const [rows, total] = await Promise.all([
         ctx.db
-          .select()
+          .select({
+            ...getTableColumns(posts),
+            categoryName: postCategories.name,
+          })
           .from(posts)
+          .leftJoin(postCategories, eq(posts.categoryId, postCategories.id))
           .orderBy(desc(posts.publishedAt))
           .limit(pageSize)
           .offset(offset),
@@ -161,17 +195,35 @@ export const postsRouter = createTRPCRouter({
   adminCreate: adminProcedure
     .input(postWriteSchema)
     .mutation(async ({ input, ctx }) => {
-      const [row] = await ctx.db
-        .insert(posts)
-        .values(input)
-        .returning({ id: posts.id });
-      return row;
+      const insert = (slug: string) =>
+        ctx.db
+          .insert(posts)
+          .values({ ...input, slug })
+          .returning({ id: posts.id });
+      if (input.slug) {
+        const [row] = await insert(input.slug).catch(
+          rethrowUniqueConflict(SLUG_CONFLICT_MESSAGE),
+        );
+        return row;
+      }
+      const generated = generateSlug(input.title);
+      try {
+        const [row] = await insert(generated);
+        return row;
+      } catch (err) {
+        if (!isUniqueViolation(err)) throw err;
+        const [row] = await insert(
+          `${generated.slice(0, 190)}-${Date.now().toString(36)}`,
+        ).catch(rethrowUniqueConflict(SLUG_CONFLICT_MESSAGE));
+        return row;
+      }
     }),
 
   adminUpdate: adminProcedure
     .input(z.object({ id: z.number().int() }).merge(postWriteSchema))
     .mutation(async ({ input, ctx }) => {
-      const { id, ...data } = input;
+      const { id, slug, ...rest } = input;
+      const data = slug ? { ...rest, slug } : rest;
       const [before] = await ctx.db
         .select({ coverImage: posts.coverImage })
         .from(posts)
@@ -181,7 +233,8 @@ export const postsRouter = createTRPCRouter({
         .update(posts)
         .set(data)
         .where(eq(posts.id, id))
-        .returning({ id: posts.id });
+        .returning({ id: posts.id })
+        .catch(rethrowUniqueConflict(SLUG_CONFLICT_MESSAGE));
       assertUpdated(result);
       deleteFileIfChanged(before?.coverImage, data.coverImage);
       return { success: true };

@@ -70,9 +70,10 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // 页面在 Suspense 内调用 notFound() 只能返回 200，格式非法的地址在此返回 404
+  // 页面在 Suspense 内调用 notFound() 只能返回 200，格式非法的地址在此返回 404；
+  // 目标为多级路径，由 (portal)/[...rest] 同步 notFound()，不会落到单页路由 [slug]
   if (isMalformedPortalUrl(request.nextUrl)) {
-    return NextResponse.rewrite(new URL('/_not-found-page', request.url));
+    return NextResponse.rewrite(new URL('/_not-found/404', request.url));
   }
 
   if (

@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   isMalformedPortalUrl,
+  parseCategoryParam,
   parsePageParam,
-  parsePostId,
 } from '@/lib/portal-params';
+import { isValidSlug, slugify } from '@/lib/slug';
 
 const url = (path: string) => new URL(path, 'http://localhost');
 
@@ -26,30 +27,62 @@ describe('parsePageParam', () => {
   });
 });
 
-describe('parsePostId', () => {
-  it('接受 int4 范围内的正整数', () => {
-    expect(parsePostId('1')).toBe(1);
-    expect(parsePostId('2147483647')).toBe(2_147_483_647);
+describe('parseCategoryParam', () => {
+  it('缺省时为 undefined，合法别名原样返回', () => {
+    expect(parseCategoryParam(undefined)).toBeUndefined();
+    expect(parseCategoryParam('news')).toBe('news');
   });
 
-  it('拒绝非数字与超出 int4 范围的 id', () => {
-    for (const raw of ['abc', '0', '-1', '2147483648', '99999999999']) {
-      expect(parsePostId(raw)).toBeNull();
+  it('非法别名与重复参数返回 null', () => {
+    expect(parseCategoryParam('News')).toBeNull();
+    expect(parseCategoryParam(['a', 'b'])).toBeNull();
+  });
+});
+
+describe('slug', () => {
+  it('合法别名为小写字母、数字与单个连字符', () => {
+    for (const raw of ['a', 'about-us', 'post-12', '2026-news']) {
+      expect(isValidSlug(raw)).toBe(true);
     }
+    for (const raw of [
+      '',
+      'A',
+      'a_b',
+      'a--b',
+      '-a',
+      'a-',
+      'a b',
+      'a'.repeat(201),
+    ]) {
+      expect(isValidSlug(raw)).toBe(false);
+    }
+  });
+
+  it('slugify 把标题转换为合法别名', () => {
+    expect(slugify('Hello, World! 2026')).toBe('hello-world-2026');
+    expect(slugify('  Café Déjà vu ')).toBe('cafe-deja-vu');
+    expect(slugify('中文标题')).toBe('');
   });
 });
 
 describe('isMalformedPortalUrl', () => {
-  it('合法的列表页与详情页地址不拦截', () => {
+  it('合法的列表页、详情页与单页地址不拦截', () => {
     expect(isMalformedPortalUrl(url('/posts'))).toBe(false);
     expect(isMalformedPortalUrl(url('/posts?page=2'))).toBe(false);
-    expect(isMalformedPortalUrl(url('/posts/12'))).toBe(false);
+    expect(isMalformedPortalUrl(url('/posts?category=news&page=2'))).toBe(
+      false,
+    );
+    expect(isMalformedPortalUrl(url('/posts/hello-world'))).toBe(false);
+    expect(isMalformedPortalUrl(url('/about-us'))).toBe(false);
     expect(isMalformedPortalUrl(url('/contact?page=abc'))).toBe(false);
+    expect(isMalformedPortalUrl(url('/_not-found'))).toBe(false);
   });
 
-  it('非法页码与非法文章 id 判定为格式错误', () => {
+  it('非法页码、分类与别名判定为格式错误', () => {
     expect(isMalformedPortalUrl(url('/posts?page=abc'))).toBe(true);
     expect(isMalformedPortalUrl(url('/posts?page=1&page=2'))).toBe(true);
-    expect(isMalformedPortalUrl(url('/posts/abc'))).toBe(true);
+    expect(isMalformedPortalUrl(url('/posts?category=News'))).toBe(true);
+    expect(isMalformedPortalUrl(url('/posts/Hello_World'))).toBe(true);
+    expect(isMalformedPortalUrl(url('/About'))).toBe(true);
   });
 });

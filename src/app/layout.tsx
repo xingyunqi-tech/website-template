@@ -42,7 +42,6 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     description,
     keywords: keywords.length > 0 ? keywords : undefined,
-    icons: [{ rel: 'icon', url: '/favicon.ico' }],
     openGraph: {
       type: 'website',
       siteName,

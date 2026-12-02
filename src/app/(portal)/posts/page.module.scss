@@ -82,3 +82,27 @@
     animation: none;
   }
 }
+
+.categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 48px;
+}
+
+.category {
+  padding: 8px 20px;
+  border: 1px solid #ddd;
+  border-radius: 999px;
+  color: #444;
+  font-size: 16px;
+  transition:
+    border-color 0.2s,
+    color 0.2s;
+
+  &:hover,
+  &[aria-current="page"] {
+    border-color: var(--portal-primary);
+    color: var(--portal-primary);
+  }
+}

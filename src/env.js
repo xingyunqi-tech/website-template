@@ -30,7 +30,7 @@ export const env = createEnv({
     SMTP_PASS: z.string().optional(),
 
     // 限流（格式：「次数/窗口毫秒」）
-    RATE_LIMIT_UPLOAD: z.string().default('5/60000'),
+    RATE_LIMIT_UPLOAD: z.string().default('30/60000'),
     RATE_LIMIT_GLOBAL_IP: z.string().default('60/60000'),
     // 登录/验证端点 IP 限流：仅防暴力，验证另有 allowedAttempts 兜底，阈值放宽避免误伤共享出口 IP
     RATE_LIMIT_AUTH_IP: z.string().default('20/60000'),

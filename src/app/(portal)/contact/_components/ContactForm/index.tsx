@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTRPC } from '@/lib/trpc/react';
 import styles from './index.module.scss';
 
@@ -38,6 +38,12 @@ export function ContactForm() {
   const [form, setForm] = useState<FormData>(INITIAL_FORM);
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitted, setSubmitted] = useState(false);
+  const [honeypot, setHoneypot] = useState('');
+  const startedAt = useRef(0);
+
+  useEffect(() => {
+    startedAt.current = Date.now();
+  }, []);
 
   const submit = useMutation(
     trpc.leads.submitContact.mutationOptions({
@@ -78,6 +84,8 @@ export function ContactForm() {
       company: form.company || undefined,
       jobTitle: form.jobTitle || undefined,
       message: form.message,
+      website: honeypot || undefined,
+      elapsedMs: startedAt.current ? Date.now() - startedAt.current : undefined,
     });
   };
 
@@ -104,6 +112,18 @@ export function ContactForm() {
 
   return (
     <form className={styles.form} noValidate onSubmit={handleSubmit}>
+      <div aria-hidden className={styles.honeypot}>
+        <label htmlFor="contact-website">Website</label>
+        <input
+          autoComplete="off"
+          id="contact-website"
+          name="website"
+          onChange={(e) => setHoneypot(e.target.value)}
+          tabIndex={-1}
+          type="text"
+          value={honeypot}
+        />
+      </div>
       {FIELDS.map((field) => {
         const id = `contact-${field.key}`;
         const error = errors[field.key];

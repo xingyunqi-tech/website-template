@@ -8,6 +8,7 @@ import {
   Form,
   Input,
   Modal,
+  Select,
   Space,
   Table,
   Tag,
@@ -18,6 +19,7 @@ import { EllipsisCell } from '@/components/antd/EllipsisCell';
 import { ImageUploader } from '@/components/antd/ImageUploader';
 import { RichTextEditor } from '@/components/RichTextEditor';
 import dayjs, { type Dayjs } from '@/lib/dayjs';
+import { validateSlugField } from '@/lib/slug';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc/react';
 
 type PostItem = RouterOutputs['posts']['adminList']['items'][number];
@@ -33,6 +35,10 @@ export default function AdminPostsView() {
   const pageSize = 20;
   const [form] = Form.useForm();
 
+  const { data: categories } = useQuery(
+    trpc.postCategories.list.queryOptions(),
+  );
+
   const { data, isLoading, refetch } = useQuery(
     trpc.posts.adminList.queryOptions({
       page,
@@ -47,7 +53,7 @@ export default function AdminPostsView() {
         setModalOpen(false);
         void refetch();
       },
-      onError: () => message.error('操作失败'),
+      onError: (err) => message.error(err.message || '操作失败'),
     }),
   );
 
@@ -58,7 +64,7 @@ export default function AdminPostsView() {
         setModalOpen(false);
         void refetch();
       },
-      onError: () => message.error('操作失败'),
+      onError: (err) => message.error(err.message || '操作失败'),
     }),
   );
 
@@ -98,6 +104,8 @@ export default function AdminPostsView() {
       ...vals,
       publishedAt: (vals.publishedAt as Dayjs).toDate(),
       content,
+      slug: (vals.slug as string | undefined)?.trim() ?? '',
+      categoryId: (vals.categoryId as number | undefined) ?? null,
       summary: (vals.summary as string | undefined)?.trim() || null,
       coverImage: coverImage || null,
       isPublished: editing?.isPublished ?? false,
@@ -161,6 +169,12 @@ export default function AdminPostsView() {
       render: (v: string) => <EllipsisCell value={v} />,
     },
     {
+      title: '分类',
+      dataIndex: 'categoryName',
+      width: 120,
+      render: (v: string | null) => v ?? '-',
+    },
+    {
       title: '发布日期',
       dataIndex: 'publishedAt',
       width: 130,
@@ -176,11 +190,19 @@ export default function AdminPostsView() {
     },
     {
       title: '操作',
-      width: 160,
+      width: 210,
       render: (_, r) => (
         <Space>
           <Button onClick={() => openEdit(r)} size="small" type="link">
             编辑
+          </Button>
+          <Button
+            href={`/api/preview?type=post&slug=${r.slug}`}
+            size="small"
+            target="_blank"
+            type="link"
+          >
+            预览
           </Button>
           <Button
             onClick={() =>
@@ -248,13 +270,17 @@ export default function AdminPostsView() {
         onCancel={() => setModalOpen(false)}
         open={modalOpen}
         title={editing ? '编辑文章' : '添加文章'}
-        width={760}
+        width={960}
       >
         <Form
           form={form}
           initialValues={
             editing
-              ? { ...editing, publishedAt: dayjs(editing.publishedAt) }
+              ? {
+                  ...editing,
+                  categoryId: editing.categoryId ?? undefined,
+                  publishedAt: dayjs(editing.publishedAt),
+                }
               : { publishedAt: dayjs() }
           }
           layout="vertical"
@@ -264,6 +290,24 @@ export default function AdminPostsView() {
         >
           <Form.Item label="标题" name="title" rules={[{ required: true }]}>
             <Input />
+          </Form.Item>
+          <Form.Item
+            extra="用于文章地址 /posts/<别名>；留空则根据标题自动生成"
+            label="URL 别名"
+            name="slug"
+            rules={[{ validator: validateSlugField }]}
+          >
+            <Input placeholder="例如 company-news-2026" />
+          </Form.Item>
+          <Form.Item label="分类" name="categoryId">
+            <Select
+              allowClear
+              options={(categories ?? []).map((c) => ({
+                value: c.id,
+                label: c.name,
+              }))}
+              placeholder="未分类"
+            />
           </Form.Item>
           <Form.Item
             label="发布日期"
@@ -291,6 +335,7 @@ export default function AdminPostsView() {
               defaultValue={content}
               key={editing?.id ?? 'new'}
               onChange={setContent}
+              onUploadError={(msg) => message.error(msg)}
             />
           </Form.Item>
           <Form.Item>

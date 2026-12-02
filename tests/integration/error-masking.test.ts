@@ -59,20 +59,21 @@ describe('HTTP 错误响应', () => {
   });
 
   it.each([
-    ['非数字', 'abc'],
-    ['超出 int4', 3_000_000_000],
-    ['非正数', 0],
-  ])('posts.getById 入参%s返回 BAD_REQUEST', async (_, id) => {
-    const { status, code } = await callQuery(appRouter, 'posts.getById', {
-      id,
+    ['含大写字母', 'Abc'],
+    ['含空格', 'a b'],
+    ['空字符串', ''],
+    ['非字符串', 12],
+  ])('posts.getBySlug 入参%s返回 BAD_REQUEST', async (_, slug) => {
+    const { status, code } = await callQuery(appRouter, 'posts.getBySlug', {
+      slug,
     });
     expect(status).toBe(400);
     expect(code).toBe('BAD_REQUEST');
   });
 
   it.skipIf(!hasDb)('不存在的文章返回 NOT_FOUND', async () => {
-    const { status, code } = await callQuery(appRouter, 'posts.getById', {
-      id: 2_147_483_000,
+    const { status, code } = await callQuery(appRouter, 'posts.getBySlug', {
+      slug: 'no-such-post-2147483000',
     });
     expect(status).toBe(404);
     expect(code).toBe('NOT_FOUND');

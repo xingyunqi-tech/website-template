@@ -4,6 +4,7 @@ import styles from './index.module.scss';
 
 export interface PostCardData {
   id: number;
+  slug: string;
   title: string;
   publishedAt: Date;
   coverImage: string | null;
@@ -12,7 +13,7 @@ export interface PostCardData {
 
 export function PostCard({ post }: { post: PostCardData }) {
   return (
-    <Link className={styles.card} href={`/posts/${post.id}`}>
+    <Link className={styles.card} href={`/posts/${post.slug}`}>
       <div className={styles.cover}>
         {post.coverImage ? (
           <img alt={post.title} src={post.coverImage} />

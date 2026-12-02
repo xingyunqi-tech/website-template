@@ -21,5 +21,9 @@ export const SANITIZE_CASES: Record<string, string> = {
   mutationXssNoscript:
     '<noscript><p title="</noscript><img src=x onerror=alert(1)>">',
   formAction: '<form action="javascript:alert(1)"><button>x</button></form>',
+  image: '<img src="/uploads/portal/a.png" alt="a">',
+  imageDataSrc: '<img src="data:image/png;base64,AAAA">',
+  video:
+    '<video src="/uploads/portal/a.mp4" controls="true" preload="metadata" autoplay onplay="alert(1)"></video>',
   empty: '',
 };

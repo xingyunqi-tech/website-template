@@ -7,7 +7,7 @@ const EXPECTED: Record<string, string> = {
     '<h2>Title</h2><p style="text-align: center"><strong>bold</strong> <em>i</em> <u>u</u> <s>s</s></p><ul><li>a</li></ul><ol><li>b</li></ol><blockquote>q</blockquote><pre><code>c</code></pre><hr>',
   script: '<p>a</p>',
   eventHandler: '<p class="lead">x</p>',
-  imgOnerror: '',
+  imgOnerror: '<img src="x">',
   iframe: '<p>ok</p>',
   svg: '<p>ok</p>',
   styleTag: '<p>ok</p>',
@@ -23,6 +23,10 @@ const EXPECTED: Record<string, string> = {
   mutationXssNamespace: '<p></p>',
   mutationXssNoscript: '<p></p>',
   formAction: 'x',
+  image: '<img src="/uploads/portal/a.png" alt="a">',
+  imageDataSrc: '<img>',
+  video:
+    '<video src="/uploads/portal/a.mp4" controls="true" preload="metadata"></video>',
   empty: '',
 };
 
@@ -33,7 +37,6 @@ const DANGEROUS = [
   /vbscript:/i,
   /data:/i,
   /<iframe/i,
-  /<img/i,
   /<svg/i,
   /<style/i,
   /<form/i,

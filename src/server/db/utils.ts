@@ -29,3 +29,14 @@ export function assertUpdated(
     throw new TRPCError({ code: 'NOT_FOUND', message });
   }
 }
+
+export const SLUG_CONFLICT_MESSAGE = '该 URL 别名已被使用';
+
+export function rethrowUniqueConflict(message: string) {
+  return (err: unknown): never => {
+    if (isUniqueViolation(err)) {
+      throw new TRPCError({ code: 'CONFLICT', message });
+    }
+    throw err;
+  };
+}

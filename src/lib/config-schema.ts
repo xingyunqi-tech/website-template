@@ -38,6 +38,7 @@ export interface IStringSchema extends IBaseSchema {
     | 'textarea'
     | 'color'
     | 'url'
+    | 'link'
     | 'image'
     | 'file'
     | 'date'

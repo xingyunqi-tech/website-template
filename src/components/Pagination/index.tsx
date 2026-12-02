@@ -37,7 +37,9 @@ export function Pagination({
 }: PaginationProps) {
   if (totalPages <= 1) return null;
 
-  const href = (p: number) => (p <= 1 ? basePath : `${basePath}?page=${p}`);
+  const sep = basePath.includes('?') ? '&' : '?';
+  const href = (p: number) =>
+    p <= 1 ? basePath : `${basePath}${sep}page=${p}`;
   const canPrev = currentPage > 1;
   const canNext = currentPage < totalPages;
 

@@ -1,0 +1,21 @@
+@use "../../../styles/mixin.scss" as *;
+
+.article {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: fluid(133px, 200px) 0 fluid(93px, 140px);
+}
+
+.title {
+  color: #111;
+  font-family: var(--portal-hero-font-family);
+  font-size: fluid(48px, 64px);
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.body {
+  margin-top: 64px;
+  color: #222;
+  font-size: 20px;
+}

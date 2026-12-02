@@ -2,6 +2,7 @@
 
 import {
   DownOutlined,
+  FileOutlined,
   FileTextOutlined,
   FormOutlined,
   GlobalOutlined,
@@ -10,6 +11,7 @@ import {
   MenuFoldOutlined,
   MenuUnfoldOutlined,
   SettingOutlined,
+  TagsOutlined,
 } from '@ant-design/icons';
 import type { MenuProps } from 'antd';
 import {
@@ -37,6 +39,8 @@ const { Sider, Content, Header } = Layout;
 
 const MENU_ITEMS: MenuProps['items'] = [
   { key: '/admin/posts', icon: <FileTextOutlined />, label: '文章' },
+  { key: '/admin/post-categories', icon: <TagsOutlined />, label: '文章分类' },
+  { key: '/admin/pages', icon: <FileOutlined />, label: '页面' },
   { key: '/admin/leads', icon: <FormOutlined />, label: '用户咨询' },
   { type: 'divider' },
   {
@@ -53,6 +57,8 @@ const MENU_ITEMS: MenuProps['items'] = [
 
 const PAGE_TITLES: Record<string, string> = {
   '/admin/posts': '文章',
+  '/admin/post-categories': '文章分类',
+  '/admin/pages': '页面',
   '/admin/leads': '用户咨询',
   '/admin/audit-logs': '审计日志',
   '/admin/setting': '门户设置',

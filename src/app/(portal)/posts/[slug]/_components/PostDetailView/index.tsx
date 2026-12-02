@@ -6,7 +6,7 @@ import { BackLink } from '../BackLink';
 import styles from './index.module.scss';
 
 type PostRow = typeof posts.$inferSelect;
-type AdjacentPost = { id: number; title: string } | null;
+type AdjacentPost = { id: number; slug: string; title: string } | null;
 
 export default function PostDetailView({
   post,
@@ -42,7 +42,7 @@ export default function PostDetailView({
           {adjacent.prev ? (
             <Link
               className={styles.adjacentItem}
-              href={`/posts/${adjacent.prev.id}`}
+              href={`/posts/${adjacent.prev.slug}`}
             >
               <span className={styles.adjacentLabel}>← Older</span>
               <span className={styles.adjacentTitle}>
@@ -55,7 +55,7 @@ export default function PostDetailView({
           {adjacent.next && (
             <Link
               className={`${styles.adjacentItem} ${styles.alignEnd}`}
-              href={`/posts/${adjacent.next.id}`}
+              href={`/posts/${adjacent.next.slug}`}
             >
               <span className={styles.adjacentLabel}>Newer →</span>
               <span className={styles.adjacentTitle}>

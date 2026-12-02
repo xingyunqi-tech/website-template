@@ -6,8 +6,8 @@ interface SafeHtmlProps {
   as?: 'div' | 'span' | 'section' | 'article';
 }
 
-// 富文本允许的标签与属性白名单。覆盖 Tiptap StarterKit + Underline + TextAlign
-// 输出，比 DOMPurify 默认更紧、且对未来扩展明确（图片/iframe 默认禁，需显式放行）。
+// 富文本允许的标签与属性白名单。覆盖 Tiptap StarterKit + TextAlign + Image + Video
+// 输出，比 DOMPurify 默认更紧；iframe 等嵌入类标签不放行。
 const ALLOWED_TAGS = [
   'p',
   'br',
@@ -33,8 +33,24 @@ const ALLOWED_TAGS = [
   'a',
   'span',
   'div',
+  'img',
+  'video',
 ];
-const ALLOWED_ATTR = ['href', 'title', 'target', 'rel', 'style', 'class'];
+const ALLOWED_ATTR = [
+  'href',
+  'title',
+  'target',
+  'rel',
+  'style',
+  'class',
+  'src',
+  'alt',
+  'width',
+  'height',
+  'controls',
+  'preload',
+  'playsinline',
+];
 
 // 给所有 target="_blank" 链接强制注入 rel="noopener noreferrer"，
 // 防止反向 tabnabbing（window.opener 攻击）。
@@ -44,6 +60,10 @@ DOMPurify.addHook('afterSanitizeAttributes', (node) => {
     (node as Element).getAttribute('target') === '_blank'
   ) {
     (node as Element).setAttribute('rel', 'noopener noreferrer');
+  }
+  // DOMPurify 默认允许 img/video 使用 data: 地址，富文本媒体只接受上传后的 URL
+  if (/^\s*data:/i.test((node as Element).getAttribute?.('src') ?? '')) {
+    (node as Element).removeAttribute('src');
   }
 });
 
@@ -57,14 +77,20 @@ export function sanitizeRichHtml(html: string | null | undefined): string {
   });
 }
 
+// 服务端 DOMPurify 依赖 jsdom，其内部读取当前时间，放在缓存作用域内才能参与预渲染
+async function sanitizeCached(html: string): Promise<string> {
+  'use cache';
+  return sanitizeRichHtml(html);
+}
+
 // 渲染来自富文本编辑器（Tiptap）的 HTML，统一走 DOMPurify 消毒，避免存储型 XSS
-export default function SafeHtml({
+export default async function SafeHtml({
   html,
   className,
   as = 'div',
 }: SafeHtmlProps) {
   const Tag = as;
-  const clean = sanitizeRichHtml(html);
+  const clean = await sanitizeCached(html);
   return (
     <Tag
       className={className}

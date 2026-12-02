@@ -20,4 +20,15 @@ export const ACTION_LABELS: Record<string, string> = {
   'posts.adminUpdate': '更新文章',
   'posts.adminDelete': '删除文章',
   'posts.adminTogglePublish': '切换文章发布状态',
+
+  // 文章分类（postCategories）
+  'postCategories.adminCreate': '创建文章分类',
+  'postCategories.adminUpdate': '更新文章分类',
+  'postCategories.adminDelete': '删除文章分类',
+
+  // 单页（pages）
+  'pages.adminCreate': '创建页面',
+  'pages.adminUpdate': '更新页面',
+  'pages.adminDelete': '删除页面',
+  'pages.adminTogglePublish': '切换页面发布状态',
 };

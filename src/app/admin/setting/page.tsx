@@ -17,6 +17,8 @@ import {
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import ConfigEditor, {
   type EditMode,
+  type LinkOption,
+  LinkOptionsContext,
   SchemaForm,
 } from '@/components/antd/ConfigEditor';
 import { frontendConfigSchema } from '@/constants/frontend-config';
@@ -30,6 +32,12 @@ const SECTIONS = Object.entries(frontendConfigSchema) as [
 
 const sectionId = (key: string) => `setting-${key}`;
 
+const BUILTIN_LINKS: LinkOption[] = [
+  { label: '首页', value: '/' },
+  { label: '文章列表', value: '/posts' },
+  { label: '联系我们', value: '/contact' },
+];
+
 export default function AdminSettingPage() {
   const { token } = theme.useToken();
   const trpc = useTRPC();
@@ -39,6 +47,24 @@ export default function AdminSettingPage() {
     isLoading,
     refetch,
   } = useQuery(trpc.page.getFrontendConfig.queryOptions());
+  const { data: pageList } = useQuery(trpc.pages.adminList.queryOptions());
+  const { data: categoryList } = useQuery(
+    trpc.postCategories.list.queryOptions(),
+  );
+  const linkOptions = useMemo<LinkOption[]>(
+    () => [
+      ...BUILTIN_LINKS,
+      ...(categoryList ?? []).map((c) => ({
+        label: `文章分类：${c.name}`,
+        value: `/posts?category=${c.slug}`,
+      })),
+      ...(pageList ?? []).map((p) => ({
+        label: p.isPublished ? `页面：${p.title}` : `页面：${p.title}（草稿）`,
+        value: `/${p.slug}`,
+      })),
+    ],
+    [categoryList, pageList],
+  );
   // 持有读取时的 updatedAt 作为乐观锁版本号，保存/重置时回传给后端
   const expectedUpdatedAt = useMemo(
     () =>
@@ -197,36 +223,40 @@ export default function AdminSettingPage() {
               offsetTop={104}
               targetOffset={112}
             />
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-              {SECTIONS.map(([key, section]) => (
-                <Card
-                  id={sectionId(key)}
-                  key={key}
-                  style={{ scrollMarginTop: 112 }}
-                  title={
-                    <div style={{ padding: '4px 0' }}>
-                      <div>{section.title}</div>
-                      {'description' in section && section.description && (
-                        <Typography.Text
-                          style={{ fontSize: 13, fontWeight: 400 }}
-                          type="secondary"
-                        >
-                          {section.description}
-                        </Typography.Text>
-                      )}
-                    </div>
-                  }
-                >
-                  <SchemaForm
-                    onChange={(v) =>
-                      setDraft((prev) => ({ ...prev, [key]: v }))
+            <LinkOptionsContext value={linkOptions}>
+              <div
+                style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
+              >
+                {SECTIONS.map(([key, section]) => (
+                  <Card
+                    id={sectionId(key)}
+                    key={key}
+                    style={{ scrollMarginTop: 112 }}
+                    title={
+                      <div style={{ padding: '4px 0' }}>
+                        <div>{section.title}</div>
+                        {'description' in section && section.description && (
+                          <Typography.Text
+                            style={{ fontSize: 13, fontWeight: 400 }}
+                            type="secondary"
+                          >
+                            {section.description}
+                          </Typography.Text>
+                        )}
+                      </div>
                     }
-                    schema={section.properties}
-                    value={(draft[key] ?? {}) as Record<string, unknown>}
-                  />
-                </Card>
-              ))}
-            </div>
+                  >
+                    <SchemaForm
+                      onChange={(v) =>
+                        setDraft((prev) => ({ ...prev, [key]: v }))
+                      }
+                      schema={section.properties}
+                      value={(draft[key] ?? {}) as Record<string, unknown>}
+                    />
+                  </Card>
+                ))}
+              </div>
+            </LinkOptionsContext>
           </div>
         ) : (
           <Card>

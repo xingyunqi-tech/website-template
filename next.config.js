@@ -47,9 +47,11 @@ const config = {
   images: {
     remotePatterns: buildRemotePatterns(),
   },
+  // 浏览器默认请求 /favicon.ico，指向 app/icon.svg 输出的图标
+  rewrites: async () => [{ source: '/favicon.ico', destination: '/icon.svg' }],
   experimental: {
-    // proxy 默认只缓冲 10MB 请求体，需覆盖上传接口的 20MB PDF 上限及 multipart 开销
-    proxyClientMaxBodySize: '25mb',
+    // proxy 默认只缓冲 10MB 请求体，需覆盖上传接口的 100MB 视频上限及 multipart 开销
+    proxyClientMaxBodySize: '110mb',
   },
 };
 

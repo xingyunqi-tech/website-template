@@ -1,4 +1,4 @@
-import { index, serial } from 'drizzle-orm/pg-core';
+import { index, integer, serial, uniqueIndex } from 'drizzle-orm/pg-core';
 import type { LeadSource, LeadStatus } from '@/constants/leads';
 import { createTable } from './table-creator';
 
@@ -42,11 +42,31 @@ export const leads = createTable(
   ],
 );
 
+// 文章分类
+export const postCategories = createTable(
+  'post_category',
+  (d) => ({
+    id: serial('id').primaryKey(),
+    name: d.varchar({ length: 64 }).notNull(),
+    slug: d.varchar({ length: 200 }).notNull(),
+    sortOrder: integer('sort_order').notNull().default(0),
+    createdAt: d
+      .timestamp('created_at', { withTimezone: true })
+      .$defaultFn(() => new Date())
+      .notNull(),
+  }),
+  (t) => [uniqueIndex('post_category_slug_idx').on(t.slug)],
+);
+
 // 文章
 export const posts = createTable(
   'post',
   (d) => ({
     id: serial('id').primaryKey(),
+    slug: d.varchar({ length: 200 }).notNull(),
+    categoryId: integer('category_id').references(() => postCategories.id, {
+      onDelete: 'set null',
+    }),
     title: d.varchar({ length: 512 }).notNull(),
     publishedAt: d.timestamp('published_at', { withTimezone: true }).notNull(),
     content: d.text(), // 富文本 HTML
@@ -62,7 +82,30 @@ export const posts = createTable(
       .$onUpdate(() => new Date()),
   }),
   (t) => [
+    uniqueIndex('post_slug_idx').on(t.slug),
+    index('post_category_id_idx').on(t.categoryId),
     index('post_published_at_idx').on(t.publishedAt),
     index('post_is_published_idx').on(t.isPublished),
   ],
+);
+
+// 单页（关于我们、隐私政策等），通过 /<slug> 访问
+export const pages = createTable(
+  'page',
+  (d) => ({
+    id: serial('id').primaryKey(),
+    slug: d.varchar({ length: 200 }).notNull(),
+    title: d.varchar({ length: 512 }).notNull(),
+    summary: d.varchar({ length: 512 }),
+    content: d.text(),
+    isPublished: d.boolean('is_published').notNull().default(false),
+    createdAt: d
+      .timestamp('created_at', { withTimezone: true })
+      .$defaultFn(() => new Date())
+      .notNull(),
+    updatedAt: d
+      .timestamp('updated_at', { withTimezone: true })
+      .$onUpdate(() => new Date()),
+  }),
+  (t) => [uniqueIndex('page_slug_idx').on(t.slug)],
 );
