@@ -31,7 +31,7 @@
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,cjs,mjs}": [
-      "biome check --write --unsafe --no-errors-on-unmatched",
+      "biome check --write --no-errors-on-unmatched",
       "cspell --no-must-find-files"
     ],
     "*.json": [
@@ -76,7 +76,6 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "server-only": "^0.0.1",
-    "sonner": "^2.0.8",
     "superjson": "^2.2.7",
     "zod": "^4.6.7"
   },
@@ -103,8 +102,5 @@
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
-  },
-  "ct3aMetadata": {
-    "initVersion": "7.40.0"
   }
 }

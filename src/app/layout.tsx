@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { Roboto, Roboto_Serif } from 'next/font/google';
-import { Toaster } from 'sonner';
 import '@/styles/globals.css';
 import { env } from '@/env';
 import { pickI18nText } from '@/lib/i18n-text';
@@ -67,7 +66,6 @@ export default function RootLayout({
     <html className={`${roboto.variable} ${robotoSerif.variable}`} lang="en">
       <body>
         <TRPCReactProvider>{children}</TRPCReactProvider>
-        <Toaster position="top-center" richColors />
       </body>
     </html>
   );

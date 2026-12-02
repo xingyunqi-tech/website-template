@@ -26,10 +26,10 @@ import {
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { useFrontendConfig } from '@/hooks/useFrontendConfig';
+import { useFrontendConfig } from '@/hooks/use-frontend-config';
 import { authClient } from '@/lib/auth-client';
 import { pickI18nText } from '@/lib/i18n-text';
-import styles from './admin-shell.module.scss';
+import styles from './index.module.scss';
 
 const SITE_NAME_FALLBACK = 'Website';
 

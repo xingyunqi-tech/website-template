@@ -3,7 +3,7 @@
 import { App, ConfigProvider } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
 import { useMemo } from 'react';
-import { useFrontendConfig } from '@/hooks/useFrontendConfig';
+import { useFrontendConfig } from '@/hooks/use-frontend-config';
 
 export function AdminAntdProvider({ children }: { children: React.ReactNode }) {
   const cfg = useFrontendConfig();

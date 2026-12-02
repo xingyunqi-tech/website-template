@@ -1,4 +1,4 @@
-import styles from './index.module.scss';
+import styles from '../../page.module.scss';
 
 const PLACEHOLDERS = Array.from({ length: 6 }, (_, i) => i);
 

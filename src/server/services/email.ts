@@ -1,7 +1,7 @@
 import type { Transporter } from 'nodemailer';
 import nodemailer from 'nodemailer';
+import { LEAD_SOURCE_LABELS, type LeadSource } from '@/constants/leads';
 import { env } from '@/env';
-import { LEAD_SOURCE_LABELS, type LeadSource } from '@/types/enums';
 
 // HTML 转义，防止用户输入注入 HTML 邮件模板
 function esc(s: string): string {

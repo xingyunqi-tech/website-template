@@ -27,23 +27,19 @@ import {
   theme,
 } from 'antd';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ImageUploader } from '@/components/ImageUploader';
-import dayjs from '@/lib/dayjs';
+import { ImageUploader } from '@/components/antd/ImageUploader';
+import { LOCALES, type LocaleKey } from '@/constants/locale';
 import {
   extractDefaults,
   type IObjectSchema,
   type IStringSchema,
   type JsonSchema,
-} from '@/lib/frontend-config';
-import type { LocaleKey } from '@/types/system';
-import { LocaleList } from '@/types/system';
+} from '@/lib/config-schema';
+import dayjs from '@/lib/dayjs';
 
 // ==================== 常量 ====================
 
-const localeKeys = Object.keys(LocaleList).filter((k) =>
-  Number.isNaN(Number(k)),
-) as LocaleKey[];
-const localeLabels: Record<string, string> = {
+const localeLabels: Record<LocaleKey, string> = {
   'zh-CN': '中文',
   'en-US': 'English',
 };
@@ -59,14 +55,12 @@ function I18nField({
   onChange: (v: Record<string, string>) => void;
   disabled?: boolean;
 }) {
-  const [activeLang, setActiveLang] = useState<string>(
-    localeKeys[0] ?? 'zh-CN',
-  );
+  const [activeLang, setActiveLang] = useState<string>(LOCALES[0]);
   return (
     <Space.Compact style={{ width: '100%' }}>
       <Segmented
         onChange={(v) => setActiveLang(v as string)}
-        options={localeKeys.map((k) => ({
+        options={LOCALES.map((k) => ({
           value: k,
           label: localeLabels[k] || k,
         }))}

@@ -7,7 +7,7 @@ import {
   getAdjacentPosts,
   getPublishedPost,
 } from '@/server/services/portal-posts';
-import PostDetailView from '.';
+import PostDetailView from './_components/PostDetailView';
 
 type PostParams = Promise<{ id: string }>;
 

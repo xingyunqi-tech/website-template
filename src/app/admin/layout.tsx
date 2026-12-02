@@ -2,8 +2,8 @@ import { AntdRegistry } from '@ant-design/nextjs-registry';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/server/better-auth/server';
 import { isAdminEmail } from '@/server/services/admin-check';
-import { AdminShell } from './admin-shell';
-import { AdminAntdProvider } from './antd-provider';
+import { AdminShell } from './_components/AdminShell';
+import { AdminAntdProvider } from './_components/AntdProvider';
 
 export const instant = false;
 

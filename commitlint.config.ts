@@ -1,26 +1,8 @@
 import type { UserConfig } from '@commitlint/types';
 
-// cz-git extends the prompt config with additional fields
 const config: UserConfig & { prompt: Record<string, unknown> } = {
   extends: ['@commitlint/config-conventional'],
   rules: {
-    'type-enum': [
-      2,
-      'always',
-      [
-        'feat',
-        'fix',
-        'docs',
-        'style',
-        'refactor',
-        'perf',
-        'test',
-        'build',
-        'ci',
-        'chore',
-        'revert',
-      ],
-    ],
     'header-max-length': [2, 'always', 72],
   },
   prompt: {
@@ -51,34 +33,14 @@ const config: UserConfig & { prompt: Record<string, unknown> } = {
       { value: 'chore', name: 'chore:    🔨 其他修改', emoji: '🔨' },
       { value: 'revert', name: 'revert:   ⏪️ 回退代码', emoji: '⏪️' },
     ],
-    useEmoji: false,
-    emojiAlign: 'center',
-    themeColorCode: '',
-    allowCustomScopes: true,
-    allowEmptyScopes: true,
-    customScopesAlign: 'bottom',
     customScopesAlias: '以上都不是？我要自定义',
     emptyScopesAlias: '跳过',
     upperCaseSubject: false,
-    markBreakingChangeMode: false,
-    allowBreakingChanges: ['feat', 'fix'],
-    breaklineNumber: 100,
-    breaklineChar: '|',
-    skipQuestions: [],
     issuePrefixes: [
       { value: 'closed', name: 'closed:   ISSUES has been processed' },
     ],
-    customIssuePrefixAlign: 'top',
     emptyIssuePrefixAlias: '跳过',
     customIssuePrefixAlias: '自定义前缀',
-    allowCustomIssuePrefix: true,
-    allowEmptyIssuePrefix: true,
-    confirmColorize: true,
-    minSubjectLength: 0,
-    defaultBody: '',
-    defaultIssues: '',
-    defaultScope: '',
-    defaultSubject: '',
   },
 };
 

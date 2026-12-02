@@ -28,12 +28,6 @@ body {
   flex: 1 0 auto;
 }
 
-/* portal 子树的 reset.css 会把 button background 设为 transparent；
- * 用 .portal-root scope 把覆盖收敛到 portal，避免影响 admin AntD 按钮 token。 */
-.portal-root .ant-btn-primary:not(:disabled) {
-  background-color: var(--ant-color-primary, #ff6b3d);
-}
-
 /* 富文本展示区基础样式 */
 .rich-text h1 {
   font-size: 1.5rem;

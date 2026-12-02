@@ -5,8 +5,8 @@ import { Pagination } from '@/components/Pagination';
 import { PostCardGrid } from '@/components/PostCard';
 import { parsePageParam } from '@/lib/portal-params';
 import { getPostsPage } from '@/server/services/portal-posts';
-import styles from './index.module.scss';
-import { PostsSkeleton } from './posts-skeleton';
+import { PostsSkeleton } from './_components/PostsSkeleton';
+import styles from './page.module.scss';
 
 const PAGE_SIZE = 9;
 

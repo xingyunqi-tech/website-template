@@ -2,17 +2,12 @@ import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { revalidateTag } from 'next/cache';
 import { z } from 'zod';
-import { frontendConfigSchema } from '@/constants/frontend-config';
-import {
-  buildFrontendConfigZod,
-  type FrontendConfig,
-} from '@/lib/frontend-config';
+import { type FrontendConfig, frontendConfigZod } from '@/lib/frontend-config';
 import { systemConfig } from '@/server/db/schema';
 import { FRONTEND_CONFIG_TAG } from '@/server/services/config';
 import { adminProcedure, createTRPCRouter } from '../trpc';
 
 const FRONTEND_CONFIG_KEY = 'frontend';
-const frontendConfigInput = buildFrontendConfigZod(frontendConfigSchema);
 
 export const pageRouter = createTRPCRouter({
   // 读取前端配置：同时返回 updatedAt 作为乐观锁的版本号
@@ -36,7 +31,7 @@ export const pageRouter = createTRPCRouter({
   saveFrontendConfig: adminProcedure
     .input(
       z.object({
-        value: frontendConfigInput,
+        value: frontendConfigZod,
         expectedUpdatedAt: z.iso.datetime().nullable(),
       }),
     )

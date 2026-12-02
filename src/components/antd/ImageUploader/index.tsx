@@ -7,9 +7,8 @@ import {
   LoadingOutlined,
   PlusOutlined,
 } from '@ant-design/icons';
-import { Upload } from 'antd';
+import { App, Upload } from 'antd';
 import { useRef, useState } from 'react';
-import { toast } from 'sonner';
 
 type AcceptType = 'image' | 'pdf';
 
@@ -61,6 +60,7 @@ export function ImageUploader({
   height = 120,
   placeholder,
 }: ImageUploaderProps) {
+  const { message } = App.useApp();
   const [uploading, setUploading] = useState(false);
   const [hovered, setHovered] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -71,7 +71,7 @@ export function ImageUploader({
 
   async function handleUpload(file: File) {
     if (file.size > limit * 1024 * 1024) {
-      toast.error(`文件大小不能超过 ${limit}MB`);
+      message.error(`文件大小不能超过 ${limit}MB`);
       return;
     }
     setUploading(true);
@@ -84,12 +84,12 @@ export function ImageUploader({
       });
       const data = (await res.json()) as { url?: string; error?: string };
       if (!res.ok || !data.url) {
-        toast.error(data.error ?? '上传失败');
+        message.error(data.error ?? '上传失败');
         return;
       }
       onChange(data.url);
     } catch {
-      toast.error('上传失败，请重试');
+      message.error('上传失败，请重试');
     } finally {
       setUploading(false);
     }

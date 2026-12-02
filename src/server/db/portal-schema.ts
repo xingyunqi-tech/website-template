@@ -1,5 +1,5 @@
 import { index, serial } from 'drizzle-orm/pg-core';
-import type { LeadSource, LeadStatus } from '@/types/enums';
+import type { LeadSource, LeadStatus } from '@/constants/leads';
 import { createTable } from './table-creator';
 
 // 线索表，source 区分表单来源

@@ -2,6 +2,7 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq, ilike, or } from 'drizzle-orm';
 import { after } from 'next/server';
 import { z } from 'zod';
+import { LEAD_STATUSES } from '@/constants/leads';
 import type { db as Db } from '@/server/db';
 import { leads } from '@/server/db/schema';
 import {
@@ -10,7 +11,6 @@ import {
 } from '@/server/services/email';
 import { getClientIp } from '@/server/services/get-client-ip';
 import { contactLimiter } from '@/server/services/rate-limiter';
-import { LEAD_STATUSES } from '@/types/enums';
 import { adminProcedure, createTRPCRouter, publicProcedure } from '../trpc';
 
 // 发送通知邮件并回写发送状态。邮件失败不抛错，避免影响用户提交体验。

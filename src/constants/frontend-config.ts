@@ -1,4 +1,4 @@
-import type { FrontendSchema } from '@/lib/frontend-config';
+import type { ConfigSchema } from '@/lib/config-schema';
 
 export const frontendConfigSchema = {
   basic: {
@@ -396,4 +396,4 @@ export const frontendConfigSchema = {
       },
     },
   },
-} as const satisfies FrontendSchema;
+} as const satisfies ConfigSchema;
