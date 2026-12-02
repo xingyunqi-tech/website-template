@@ -1,0 +1,13 @@
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: opacity 1.6s ease;
+  opacity: 0;
+  pointer-events: none;
+
+  &.ready {
+    opacity: 1;
+  }
+}

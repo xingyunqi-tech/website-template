@@ -1,5 +1,9 @@
 .wrap {
-  background: #f6f6f4;
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 110vh;
 }
 
 .head {
@@ -10,11 +14,22 @@
 }
 
 .more {
-  color: #111;
-  font-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  padding: 14px 28px;
+  border: 1px solid rgb(255 255 255 / 0.25);
+  border-radius: 999px;
+  color: #fff;
+  font-size: 18px;
   font-weight: 600;
+  gap: 10px;
+  backdrop-filter: blur(8px);
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease;
 
   &:hover {
+    border-color: var(--portal-primary);
     color: var(--portal-primary);
   }
 }

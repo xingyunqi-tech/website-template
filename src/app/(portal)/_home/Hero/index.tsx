@@ -14,15 +14,14 @@ export function HomeHero({
   secondaryHref,
 }: HeroConfig) {
   return (
-    <section
-      className={styles.hero}
-      style={
-        backgroundImage
-          ? { backgroundImage: `url(${JSON.stringify(backgroundImage)})` }
-          : undefined
-      }
-    >
-      <div className={styles.overlay} />
+    <section className={styles.hero} data-chapter="0">
+      {backgroundImage && (
+        <div
+          aria-hidden
+          className={styles.image}
+          style={{ backgroundImage: `url(${JSON.stringify(backgroundImage)})` }}
+        />
+      )}
       <div className={styles.content}>
         {eyebrow && <p className={styles.eyebrow}>{eyebrow}</p>}
         {title && <h1 className={styles.title}>{title}</h1>}
@@ -40,6 +39,12 @@ export function HomeHero({
             </Link>
           )}
         </div>
+      </div>
+      <div aria-hidden className={styles.scrollHint}>
+        <span className={styles.mouse}>
+          <span />
+        </span>
+        Scroll
       </div>
     </section>
   );

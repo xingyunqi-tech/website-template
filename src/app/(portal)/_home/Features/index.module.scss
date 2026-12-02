@@ -1,53 +1,117 @@
 @use "../../../../styles/mixin.scss" as *;
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 32px;
+.section {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 140vh;
+
+  > div {
+    max-width: 52%;
+  }
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.cell {
+  display: flex;
 }
 
 .card {
-  padding: 48px 40px;
-  border: 1px solid #ececec;
+  display: flex;
+  position: relative;
+  flex: 1;
+  align-items: flex-start;
+  padding: 36px 40px;
+  overflow: hidden;
+  border-color: transparent;
   border-radius: 20px;
-  background: #fff;
-  transition:
-    transform 0.25s ease,
-    box-shadow 0.25s ease,
-    border-color 0.25s ease;
+  gap: 32px;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+
+  &::before,
+  &::after {
+    position: absolute;
+    border-radius: inherit;
+    content: "";
+    pointer-events: none;
+  }
+
+  &::before {
+    inset: 0;
+    padding: 1px;
+    background:
+      radial-gradient(
+        360px circle at var(--mx, -999px) var(--my, -999px),
+        var(--portal-primary),
+        transparent 45%
+      ),
+      rgb(255 255 255 / 0.1);
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+
+  &::after {
+    inset: 0;
+    transition: opacity 0.3s ease;
+    background: radial-gradient(
+      420px circle at var(--mx, -999px) var(--my, -999px),
+      color-mix(in srgb, var(--portal-primary) 16%, transparent),
+      transparent 50%
+    );
+    opacity: 0;
+  }
 
   &:hover {
-    transform: translateY(-6px);
-    border-color: transparent;
-    box-shadow: 0 24px 48px rgb(0 0 0 / 0.08);
+    transform: translateX(10px);
+
+    &::after {
+      opacity: 1;
+    }
   }
 }
 
 .icon {
-  width: 56px;
-  height: 56px;
+  position: relative;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
   object-fit: contain;
 }
 
 .index {
-  display: block;
-  color: var(--portal-primary);
+  position: relative;
+  flex-shrink: 0;
+  width: 48px;
+  background: linear-gradient(135deg, var(--portal-primary), #4f5bff);
+  background-clip: text;
+  color: transparent;
   font-family: var(--portal-hero-font-family);
-  font-size: fluid(30px, 40px);
-  line-height: 56px;
+  font-size: 34px;
+  line-height: 1.1;
+}
+
+.body {
+  position: relative;
 }
 
 .title {
-  margin-top: 32px;
-  color: #111;
-  font-size: 28px;
+  color: #fff;
+  font-size: 26px;
   font-weight: 600;
   line-height: 1.3;
 }
 
 .description {
-  margin-top: 16px;
-  color: #666;
+  margin-top: 12px;
+  color: rgb(255 255 255 / 0.6);
   font-size: 18px;
   line-height: 1.6;
   white-space: pre-line;

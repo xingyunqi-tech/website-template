@@ -1,0 +1,18 @@
+.home {
+  position: relative;
+  background:
+    radial-gradient(
+      ellipse at 75% 0%,
+      color-mix(in srgb, var(--portal-primary) 22%, transparent),
+      transparent 55%
+    ),
+    radial-gradient(ellipse at 0% 60%, rgb(80 90 255 / 0.12), transparent 50%),
+    #060608;
+  background-attachment: fixed;
+  color: #fff;
+
+  > section {
+    position: relative;
+    z-index: 1;
+  }
+}

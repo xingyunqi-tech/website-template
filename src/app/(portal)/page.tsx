@@ -4,6 +4,8 @@ import { getLatestPosts } from '@/server/services/portal-posts';
 import { HomeCta } from './_home/Cta';
 import { HomeFeatures } from './_home/Features';
 import { HomeHero } from './_home/Hero';
+import { HomeScene } from './_home/HomeScene';
+import styles from './_home/home.module.scss';
 import { HomeLatestPosts } from './_home/LatestPosts';
 import { HomeStats } from './_home/Stats';
 
@@ -21,7 +23,8 @@ export default async function HomePage() {
     : [];
 
   return (
-    <>
+    <div className={styles.home}>
+      <HomeScene />
       {home?.hero?.enabled && <HomeHero {...home.hero} />}
       {home?.features?.enabled && <HomeFeatures {...home.features} />}
       {home?.stats?.enabled && <HomeStats items={home.stats.items ?? []} />}
@@ -29,6 +32,6 @@ export default async function HomePage() {
         <HomeLatestPosts posts={latestPosts} title={postsCfg.title} />
       )}
       {home?.cta?.enabled && <HomeCta {...home.cta} />}
-    </>
+    </div>
   );
 }

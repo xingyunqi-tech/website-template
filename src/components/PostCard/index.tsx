@@ -11,9 +11,20 @@ export interface PostCardData {
   excerpt: string;
 }
 
-export function PostCard({ post }: { post: PostCardData }) {
+type Tone = 'light' | 'dark';
+
+export function PostCard({
+  post,
+  tone = 'light',
+}: {
+  post: PostCardData;
+  tone?: Tone;
+}) {
   return (
-    <Link className={styles.card} href={`/posts/${post.slug}`}>
+    <Link
+      className={`${styles.card} ${tone === 'dark' ? styles.dark : ''}`}
+      href={`/posts/${post.slug}`}
+    >
       <div className={styles.cover}>
         {post.coverImage ? (
           <img alt={post.title} src={post.coverImage} />
@@ -33,12 +44,18 @@ export function PostCard({ post }: { post: PostCardData }) {
   );
 }
 
-export function PostCardGrid({ posts }: { posts: PostCardData[] }) {
+export function PostCardGrid({
+  posts,
+  tone,
+}: {
+  posts: PostCardData[];
+  tone?: Tone;
+}) {
   return (
     <ul className={styles.grid}>
       {posts.map((post) => (
         <li key={post.id}>
-          <PostCard post={post} />
+          <PostCard post={post} tone={tone} />
         </li>
       ))}
     </ul>

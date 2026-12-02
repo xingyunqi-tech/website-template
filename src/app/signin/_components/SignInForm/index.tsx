@@ -7,6 +7,7 @@ import { authClient } from '@/lib/auth-client';
 import { isOtpInvalidated, resolveAuthError } from '@/lib/auth-error';
 import type { AuthMethod } from '@/lib/auth-methods';
 import { isSafeCallbackUrl } from '@/lib/safe-callback-url';
+import { SignInScene } from '../SignInScene';
 import styles from './index.module.scss';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -385,6 +386,8 @@ function SignInFormInner({
   const raw = searchParams.get('callbackUrl') ?? '/';
   const callbackUrl = isSafeCallbackUrl(raw) ? raw : '/';
 
+  const [focused, setFocused] = useState(false);
+
   const handleSuccess = () => {
     router.push(callbackUrl);
     router.refresh();
@@ -395,12 +398,8 @@ function SignInFormInner({
       className={styles.page}
       style={{ '--signin-primary': primaryColor } as React.CSSProperties}
     >
-      <aside
-        className={styles.aside}
-        style={{
-          background: `radial-gradient(circle at 85% 15%, color-mix(in srgb, ${primaryColor} 55%, transparent), transparent 60%), radial-gradient(circle at 0% 100%, rgb(80 90 255 / 0.22), transparent 55%), #0a0a0c`,
-        }}
-      >
+      <SignInScene active={focused} primaryColor={primaryColor} />
+      <aside className={styles.aside}>
         <Link className={styles.brand} href="/">
           {siteName}
         </Link>
@@ -414,7 +413,13 @@ function SignInFormInner({
         <p className={styles.copyright}>© {siteName}</p>
       </aside>
 
-      <main className={styles.main}>
+      <main
+        className={styles.main}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
+        }}
+        onFocus={() => setFocused(true)}
+      >
         <div className={styles.panel}>
           <h1 className={styles.title}>登录</h1>
           <p className={styles.subtitle}>{subtitleMap[authMethod]}</p>
