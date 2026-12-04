@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
-import { cacheLife } from 'next/cache';
+import { cacheLife, cacheTag } from 'next/cache';
 import { env } from '@/env';
+import { PAGES_TAG, POSTS_TAG } from '@/server/services/cache-tags';
 import { getPublishedPageSlugs } from '@/server/services/portal-pages';
 import { getLatestPosts } from '@/server/services/portal-posts';
 
@@ -18,6 +19,7 @@ export default function sitemap(): Promise<MetadataRoute.Sitemap> {
 
 async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
   'use cache';
+  cacheTag(POSTS_TAG, PAGES_TAG);
   cacheLife('minutes');
   const staticEntries: MetadataRoute.Sitemap = STATIC_PATHS.map(
     ({ path, priority }) => ({

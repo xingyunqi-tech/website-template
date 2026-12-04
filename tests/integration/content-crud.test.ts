@@ -1,7 +1,13 @@
 import { eq, inArray } from 'drizzle-orm';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { revalidateTag } from 'next/cache';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { db } from '@/server/db';
 import { leads, pages, postCategories, posts } from '@/server/db/schema';
+import {
+  PAGES_TAG,
+  POST_CATEGORIES_TAG,
+  POSTS_TAG,
+} from '@/server/services/cache-tags';
 import { ADMIN, callerFor, ensureAdminUser, hasDb } from './helpers';
 
 const RUN = `t${Date.now()}`;
@@ -120,6 +126,36 @@ describe.skipIf(!hasDb)('内容管理 CRUD', () => {
     const ids = items.map((p) => p.id);
     expect(ids).toContain(inCategory.id);
     expect(ids).not.toContain(other.id);
+  });
+
+  it('文章、分类、单页写入成功后使对应的门户缓存 tag 失效', async () => {
+    const revalidate = vi.mocked(revalidateTag);
+    const expiredTags = () => revalidate.mock.calls.map(([tag]) => tag);
+
+    revalidate.mockClear();
+    const { id } = await createPost(false);
+    await admin.posts.adminTogglePublish({ id, isPublished: true });
+    expect(expiredTags()).toEqual([POSTS_TAG, POSTS_TAG]);
+
+    revalidate.mockClear();
+    const category = await admin.postCategories.adminCreate({
+      name: `${RUN} tag category`,
+      slug: `${RUN}-tag-category`,
+      sortOrder: 0,
+    });
+    if (!category) throw new Error('category create returned nothing');
+    categoryIds.push(category.id);
+    expect(expiredTags()).toEqual([POST_CATEGORIES_TAG]);
+
+    revalidate.mockClear();
+    const page = await admin.pages.adminCreate({
+      title: 'Tag',
+      slug: `${RUN}-tag-page`,
+    });
+    if (!page) throw new Error('page create returned nothing');
+    pageIds.push(page.id);
+    expect(expiredTags()).toEqual([PAGES_TAG]);
+    expect(revalidate).toHaveBeenCalledWith(PAGES_TAG, { expire: 0 });
   });
 
   it('单页仅发布后可访问，系统保留别名被拒绝', async () => {

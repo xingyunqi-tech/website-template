@@ -1,16 +1,8 @@
-import { TRPCError } from '@trpc/server';
 import { and, count, desc, eq, gte, ilike, lt, lte, min } from 'drizzle-orm';
 import { z } from 'zod';
 import { ACTION_LABELS } from '@/server/api/audit-action-labels';
-import {
-  adminProcedure,
-  createTRPCRouter,
-  protectedProcedure,
-} from '@/server/api/trpc';
-import { auth } from '@/server/better-auth';
-import { user } from '@/server/db/auth-schema';
+import { adminProcedure, createTRPCRouter } from '@/server/api/trpc';
 import { adminAuditLog } from '@/server/db/schema';
-import { isAdminEmail } from '@/server/services/admin-check';
 import {
   getAuditPurgeConfig,
   maybePurgeAuditLogs,
@@ -48,74 +40,6 @@ function buildAuditLogWhere(input: {
 }
 
 export const adminRouter = createTRPCRouter({
-  checkRole: protectedProcedure.query(({ ctx }) => {
-    return isAdminEmail(ctx.session.user.email);
-  }),
-
-  // ---- 用户管理 ----
-
-  createUser: adminProcedure
-    .input(
-      z.object({
-        email: z.email(),
-        password: z.string().min(6),
-        name: z.string().min(1),
-      }),
-    )
-    .mutation(async ({ input }) => {
-      try {
-        const result = await auth.api.signUpEmail({
-          body: {
-            email: input.email,
-            password: input.password,
-            name: input.name,
-          },
-        });
-        return {
-          id: result.user.id,
-          email: result.user.email,
-          name: result.user.name,
-        };
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : '';
-        if (msg.includes('already') || msg.includes('exist')) {
-          throw new TRPCError({
-            code: 'CONFLICT',
-            message: '该邮箱已被注册',
-          });
-        }
-        throw new TRPCError({
-          code: 'INTERNAL_SERVER_ERROR',
-          message: '创建用户失败',
-        });
-      }
-    }),
-
-  listUsers: adminProcedure.query(async ({ ctx }) => {
-    return ctx.db
-      .select({
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        createdAt: user.createdAt,
-      })
-      .from(user)
-      .orderBy(desc(user.createdAt));
-  }),
-
-  deleteUser: adminProcedure
-    .input(z.object({ userId: z.string() }))
-    .mutation(async ({ ctx, input }) => {
-      if (input.userId === ctx.session?.user.id) {
-        throw new TRPCError({
-          code: 'FORBIDDEN',
-          message: '不能删除自己的账户',
-        });
-      }
-      await ctx.db.delete(user).where(eq(user.id, input.userId));
-      return { success: true };
-    }),
-
   // ---- 审计日志 ----
 
   // 获取数据库中实际存在的操作类型列表（附带中文名）

@@ -8,6 +8,7 @@ import {
   rethrowUniqueConflict,
   SLUG_CONFLICT_MESSAGE,
 } from '@/server/db/utils';
+import { expireCacheTags, PAGES_TAG } from '@/server/services/cache-tags';
 import { adminProcedure, createTRPCRouter, publicProcedure } from '../trpc';
 
 const pageWriteSchema = z.object({
@@ -74,6 +75,7 @@ export const pagesRouter = createTRPCRouter({
         .values(input)
         .returning({ id: pages.id })
         .catch(rethrowUniqueConflict(SLUG_CONFLICT_MESSAGE));
+      expireCacheTags(PAGES_TAG);
       return row;
     }),
 
@@ -88,6 +90,7 @@ export const pagesRouter = createTRPCRouter({
         .returning({ id: pages.id })
         .catch(rethrowUniqueConflict(SLUG_CONFLICT_MESSAGE));
       assertUpdated(result);
+      expireCacheTags(PAGES_TAG);
       return { success: true };
     }),
 
@@ -99,6 +102,7 @@ export const pagesRouter = createTRPCRouter({
         .where(eq(pages.id, input.id))
         .returning({ id: pages.id });
       assertUpdated(result);
+      expireCacheTags(PAGES_TAG);
       return { success: true };
     }),
 
@@ -111,6 +115,7 @@ export const pagesRouter = createTRPCRouter({
         .where(eq(pages.id, input.id))
         .returning({ id: pages.id });
       assertUpdated(result);
+      expireCacheTags(PAGES_TAG);
       return { success: true };
     }),
 });

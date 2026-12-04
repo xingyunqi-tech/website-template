@@ -3,8 +3,10 @@
 import { type QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   createTRPCClient,
+  httpBatchLink,
   httpBatchStreamLink,
   loggerLink,
+  splitLink,
 } from '@trpc/client';
 import type { inferRouterInputs, inferRouterOutputs } from '@trpc/server';
 import { createTRPCContext } from '@trpc/tanstack-react-query';
@@ -45,27 +47,33 @@ export type RouterOutputs = inferRouterOutputs<AppRouter>;
 export function TRPCReactProvider(props: { children: React.ReactNode }) {
   const queryClient = getQueryClient();
 
-  const [trpcClient] = useState(() =>
-    createTRPCClient<AppRouter>({
+  const [trpcClient] = useState(() => {
+    const linkOptions = {
+      transformer: SuperJSON,
+      maxURLLength: 2083,
+      url: `${getBaseUrl()}/api/trpc`,
+      headers: () => {
+        const headers = new Headers();
+        headers.set('x-trpc-source', 'nextjs-react');
+        return headers;
+      },
+    };
+    return createTRPCClient<AppRouter>({
       links: [
         loggerLink({
           enabled: (op) =>
             process.env.NODE_ENV === 'development' ||
             (op.direction === 'down' && op.result instanceof Error),
         }),
-        httpBatchStreamLink({
-          transformer: SuperJSON,
-          maxURLLength: 2083,
-          url: `${getBaseUrl()}/api/trpc`,
-          headers: () => {
-            const headers = new Headers();
-            headers.set('x-trpc-source', 'nextjs-react');
-            return headers;
-          },
+        // mutation 须在响应返回前执行完，Next 才会处理其中的 revalidateTag
+        splitLink({
+          condition: (op) => op.type === 'mutation',
+          true: httpBatchLink(linkOptions),
+          false: httpBatchStreamLink(linkOptions),
         }),
       ],
-    }),
-  );
+    });
+  });
 
   return (
     <QueryClientProvider client={queryClient}>

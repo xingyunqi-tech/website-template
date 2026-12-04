@@ -11,6 +11,7 @@ import {
   rethrowUniqueConflict,
   SLUG_CONFLICT_MESSAGE,
 } from '@/server/db/utils';
+import { expireCacheTags, POSTS_TAG } from '@/server/services/cache-tags';
 import { deleteFileIfChanged } from '@/server/services/storage';
 import { adminProcedure, createTRPCRouter, publicProcedure } from '../trpc';
 
@@ -200,23 +201,24 @@ export const postsRouter = createTRPCRouter({
           .insert(posts)
           .values({ ...input, slug })
           .returning({ id: posts.id });
-      if (input.slug) {
-        const [row] = await insert(input.slug).catch(
-          rethrowUniqueConflict(SLUG_CONFLICT_MESSAGE),
-        );
-        return row;
-      }
-      const generated = generateSlug(input.title);
-      try {
-        const [row] = await insert(generated);
-        return row;
-      } catch (err) {
-        if (!isUniqueViolation(err)) throw err;
-        const [row] = await insert(
-          `${generated.slice(0, 190)}-${Date.now().toString(36)}`,
-        ).catch(rethrowUniqueConflict(SLUG_CONFLICT_MESSAGE));
-        return row;
-      }
+      const insertWithGeneratedSlug = async () => {
+        const generated = generateSlug(input.title);
+        try {
+          return await insert(generated);
+        } catch (err) {
+          if (!isUniqueViolation(err)) throw err;
+          return insert(
+            `${generated.slice(0, 190)}-${Date.now().toString(36)}`,
+          ).catch(rethrowUniqueConflict(SLUG_CONFLICT_MESSAGE));
+        }
+      };
+      const [row] = input.slug
+        ? await insert(input.slug).catch(
+            rethrowUniqueConflict(SLUG_CONFLICT_MESSAGE),
+          )
+        : await insertWithGeneratedSlug();
+      expireCacheTags(POSTS_TAG);
+      return row;
     }),
 
   adminUpdate: adminProcedure
@@ -236,6 +238,7 @@ export const postsRouter = createTRPCRouter({
         .returning({ id: posts.id })
         .catch(rethrowUniqueConflict(SLUG_CONFLICT_MESSAGE));
       assertUpdated(result);
+      expireCacheTags(POSTS_TAG);
       deleteFileIfChanged(before?.coverImage, data.coverImage);
       return { success: true };
     }),
@@ -253,6 +256,7 @@ export const postsRouter = createTRPCRouter({
         .where(eq(posts.id, input.id))
         .returning({ id: posts.id });
       assertUpdated(result);
+      expireCacheTags(POSTS_TAG);
       deleteFileIfChanged(before?.coverImage, null);
       return { success: true };
     }),
@@ -266,6 +270,7 @@ export const postsRouter = createTRPCRouter({
         .where(eq(posts.id, input.id))
         .returning({ id: posts.id });
       assertUpdated(result);
+      expireCacheTags(POSTS_TAG);
       return { success: true };
     }),
 });

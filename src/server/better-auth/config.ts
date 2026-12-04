@@ -46,8 +46,7 @@ export const auth = betterAuth({
   secret: env.BETTER_AUTH_SECRET,
   baseURL: env.BETTER_AUTH_URL,
   trustedOrigins: env.BETTER_AUTH_URL ? [env.BETTER_AUTH_URL] : [],
-  // emailAndPassword 始终启用：后台管理员通过 auth.api.signUpEmail() 内部调用创建账号，
-  // disableSignUp 禁用公开注册端点，确保外部无法自行注册。
+  // 密码账号由 scripts/seed-admin.ts 创建；disableSignUp 禁用注册端点，外部无法自行注册。
   emailAndPassword: { enabled: true, disableSignUp: true },
   session: {
     expiresIn: 60 * 60, // 1 小时过期
@@ -55,8 +54,11 @@ export const auth = betterAuth({
   },
   advanced: {
     useSecureCookies,
-    // nginx 以 $remote_addr 覆写 X-Real-IP；X-Forwarded-For 首段可被客户端伪造
-    ipAddress: { ipAddressHeaders: ['x-real-ip'] },
+    // nginx 以 $remote_addr 覆写 X-Real-IP；X-Forwarded-For 首段可被客户端伪造。
+    // 不信任代理头时传空数组，better-auth 不读任何头，与 getClientIp 口径一致。
+    ipAddress: {
+      ipAddressHeaders: env.TRUST_PROXY_HEADERS ? ['x-real-ip'] : [],
+    },
   },
   // 覆盖 better-auth 内置（生产默认开启）的 OTP 限流规则，阈值统一由 env 配置。
   // customRules 的 window 单位为「秒」，会覆盖插件自带规则，避免误伤正常用户。

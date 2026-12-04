@@ -1,10 +1,12 @@
 import 'server-only';
 import { TRPCError } from '@trpc/server';
-import { cacheLife } from 'next/cache';
+import { cacheLife, cacheTag } from 'next/cache';
 import { api } from '@/lib/trpc/server';
+import { PAGES_TAG } from '@/server/services/cache-tags';
 
 export async function getPublishedPage(slug: string) {
   'use cache';
+  cacheTag(PAGES_TAG);
   cacheLife('minutes');
   try {
     return await api.pages.getBySlug({ slug });
@@ -21,6 +23,7 @@ export async function getPublishedPage(slug: string) {
 
 export async function getPublishedPageSlugs() {
   'use cache';
+  cacheTag(PAGES_TAG);
   try {
     const rows = await api.pages.listPublished();
     cacheLife('minutes');

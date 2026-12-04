@@ -7,6 +7,10 @@ import {
   rethrowUniqueConflict,
   SLUG_CONFLICT_MESSAGE,
 } from '@/server/db/utils';
+import {
+  expireCacheTags,
+  POST_CATEGORIES_TAG,
+} from '@/server/services/cache-tags';
 import { adminProcedure, createTRPCRouter, publicProcedure } from '../trpc';
 
 const categoryWriteSchema = z.object({
@@ -31,6 +35,7 @@ export const postCategoriesRouter = createTRPCRouter({
         .values(input)
         .returning({ id: postCategories.id })
         .catch(rethrowUniqueConflict(SLUG_CONFLICT_MESSAGE));
+      expireCacheTags(POST_CATEGORIES_TAG);
       return row;
     }),
 
@@ -45,6 +50,7 @@ export const postCategoriesRouter = createTRPCRouter({
         .returning({ id: postCategories.id })
         .catch(rethrowUniqueConflict(SLUG_CONFLICT_MESSAGE));
       assertUpdated(result);
+      expireCacheTags(POST_CATEGORIES_TAG);
       return { success: true };
     }),
 
@@ -56,6 +62,7 @@ export const postCategoriesRouter = createTRPCRouter({
         .where(eq(postCategories.id, input.id))
         .returning({ id: postCategories.id });
       assertUpdated(result);
+      expireCacheTags(POST_CATEGORIES_TAG);
       return { success: true };
     }),
 });

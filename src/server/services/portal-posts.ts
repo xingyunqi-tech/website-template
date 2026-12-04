@@ -1,10 +1,12 @@
 import 'server-only';
 import { TRPCError } from '@trpc/server';
-import { cacheLife } from 'next/cache';
+import { cacheLife, cacheTag } from 'next/cache';
 import { api } from '@/lib/trpc/server';
+import { POST_CATEGORIES_TAG, POSTS_TAG } from '@/server/services/cache-tags';
 
 export async function getLatestPosts(limit?: number) {
   'use cache';
+  cacheTag(POSTS_TAG);
   try {
     const rows = await api.posts.list({ limit });
     cacheLife('minutes');
@@ -22,12 +24,14 @@ export async function getPostsPage(
   category?: string,
 ) {
   'use cache';
+  cacheTag(POSTS_TAG, POST_CATEGORIES_TAG);
   cacheLife('minutes');
   return api.posts.paged({ page, pageSize, category });
 }
 
 export async function getPostCategories() {
   'use cache';
+  cacheTag(POST_CATEGORIES_TAG);
   try {
     const rows = await api.postCategories.list();
     cacheLife('minutes');
@@ -41,6 +45,7 @@ export async function getPostCategories() {
 
 export async function getPublishedPost(slug: string) {
   'use cache';
+  cacheTag(POSTS_TAG);
   cacheLife('minutes');
   try {
     return await api.posts.getBySlug({ slug });
@@ -57,6 +62,7 @@ export async function getPublishedPost(slug: string) {
 
 export async function getAdjacentPosts(id: number) {
   'use cache';
+  cacheTag(POSTS_TAG);
   cacheLife('minutes');
   return api.posts.adjacent({ id });
 }
