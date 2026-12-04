@@ -51,6 +51,12 @@ export const env = createEnv({
       .default('false')
       .transform((v) => v === 'true'),
 
+    // 关闭 better-auth 内置限流（生产默认开启），仅用于 E2E 等自动化测试环境
+    DISABLE_AUTH_RATE_LIMIT: z
+      .enum(['true', 'false'])
+      .default('false')
+      .transform((v) => v === 'true'),
+
     // Redis 限流后端：设置后所有 rate-limiter 走 Redis（多实例共享计数）；
     // 未设置时退化为进程内 Map，启动会 warn。生产水平扩展必须设。
     // 示例：redis://default:password@host:6379/0 或 rediss://... (TLS)

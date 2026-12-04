@@ -9,7 +9,7 @@
 
 import { initTRPC, TRPCError } from '@trpc/server';
 import superjson from 'superjson';
-import { ZodError } from 'zod';
+import { type core, ZodError, z } from 'zod';
 
 import { auth } from '@/server/better-auth';
 import { db } from '@/server/db';
@@ -40,6 +40,40 @@ export const createTRPCContext = async (opts: { headers: Headers }) => {
   };
 };
 
+const enLocaleError = z.locales.en().localeError;
+const zhLocaleError = z.locales.zhCN().localeError;
+
+const localeMessage = (
+  map: typeof enLocaleError,
+  issue: core.$ZodIssue,
+): string | undefined => {
+  const result = map(issue as never);
+  return typeof result === 'string' ? result : result?.message;
+};
+
+const DEFAULT_INVALID_TYPE_PREFIX = 'Invalid input: expected ';
+
+function translateIssue(issue: core.$ZodIssue): string {
+  // 最终 issue 不含 input，locale 无法还原「实际类型」，invalid_type 单独译
+  if (
+    issue.code === 'invalid_type' &&
+    issue.message.startsWith(DEFAULT_INVALID_TYPE_PREFIX)
+  ) {
+    return `无效输入：期望 ${issue.expected}`;
+  }
+  return issue.message === localeMessage(enLocaleError, issue)
+    ? (localeMessage(zhLocaleError, issue) ?? issue.message)
+    : issue.message;
+}
+
+// zod 默认（英文）报错译为中文，schema 中自定义的报错文案保持不变；
+// 嵌套字段在文案前附上首段之后的路径
+function toZhMessage(issue: core.$ZodIssue): string {
+  const message = translateIssue(issue);
+  const subPath = issue.path.slice(1).join('.');
+  return subPath ? `${subPath}：${message}` : message;
+}
+
 /**
  * 2. INITIALIZATION
  *
@@ -61,7 +95,9 @@ const t = initTRPC.context<typeof createTRPCContext>().create({
       data: {
         ...shape.data,
         zodError:
-          error.cause instanceof ZodError ? error.cause.flatten() : null,
+          error.cause instanceof ZodError
+            ? error.cause.flatten(toZhMessage)
+            : null,
       },
     };
   },

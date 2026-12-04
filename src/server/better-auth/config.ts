@@ -63,6 +63,7 @@ export const auth = betterAuth({
   // 覆盖 better-auth 内置（生产默认开启）的 OTP 限流规则，阈值统一由 env 配置。
   // customRules 的 window 单位为「秒」，会覆盖插件自带规则，避免误伤正常用户。
   rateLimit: {
+    enabled: env.DISABLE_AUTH_RATE_LIMIT ? false : undefined,
     customRules: {
       // 邮箱验证码校验：插件默认 3次/60s 过严，手输验证码很容易因输错耗尽额度而被锁，
       // 导致「先输错再输对」也被判为「操作太频繁」。暴力破解已由 allowedAttempts 与

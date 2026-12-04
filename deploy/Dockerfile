@@ -33,7 +33,13 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ARG BUILD_ID=""
 RUN pnpm build
 
-# Compile seed scripts for production (no tsx in runner)
+# Compile migrate / seed scripts for production (no tsx in runner)
+RUN pnpm exec esbuild scripts/migrate.ts \
+    --bundle --platform=node --format=esm \
+    --outfile=migrate.mjs \
+    --external:postgres \
+    --tsconfig=tsconfig.json
+
 RUN pnpm exec esbuild scripts/seed-test-data.ts \
     --bundle --platform=node --format=esm \
     --outfile=seed.mjs \

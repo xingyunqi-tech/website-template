@@ -169,4 +169,4 @@ APP_IMAGE=website-app NGINX_IMAGE=website-nginx docker compose -f deploy/docker-
 
 生产环境默认监听 `HOST_PORT`（默认 80），通过 Nginx 反向代理到应用容器。线上部署走 GitHub Actions（`Build and Deploy`，仅允许默认分支且 Check Quality 通过的提交）。
 
-数据库迁移在容器启动时自动执行（`node migrate.mjs`），无需单独操作；本地开发用 `pnpm db:migrate`（同一脚本）。迁移需保持向后兼容（先加后删），因为回滚只回退镜像、不回退表结构。
+数据库迁移在容器启动时自动执行（`node migrate.mjs`，由 `scripts/migrate.ts` 打包），无需单独操作；本地开发用 `pnpm db:migrate`（同一脚本）。迁移使用 drizzle 官方迁移器，并以 advisory lock 保证多副本启动时串行执行。迁移需保持向后兼容（先加后删），因为回滚只回退镜像、不回退表结构。

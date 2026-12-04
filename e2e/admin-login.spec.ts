@@ -14,7 +14,9 @@ test.describe('管理员登录', () => {
     await page.locator('button[type="submit"]').click();
 
     await expect(page).toHaveURL(/\/admin\/posts$/);
-    await expect(page.getByRole('menuitem', { name: '文章' })).toBeVisible();
+    await expect(
+      page.getByRole('menuitem').filter({ hasText: /^文章$/ }),
+    ).toBeVisible();
   });
 
   test('callbackUrl 指向外部站点时登录后留在本站', async ({ page }) => {

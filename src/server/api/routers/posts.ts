@@ -20,7 +20,7 @@ const postWriteSchema = z.object({
   slug: slugSchema.or(z.literal('')).optional(),
   categoryId: z.number().int().positive().nullish(),
   publishedAt: z.date(),
-  content: z.string().max(50_000).nullish(),
+  content: z.string().max(200_000).nullish(),
   summary: z.string().max(512).nullish(),
   coverImage: z.string().nullable().optional(),
   isPublished: z.boolean().default(false),
@@ -239,7 +239,9 @@ export const postsRouter = createTRPCRouter({
         .catch(rethrowUniqueConflict(SLUG_CONFLICT_MESSAGE));
       assertUpdated(result);
       expireCacheTags(POSTS_TAG);
-      deleteFileIfChanged(before?.coverImage, data.coverImage);
+      if (data.coverImage !== undefined) {
+        deleteFileIfChanged(before?.coverImage, data.coverImage);
+      }
       return { success: true };
     }),
 

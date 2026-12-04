@@ -20,9 +20,18 @@ import { ImageUploader } from '@/components/antd/ImageUploader';
 import { RichTextEditor } from '@/components/RichTextEditor';
 import dayjs, { type Dayjs } from '@/lib/dayjs';
 import { validateSlugField } from '@/lib/slug';
+import { trpcErrorMessage } from '@/lib/trpc/error-message';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc/react';
 
 type PostItem = RouterOutputs['posts']['adminList']['items'][number];
+
+const POST_FIELD_LABELS = {
+  title: '标题',
+  slug: 'URL 别名',
+  summary: '摘要',
+  content: '正文',
+  coverImage: '封面图片',
+};
 
 export default function AdminPostsView() {
   const trpc = useTRPC();
@@ -53,7 +62,8 @@ export default function AdminPostsView() {
         setModalOpen(false);
         void refetch();
       },
-      onError: (err) => message.error(err.message || '操作失败'),
+      onError: (err) =>
+        message.error(trpcErrorMessage(err, '操作失败', POST_FIELD_LABELS)),
     }),
   );
 
@@ -64,7 +74,8 @@ export default function AdminPostsView() {
         setModalOpen(false);
         void refetch();
       },
-      onError: (err) => message.error(err.message || '操作失败'),
+      onError: (err) =>
+        message.error(trpcErrorMessage(err, '操作失败', POST_FIELD_LABELS)),
     }),
   );
 

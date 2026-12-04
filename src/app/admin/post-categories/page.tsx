@@ -14,6 +14,7 @@ import {
 import type { ColumnsType } from 'antd/es/table';
 import { useState } from 'react';
 import { slugify, validateSlugField } from '@/lib/slug';
+import { type TrpcErrorLike, trpcErrorMessage } from '@/lib/trpc/error-message';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc/react';
 
 type CategoryItem = RouterOutputs['postCategories']['list'][number];
@@ -40,8 +41,14 @@ export default function AdminPostCategoriesPage() {
     setModalOpen(false);
     void refetch();
   };
-  const onError = (err: { message: string }) =>
-    message.error(err.message || '操作失败');
+  const onError = (err: TrpcErrorLike) =>
+    message.error(
+      trpcErrorMessage(err, '操作失败', {
+        name: '名称',
+        slug: 'URL 别名',
+        sortOrder: '排序',
+      }),
+    );
 
   const create = useMutation(
     trpc.postCategories.adminCreate.mutationOptions({

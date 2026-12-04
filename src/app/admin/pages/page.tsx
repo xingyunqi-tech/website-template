@@ -8,10 +8,18 @@ import { EllipsisCell } from '@/components/antd/EllipsisCell';
 import { RichTextEditor } from '@/components/RichTextEditor';
 import dayjs from '@/lib/dayjs';
 import { slugify, validateSlugField } from '@/lib/slug';
+import { type TrpcErrorLike, trpcErrorMessage } from '@/lib/trpc/error-message';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc/react';
 
 type PageItem = RouterOutputs['pages']['adminList'][number];
 type PageDetail = RouterOutputs['pages']['adminGet'];
+
+const PAGE_FIELD_LABELS = {
+  title: '标题',
+  slug: 'URL 别名',
+  summary: '摘要',
+  content: '正文',
+};
 
 interface PageForm {
   title: string;
@@ -205,8 +213,8 @@ function PageEditor({
   const [form] = Form.useForm<PageForm>();
   const [content, setContent] = useState(initial?.content ?? '');
 
-  const onError = (err: { message: string }) =>
-    message.error(err.message || '操作失败');
+  const onError = (err: TrpcErrorLike) =>
+    message.error(trpcErrorMessage(err, '操作失败', PAGE_FIELD_LABELS));
   const create = useMutation(
     trpc.pages.adminCreate.mutationOptions({ onSuccess: onSaved, onError }),
   );

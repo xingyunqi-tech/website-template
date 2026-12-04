@@ -84,6 +84,7 @@ jobs:
       BETTER_AUTH_SECRET: ci-e2e-secret-not-for-production-0123456789
       BETTER_AUTH_URL: http://localhost:3000
       AUTH_METHOD: email-password
+      DISABLE_AUTH_RATE_LIMIT: "true"
       ADMIN_EMAILS: e2e-admin@test.local
       E2E_ADMIN_EMAIL: e2e-admin@test.local
       E2E_ADMIN_PASSWORD: E2e-Passw0rd!

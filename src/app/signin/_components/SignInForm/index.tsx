@@ -370,21 +370,30 @@ const subtitleMap: Record<string, string> = {
   'email-otp': '使用邮箱验证码登录',
 };
 
+const FALLBACK_REDIRECT = '/admin';
+
 interface SignInFormProps {
   authMethod: AuthMethod;
+  /** callbackUrl 缺失或不安全时登录后跳转的站内路径 */
+  defaultPage?: string;
   siteName: string;
   primaryColor: string;
 }
 
 function SignInFormInner({
   authMethod,
+  defaultPage,
   siteName,
   primaryColor,
 }: SignInFormProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const raw = searchParams.get('callbackUrl') ?? '/';
-  const callbackUrl = isSafeCallbackUrl(raw) ? raw : '/';
+  const fallback =
+    defaultPage && isSafeCallbackUrl(defaultPage)
+      ? defaultPage
+      : FALLBACK_REDIRECT;
+  const raw = searchParams.get('callbackUrl') ?? fallback;
+  const callbackUrl = isSafeCallbackUrl(raw) ? raw : fallback;
 
   const [focused, setFocused] = useState(false);
 

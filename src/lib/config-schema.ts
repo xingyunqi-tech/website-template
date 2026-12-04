@@ -128,6 +128,32 @@ export function extractDefaults<T extends Record<string, JsonSchema>>(
   return result as { [K in keyof T]: InferValue<T[K]> };
 }
 
+const isPlainObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+
+function pruneNode(node: JsonSchema, value: unknown): unknown {
+  if (node.type === 'object') {
+    return isPlainObject(value) ? pruneToSchema(node.properties, value) : value;
+  }
+  if (node.type === 'array' && Array.isArray(value)) {
+    return value.map((item) => pruneNode(node.items, item));
+  }
+  return value;
+}
+
+// 仅保留 schema 中声明的字段，类型不符的值原样保留交给校验处理
+export function pruneToSchema(
+  properties: Record<string, JsonSchema>,
+  value: unknown,
+): Record<string, unknown> {
+  if (!isPlainObject(value)) return {};
+  const result: Record<string, unknown> = {};
+  for (const [key, node] of Object.entries(properties)) {
+    if (key in value) result[key] = pruneNode(node, value[key]);
+  }
+  return result;
+}
+
 // ==================== 运行时校验（zod） ====================
 
 // 将 JsonSchema 节点转换为对应的 zod 校验器。

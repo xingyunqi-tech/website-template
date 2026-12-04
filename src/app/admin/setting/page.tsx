@@ -23,6 +23,7 @@ import ConfigEditor, {
 } from '@/components/antd/ConfigEditor';
 import { frontendConfigSchema } from '@/constants/frontend-config';
 import { type FrontendConfig, mergeConfig } from '@/lib/frontend-config';
+import { trpcErrorMessage } from '@/lib/trpc/error-message';
 import { useTRPC } from '@/lib/trpc/react';
 
 const SECTIONS = Object.entries(frontendConfigSchema) as [
@@ -89,7 +90,9 @@ export default function AdminSettingPage() {
         if (err.data?.code === 'CONFLICT') {
           handleConflict();
         } else {
-          message.error('保存失败，请重试');
+          message.error(
+            trpcErrorMessage(err, '保存失败，请重试', { value: '配置项' }),
+          );
         }
       },
     }),

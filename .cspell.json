@@ -52,7 +52,9 @@
     "ication",
     "dbname",
     "seo",
-    "ftyp"
+    "ftyp",
+    "regclass",
+    "onnotice"
   ],
   "patterns": [
     {

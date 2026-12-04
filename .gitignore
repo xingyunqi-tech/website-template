@@ -44,6 +44,7 @@ test-results/
 *.tar.gz
 
 # docker build artifacts
+migrate.mjs
 seed.mjs
 seed-admin.mjs
 resolve-db-url.mjs
