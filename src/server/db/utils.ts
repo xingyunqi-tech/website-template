@@ -30,6 +30,11 @@ export function assertUpdated(
   }
 }
 
+// 转义 LIKE/ILIKE 通配符，用户输入的 % / _ 按字面匹配
+export function escapeLikePattern(value: string): string {
+  return value.replace(/[\\%_]/g, (m) => `\\${m}`);
+}
+
 export const SLUG_CONFLICT_MESSAGE = '该 URL 别名已被使用';
 
 export function rethrowUniqueConflict(message: string) {

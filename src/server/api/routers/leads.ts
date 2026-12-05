@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { LEAD_STATUSES } from '@/constants/leads';
 import type { db as Db } from '@/server/db';
 import { leads } from '@/server/db/schema';
+import { escapeLikePattern } from '@/server/db/utils';
 import {
   type LeadNotificationPayload,
   sendLeadNotification,
@@ -71,12 +72,13 @@ function buildWhere(input: {
   const conditions = [];
   if (input.status) conditions.push(eq(leads.status, input.status));
   if (input.search) {
+    const pattern = `%${escapeLikePattern(input.search)}%`;
     conditions.push(
       or(
-        ilike(leads.firstName, `%${input.search}%`),
-        ilike(leads.lastName, `%${input.search}%`),
-        ilike(leads.email, `%${input.search}%`),
-        ilike(leads.company, `%${input.search}%`),
+        ilike(leads.firstName, pattern),
+        ilike(leads.lastName, pattern),
+        ilike(leads.email, pattern),
+        ilike(leads.company, pattern),
       ),
     );
   }

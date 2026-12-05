@@ -3,7 +3,7 @@ import { cacheLife, cacheTag } from 'next/cache';
 import { env } from '@/env';
 import { PAGES_TAG, POSTS_TAG } from '@/server/services/cache-tags';
 import { getPublishedPageSlugs } from '@/server/services/portal-pages';
-import { getLatestPosts } from '@/server/services/portal-posts';
+import { getPublishedPostSlugs } from '@/server/services/portal-posts';
 
 const BASE_URL = env.BETTER_AUTH_URL ?? 'http://localhost:3000';
 
@@ -31,7 +31,7 @@ async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
   );
 
   const [postItems, pageItems] = await Promise.all([
-    getLatestPosts(),
+    getPublishedPostSlugs(),
     getPublishedPageSlugs(),
   ]);
 

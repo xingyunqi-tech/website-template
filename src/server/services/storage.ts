@@ -1,6 +1,6 @@
 import 'server-only';
 import { mkdir, unlink, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, resolve, sep } from 'node:path';
 import { env } from '@/env';
 
 /**
@@ -71,7 +71,9 @@ export async function deleteFile(
 
   try {
     if (env.STORAGE_PROVIDER === 'local') {
-      const fullPath = join(process.cwd(), 'public', key);
+      const uploadsRoot = resolve(process.cwd(), 'public', 'uploads');
+      const fullPath = resolve(process.cwd(), 'public', key);
+      if (!fullPath.startsWith(uploadsRoot + sep)) return;
       await unlink(fullPath).catch((err) => {
         if (err?.code !== 'ENOENT') throw err;
       });

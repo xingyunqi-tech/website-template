@@ -3,16 +3,12 @@ import { z } from 'zod';
 import { ACTION_LABELS } from '@/server/api/audit-action-labels';
 import { adminProcedure, createTRPCRouter } from '@/server/api/trpc';
 import { adminAuditLog } from '@/server/db/schema';
+import { escapeLikePattern } from '@/server/db/utils';
 import {
   getAuditPurgeConfig,
   maybePurgeAuditLogs,
   setAuditPurgeConfig,
 } from '@/server/services/audit-purge';
-
-// 转义 LIKE/ILIKE 通配符，避免用户输入 % / _ 把过滤变成全表匹配
-function escapeLikePattern(value: string): string {
-  return value.replace(/[\\%_]/g, (m) => `\\${m}`);
-}
 
 // 构建审计日志查询的 where 条件（listAuditLogs 和 exportAuditLogs 共用）
 function buildAuditLogWhere(input: {

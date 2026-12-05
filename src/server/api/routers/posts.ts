@@ -1,6 +1,7 @@
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, getTableColumns, sql } from 'drizzle-orm';
 import { z } from 'zod';
+import { mediaUrlSchema } from '@/lib/media-url';
 import { postExcerpt } from '@/lib/post-excerpt';
 import { generateSlug, slugSchema } from '@/lib/slug';
 import type { db as Db } from '@/server/db';
@@ -22,8 +23,8 @@ const postWriteSchema = z.object({
   publishedAt: z.date(),
   content: z.string().max(200_000).nullish(),
   summary: z.string().max(512).nullish(),
-  coverImage: z.string().nullable().optional(),
-  isPublished: z.boolean().default(false),
+  coverImage: mediaUrlSchema.nullable().optional(),
+  isPublished: z.boolean().optional(),
 });
 
 async function categoryIdBySlug(db: typeof Db, slug: string) {
@@ -58,6 +59,14 @@ export const postsRouter = createTRPCRouter({
         .orderBy(desc(posts.publishedAt));
       return input.limit ? query.limit(input.limit) : query;
     }),
+
+  listPublished: publicProcedure.query(({ ctx }) =>
+    ctx.db
+      .select({ slug: posts.slug, updatedAt: posts.updatedAt })
+      .from(posts)
+      .where(eq(posts.isPublished, true))
+      .orderBy(desc(posts.publishedAt), desc(posts.id)),
+  ),
 
   paged: publicProcedure
     .input(

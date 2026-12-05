@@ -1,6 +1,6 @@
 'use client';
 
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   App,
   Button,
@@ -20,10 +20,11 @@ import { ImageUploader } from '@/components/antd/ImageUploader';
 import { RichTextEditor } from '@/components/RichTextEditor';
 import dayjs, { type Dayjs } from '@/lib/dayjs';
 import { validateSlugField } from '@/lib/slug';
-import { trpcErrorMessage } from '@/lib/trpc/error-message';
+import { type TrpcErrorLike, trpcErrorMessage } from '@/lib/trpc/error-message';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc/react';
 
 type PostItem = RouterOutputs['posts']['adminList']['items'][number];
+type PostDetail = RouterOutputs['posts']['adminGet'];
 
 const POST_FIELD_LABELS = {
   title: '标题',
@@ -35,9 +36,11 @@ const POST_FIELD_LABELS = {
 
 export default function AdminPostsView() {
   const trpc = useTRPC();
+  const queryClient = useQueryClient();
   const { message, modal } = App.useApp();
   const [modalOpen, setModalOpen] = useState(false);
-  const [editing, setEditing] = useState<PostItem | null>(null);
+  const [editing, setEditing] = useState<PostDetail | null>(null);
+  const [openingId, setOpeningId] = useState<number | null>(null);
   const [coverImage, setCoverImage] = useState<string>('');
   const [content, setContent] = useState('');
   const [page, setPage] = useState(1);
@@ -103,11 +106,23 @@ export default function AdminPostsView() {
     setModalOpen(true);
   };
 
-  const openEdit = (r: PostItem) => {
-    setEditing(r);
-    setCoverImage(r.coverImage ?? '');
-    setContent(r.content ?? '');
-    setModalOpen(true);
+  const openEdit = async (r: PostItem) => {
+    setOpeningId(r.id);
+    try {
+      const detail = await queryClient.fetchQuery({
+        ...trpc.posts.adminGet.queryOptions({ id: r.id }),
+        staleTime: 0,
+        gcTime: 0,
+      });
+      setEditing(detail);
+      setCoverImage(detail.coverImage ?? '');
+      setContent(detail.content ?? '');
+      setModalOpen(true);
+    } catch (err) {
+      message.error(trpcErrorMessage(err as TrpcErrorLike, '读取文章失败'));
+    } finally {
+      setOpeningId(null);
+    }
   };
 
   const handleSubmit = (vals: Record<string, unknown>) => {
@@ -119,7 +134,6 @@ export default function AdminPostsView() {
       categoryId: (vals.categoryId as number | undefined) ?? null,
       summary: (vals.summary as string | undefined)?.trim() || null,
       coverImage: coverImage || null,
-      isPublished: editing?.isPublished ?? false,
     };
     if (editing) {
       update.mutate({ id: editing.id, ...payload } as Parameters<
@@ -204,7 +218,12 @@ export default function AdminPostsView() {
       width: 210,
       render: (_, r) => (
         <Space>
-          <Button onClick={() => openEdit(r)} size="small" type="link">
+          <Button
+            loading={openingId === r.id}
+            onClick={() => void openEdit(r)}
+            size="small"
+            type="link"
+          >
             编辑
           </Button>
           <Button

@@ -40,6 +40,11 @@ export default function AdminPagesPage() {
       id: typeof editingId === 'number' ? editingId : 0,
     }),
     enabled: typeof editingId === 'number',
+    // 每次打开都从服务端读取最新内容，编辑期间不自动重新读取
+    gcTime: 0,
+    staleTime: 0,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
 
   const onError = (err: { message: string }) =>
@@ -228,7 +233,6 @@ function PageEditor({
       slug: vals.slug.trim(),
       summary: vals.summary?.trim() || null,
       content,
-      isPublished: initial?.isPublished ?? false,
     };
     if (initial) {
       update.mutate({ id: initial.id, ...payload });

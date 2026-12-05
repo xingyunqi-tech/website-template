@@ -4,6 +4,7 @@ import { revalidateTag } from 'next/cache';
 import { z } from 'zod';
 import { type FrontendConfig, frontendConfigZod } from '@/lib/frontend-config';
 import { systemConfig } from '@/server/db/schema';
+import { isUniqueViolation } from '@/server/db/utils';
 import { FRONTEND_CONFIG_TAG } from '@/server/services/config';
 import { adminProcedure, createTRPCRouter } from '../trpc';
 
@@ -74,7 +75,8 @@ export const pageRouter = createTRPCRouter({
           .returning({ updatedAt: systemConfig.updatedAt });
         revalidateTag(FRONTEND_CONFIG_TAG, { expire: 0 });
         return { value: input.value, updatedAt: inserted[0]?.updatedAt ?? now };
-      } catch {
+      } catch (err) {
+        if (!isUniqueViolation(err)) throw err;
         throw new TRPCError({
           code: 'CONFLICT',
           message: '配置已被其他管理员修改，请刷新后再保存',

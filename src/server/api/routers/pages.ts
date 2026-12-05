@@ -18,7 +18,7 @@ const pageWriteSchema = z.object({
   }),
   summary: z.string().max(512).nullish(),
   content: z.string().max(200_000).nullish(),
-  isPublished: z.boolean().default(false),
+  isPublished: z.boolean().optional(),
 });
 
 export const pagesRouter = createTRPCRouter({

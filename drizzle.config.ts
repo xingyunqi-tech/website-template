@@ -8,5 +8,6 @@ export default {
   dbCredentials: {
     url: env.DATABASE_URL,
   },
-  tablesFilter: ['app_*'],
+  // better-auth 的表不带 app_ 前缀，需显式列出
+  tablesFilter: ['app_*', 'user', 'session', 'account', 'verification'],
 } satisfies Config;

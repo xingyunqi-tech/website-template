@@ -18,6 +18,20 @@ export async function getLatestPosts(limit?: number) {
   }
 }
 
+export async function getPublishedPostSlugs() {
+  'use cache';
+  cacheTag(POSTS_TAG);
+  try {
+    const rows = await api.posts.listPublished();
+    cacheLife('minutes');
+    return rows;
+  } catch (err) {
+    console.warn('[posts] 文章列表读取失败，已降级为空列表:', err);
+    cacheLife('fallback');
+    return [];
+  }
+}
+
 export async function getPostsPage(
   page: number,
   pageSize: number,
