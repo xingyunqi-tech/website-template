@@ -19,7 +19,7 @@ const FORMAT_ERROR: Record<AcceptType, string> = {
   pdf: '仅支持 PDF 格式文件',
   video: '仅支持 mp4/webm 格式视频',
 };
-const ALLOWED_MODULES = ['portal', 'avatars', 'misc'] as const;
+const ALLOWED_MODULES = ['portal', 'misc'] as const;
 const ACCEPT_TYPES = ['image', 'pdf', 'video'] as const;
 type AcceptType = (typeof ACCEPT_TYPES)[number];
 

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { MouseEvent, ReactNode } from 'react';
-import { canGoBackInApp } from '@/context/portal-layout-context';
+import { canGoBackInApp } from '@/lib/in-app-history';
 
 interface Props {
   className?: string;

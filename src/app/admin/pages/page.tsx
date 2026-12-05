@@ -3,7 +3,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { App, Button, Form, Input, Modal, Space, Spin, Table, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { EllipsisCell } from '@/components/antd/EllipsisCell';
 import { RichTextEditor } from '@/components/RichTextEditor';
 import dayjs from '@/lib/dayjs';
@@ -46,6 +46,12 @@ export default function AdminPagesPage() {
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   });
+
+  useEffect(() => {
+    if (!detail.isError) return;
+    message.error(trpcErrorMessage(detail.error, '读取页面失败'));
+    setEditingId(null);
+  }, [detail.isError, detail.error, message]);
 
   const onError = (err: { message: string }) =>
     message.error(err.message || '操作失败');

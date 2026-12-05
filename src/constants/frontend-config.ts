@@ -18,12 +18,6 @@ export const frontendConfigSchema = {
         description: '登录后默认跳转的页面路径',
         defaultValue: '/admin',
       },
-      defaultLanguage: {
-        type: 'string',
-        title: '默认语言',
-        enumType: ['zh-CN', 'en-US'],
-        defaultValue: 'zh-CN',
-      },
       logoImage: {
         type: 'string',
         title: 'Logo',

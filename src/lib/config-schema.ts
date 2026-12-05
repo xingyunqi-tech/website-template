@@ -51,7 +51,7 @@ export interface IStringSchema extends IBaseSchema {
   accept?: string;
   enumType?: readonly string[];
   /** image / file 类型上传到 /api/upload 时的 module，默认 'portal' */
-  uploadModule?: 'portal' | 'avatars' | 'misc';
+  uploadModule?: 'portal' | 'misc';
   defaultValue?: string | Record<string, string>;
 }
 

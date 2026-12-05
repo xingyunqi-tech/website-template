@@ -148,8 +148,4 @@ export const adminRouter = createTRPCRouter({
         .returning({ id: adminAuditLog.id });
       return { deleted: deleted.length };
     }),
-
-  // 通用的 getConfig / setConfig 已移除：
-  // 所有系统配置都应通过专用接口（saveFrontendConfig / setAuditPurgeConfig / adminSetFilterTags 等）
-  // 写入，以保证 zod 校验与 audit 留痕，避免泛 key/value 写入绕过类型与约束。
 });

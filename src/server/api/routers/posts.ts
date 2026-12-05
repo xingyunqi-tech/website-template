@@ -38,24 +38,12 @@ async function categoryIdBySlug(db: typeof Db, slug: string) {
 
 export const postsRouter = createTRPCRouter({
   list: publicProcedure
-    .input(
-      z.object({
-        year: z.number().int().min(1900).max(2100).optional(),
-        limit: z.number().int().min(1).max(50).optional(),
-      }),
-    )
+    .input(z.object({ limit: z.number().int().min(1).max(50).optional() }))
     .query(async ({ input, ctx }) => {
       const query = ctx.db
         .select()
         .from(posts)
-        .where(
-          input.year
-            ? and(
-                eq(posts.isPublished, true),
-                sql<boolean>`extract(year from ${posts.publishedAt})::int = ${input.year}`,
-              )
-            : eq(posts.isPublished, true),
-        )
+        .where(eq(posts.isPublished, true))
         .orderBy(desc(posts.publishedAt));
       return input.limit ? query.limit(input.limit) : query;
     }),
@@ -149,18 +137,6 @@ export const postsRouter = createTRPCRouter({
       if (!row) throw new TRPCError({ code: 'NOT_FOUND' });
       return row;
     }),
-
-  availableYears: publicProcedure.query(async ({ ctx }) => {
-    // Postgres 要求 SELECT DISTINCT 的 ORDER BY 表达式必须出现在 select 列表中，
-    // 因此 orderBy 这里必须复用 select 中带 ::int cast 的同一表达式
-    const yearExpr = sql<number>`extract(year from ${posts.publishedAt})::int`;
-    const rows = await ctx.db
-      .selectDistinct({ year: yearExpr })
-      .from(posts)
-      .where(eq(posts.isPublished, true))
-      .orderBy(desc(yearExpr));
-    return rows.map((r) => r.year);
-  }),
 
   adminList: adminProcedure
     .input(

@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
-import { usePortalLayout } from '@/context/portal-layout-context';
 import styles from './index.module.scss';
 
 export interface PortalHeaderLink {
@@ -52,7 +51,6 @@ function HeaderView({
   transparentOnHome,
   pathname,
 }: PortalHeaderProps & { pathname: string | null }) {
-  const { layoutVisible } = usePortalLayout();
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -61,8 +59,6 @@ function HeaderView({
     window.addEventListener('scroll', update, { passive: true });
     return () => window.removeEventListener('scroll', update);
   }, []);
-
-  if (!layoutVisible.header) return null;
 
   const transparent = transparentOnHome && pathname === '/' && !scrolled;
 

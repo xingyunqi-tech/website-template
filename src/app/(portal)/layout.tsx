@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 // reset 仅在 portal 子树生效，避免影响 admin 子树的 AntD 组件默认样式
 import '@/styles/reset.css';
 import { DEFAULT_PORTAL_LOGO } from '@/constants/portal';
-import { PortalLayoutProvider } from '@/context/portal-layout-context';
+import { InAppHistoryTracker } from '@/lib/in-app-history';
 import { getFrontendConfig, getPortalTitle } from '@/server/services/config';
 import { PortalFooter } from './_components/PortalFooter';
 import { PortalHeader } from './_components/PortalHeader';
@@ -19,7 +19,8 @@ export default async function PortalLayout({
   const primaryColor = cfg.basic?.primaryColor || '#ff6b3d';
 
   return (
-    <PortalLayoutProvider>
+    <>
+      <InAppHistoryTracker />
       <div
         className="portal-root"
         style={
@@ -39,6 +40,6 @@ export default async function PortalLayout({
         <main>{children}</main>
         <PortalFooter />
       </div>
-    </PortalLayoutProvider>
+    </>
   );
 }
