@@ -85,6 +85,7 @@ jobs:
       BETTER_AUTH_URL: http://localhost:3000
       AUTH_METHOD: email-password
       DISABLE_AUTH_RATE_LIMIT: "true"
+      ALLOW_UNTRUSTED_CLIENT_IP: "true"
       ADMIN_EMAILS: e2e-admin@test.local
       E2E_ADMIN_EMAIL: e2e-admin@test.local
       E2E_ADMIN_PASSWORD: E2e-Passw0rd!

@@ -51,6 +51,12 @@ export const env = createEnv({
       .default('false')
       .transform((v) => v === 'true'),
 
+    // 生产环境 TRUST_PROXY_HEADERS=false 时须设为 true 才能启动，此时所有 IP 限流共用一个计数桶
+    ALLOW_UNTRUSTED_CLIENT_IP: z
+      .enum(['true', 'false'])
+      .default('false')
+      .transform((v) => v === 'true'),
+
     // 关闭 better-auth 内置限流（生产默认开启），仅用于 E2E 等自动化测试环境
     DISABLE_AUTH_RATE_LIMIT: z
       .enum(['true', 'false'])

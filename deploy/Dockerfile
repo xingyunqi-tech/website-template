@@ -71,8 +71,8 @@ COPY --from=builder /app/.next/static /usr/share/nginx/static
 COPY --from=builder /app/public /usr/share/nginx/public
 RUN rm -rf /usr/share/nginx/public/uploads
 
-# uploads 目录由卷挂载，预创建空目录
-RUN mkdir -p /usr/share/nginx/uploads
+# uploads 目录由卷挂载；属主与 runner 的 nextjs（1001:1001）一致，空卷由任一容器初始化后应用都可写入
+RUN mkdir -p /usr/share/nginx/uploads && chown 1001:1001 /usr/share/nginx/uploads
 
 ##### RUNNER（默认构建目标）
 FROM node:24-alpine AS runner
