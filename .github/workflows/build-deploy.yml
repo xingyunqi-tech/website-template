@@ -119,8 +119,7 @@ jobs:
     name: Build & Push
     needs: prepare
     runs-on: ubuntu-latest
-    # 首次向 TCR 跨境推送全部镜像层耗时较长
-    timeout-minutes: 60
+    timeout-minutes: 90
     permissions:
       contents: read
       packages: write
@@ -193,9 +192,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
-          images: |
-            ${{ env.REGISTRY }}/${{ steps.repo.outputs.image_name }}
-            name=${{ vars.TENCENT_TCR_REGISTRY }}/${{ steps.repo.outputs.tcr_image_name }},enable=${{ needs.prepare.outputs.push_tcr == 'true' }}
+          images: ${{ env.REGISTRY }}/${{ steps.repo.outputs.image_name }}
           tags: |
             type=raw,value=${{ steps.info.outputs.git_hash }}
             type=sha,prefix=
@@ -221,9 +218,7 @@ jobs:
         id: nginx-meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
-          images: |
-            ${{ env.REGISTRY }}/${{ steps.repo.outputs.image_name }}-nginx
-            name=${{ vars.TENCENT_TCR_REGISTRY }}/${{ steps.repo.outputs.tcr_image_name }}-nginx,enable=${{ needs.prepare.outputs.push_tcr == 'true' }}
+          images: ${{ env.REGISTRY }}/${{ steps.repo.outputs.image_name }}-nginx
           tags: |
             type=raw,value=${{ steps.info.outputs.git_hash }}
             type=sha,prefix=
@@ -242,6 +237,44 @@ jobs:
           labels: ${{ steps.nginx-meta.outputs.labels }}
           cache-from: type=registry,ref=${{ env.REGISTRY }}/${{ steps.repo.outputs.image_name }}-nginx:buildcache
           cache-to: type=registry,ref=${{ env.REGISTRY }}/${{ steps.repo.outputs.image_name }}-nginx:buildcache,mode=max
+
+      # 跨境推送易卡顿：单次复制限时，超时或失败后重试，已传完的镜像层不会重复上传
+      - name: Sync images to TCR
+        if: needs.prepare.outputs.push_tcr == 'true'
+        timeout-minutes: 65
+        run: |
+          command -v skopeo >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq skopeo; }
+
+          copy_with_retry() {
+            local src="$1" dest="$2" attempt
+            for attempt in 1 2 3; do
+              echo "[$attempt/3] ${src} -> ${dest}"
+              if timeout 20m skopeo copy --all --preserve-digests --retry-times 3 \
+                --authfile "$HOME/.docker/config.json" \
+                "docker://${src}" "docker://${dest}"; then
+                return 0
+              fi
+              echo "::warning::第 ${attempt} 次复制失败：${dest}"
+              sleep 10
+            done
+            echo "::error::复制到 TCR 失败：${dest}"
+            return 1
+          }
+
+          sync_tags() {
+            local tcr_repo="$1" tags="$2" ref
+            while IFS= read -r ref; do
+              [[ -z "$ref" ]] && continue
+              copy_with_retry "$ref" "${tcr_repo}:${ref##*:}"
+            done <<< "$tags"
+          }
+
+          sync_tags "${TCR_APP}" "${APP_TAGS}"
+          sync_tags "${TCR_APP}-nginx" "${NGINX_TAGS}"
+        env:
+          TCR_APP: ${{ vars.TENCENT_TCR_REGISTRY }}/${{ steps.repo.outputs.tcr_image_name }}
+          APP_TAGS: ${{ steps.meta.outputs.tags }}
+          NGINX_TAGS: ${{ steps.nginx-meta.outputs.tags }}
 
   # ==================== 部署到阿里云 ECS ====================
   deploy-aliyun:

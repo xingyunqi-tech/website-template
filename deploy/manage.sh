@@ -291,6 +291,19 @@ check_env_diff() {
 
 # ── 从远程仓库拉取部署（CI 使用）────────────────────────────
 
+# 跨云拉取偶发断连：失败后重试，已下载完成的镜像层会保留
+compose_pull_with_retry() {
+    local attempt
+    for attempt in 1 2 3; do
+        if docker compose pull; then
+            return 0
+        fi
+        log_warn "镜像拉取失败（第 ${attempt}/3 次）"
+        [ "$attempt" -lt 3 ] && sleep 10
+    done
+    return 1
+}
+
 pull_deploy() {
     local app_image="${1:-}"
     local nginx_image="${2:-}"
@@ -331,7 +344,7 @@ EOF
 
     # 拉取镜像
     log_info "拉取镜像..."
-    if ! docker compose pull; then
+    if ! compose_pull_with_retry; then
         log_error "镜像拉取失败"
         if [ "$is_first_deploy" = false ]; then
             mv build_info.sh.bak build_info.sh
