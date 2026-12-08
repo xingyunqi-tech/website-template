@@ -1,16 +1,16 @@
 @use "../../../../styles/mixin.scss" as *;
 
 .empty {
-  color: #a89f92;
+  color: var(--portal-text-3);
   font-size: 20px;
 }
 
 .pagination {
   margin-top: 96px;
 
-  --pagination-muted: #a89f92;
-  --pagination-strong: #f2e9da;
-  --pagination-disabled: #5a4e42;
+  --pagination-muted: var(--portal-text-3);
+  --pagination-strong: var(--portal-text);
+  --pagination-disabled: var(--portal-line-strong);
 }
 
 .skeletonGrid {
@@ -21,7 +21,12 @@
 
 .skeletonBlock {
   border-radius: 8px;
-  background: linear-gradient(90deg, #1e1610 25%, #2a2018 50%, #1e1610 75%);
+  background: linear-gradient(
+    90deg,
+    var(--portal-surface) 25%,
+    var(--portal-surface) 50%,
+    var(--portal-surface) 75%
+  );
   background-size: 200% 100%;
   animation: shimmer 1.4s ease-in-out infinite;
 }
@@ -73,9 +78,9 @@
 
 .category {
   padding: 8px 20px;
-  border: 1px solid #5a4e42;
+  border: 1px solid var(--portal-line-strong);
   border-radius: 999px;
-  color: #c9bfb0;
+  color: var(--portal-text-2);
   font-size: 16px;
   transition:
     border-color 0.2s,

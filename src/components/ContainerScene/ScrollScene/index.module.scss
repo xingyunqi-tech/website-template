@@ -1,14 +1,15 @@
-@use "../../../../../styles/mixin.scss" as *;
+@use "../../../styles/mixin.scss" as *;
 
 .stage {
   position: fixed;
   z-index: 0;
   inset: 0;
+  overflow: hidden;
   pointer-events: none;
 
   --wire: 0;
 
-  &.past {
+  &[data-past="true"] {
     visibility: hidden;
   }
 }
@@ -25,10 +26,14 @@
 
 // 图纸网格：随线框化程度显现
 .blueprint {
-  background-color: #13241e;
+  background-color: var(--portal-blueprint);
   background-image:
-    linear-gradient(rgb(242 233 218 / 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(242 233 218 / 0.07) 1px, transparent 1px);
+    linear-gradient(rgb(var(--portal-text-rgb) / 0.07) 1px, transparent 1px),
+    linear-gradient(
+      90deg,
+      rgb(var(--portal-text-rgb) / 0.07) 1px,
+      transparent 1px
+    );
   background-size: 40px 40px;
   opacity: var(--wire);
 }
@@ -37,7 +42,7 @@
   background:
     radial-gradient(
       70% 70% at 0% 100%,
-      color-mix(in srgb, var(--portal-primary) 34%, transparent),
+      color-mix(in srgb, var(--portal-glow) 38%, transparent),
       transparent 70%
     ),
     radial-gradient(
@@ -57,6 +62,11 @@
   }
 }
 
+// 画面右移：箱体落在右半屏的画框里
+.shift .canvas {
+  transform: translate(19%, 2%);
+}
+
 .hud {
   display: flex;
   position: absolute;
@@ -64,7 +74,7 @@
   bottom: 28px;
   left: fluid(80px, 120px);
   align-items: center;
-  color: #c9bfb0;
+  color: var(--portal-text-2);
   font-family: var(--portal-mono-font-family);
   font-size: 12px;
   letter-spacing: 0.14em;
@@ -76,7 +86,7 @@
   position: relative;
   flex: 1;
   height: 1px;
-  background: rgb(242 233 218 / 0.25);
+  background: rgb(var(--portal-text-rgb) / 0.25);
 }
 
 .bar {

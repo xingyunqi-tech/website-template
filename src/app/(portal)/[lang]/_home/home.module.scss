@@ -1,7 +1,7 @@
 .home {
   position: relative;
-  background: #0d0a08;
-  color: #f2e9da;
+  background: var(--portal-bg);
+  color: var(--portal-text);
 
   > section {
     position: relative;
@@ -13,5 +13,5 @@
 .solid {
   position: relative;
   z-index: 1;
-  background: #0d0a08;
+  background: var(--portal-bg);
 }

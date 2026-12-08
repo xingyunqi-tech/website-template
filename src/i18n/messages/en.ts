@@ -6,6 +6,9 @@ export const en: Messages = {
     contact: 'Contact',
     follow: 'Follow',
   },
+  chrome: {
+    scrollHint: 'Scroll to continue',
+  },
   home: {
     viewAll: 'View all',
   },

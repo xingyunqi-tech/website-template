@@ -1,27 +1,33 @@
 @use "../../../../../styles/mixin.scss" as *;
 
+// 页脚保持紧凑：品牌与各组链接排成一行，版权信息另起一行
 .footer {
   position: relative;
   z-index: 2;
-  padding: fluid(80px, 120px) fluid(80px, 120px) 56px;
-  background: #0a0a0c;
+  padding: 48px fluid(80px, 120px) 24px;
+  background: var(--portal-bg-deep);
   color: #fff;
 }
 
 .top {
   display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
   justify-content: space-between;
-  padding-bottom: 96px;
-  gap: fluid(80px, 120px);
+  padding-bottom: 28px;
+  gap: 28px 64px;
 }
 
 .brand {
-  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  max-width: 360px;
+  gap: 12px;
 }
 
 .logo {
   display: inline-flex;
-  height: 40px;
+  height: 32px;
 
   img {
     height: 100%;
@@ -30,41 +36,42 @@
 }
 
 .tagline {
-  margin-top: 40px;
-  font-family: var(--portal-hero-font-family);
-  font-size: fluid(33px, 44px);
-  font-weight: 400;
-  line-height: 1.2;
+  color: rgb(255 255 255 / 0.7);
+  font-size: 15px;
+  line-height: 1.5;
 }
 
 .columns {
   display: flex;
-  gap: fluid(80px, 120px);
+  flex-wrap: wrap;
+  gap: 24px 56px;
 }
 
 .column {
-  min-width: 160px;
+  max-width: 420px;
 }
 
 .heading {
   color: rgb(255 255 255 / 0.45);
-  font-size: 16px;
+  font-family: var(--portal-mono-font-family);
+  font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
+// 链接横向排开，放不下时换行
 .list {
   display: flex;
-  flex-direction: column;
-  margin-top: 28px;
-  gap: 18px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  gap: 8px 22px;
 }
 
 .link {
   color: rgb(255 255 255 / 0.8);
-  font-size: 18px;
-  line-height: 1.4;
+  font-size: 15px;
+  line-height: 1.5;
   transition: color 0.2s ease;
 
   &:hover {
@@ -73,24 +80,32 @@
 }
 
 .address {
-  max-width: 280px;
+  flex-basis: 100%;
+  max-width: 320px;
   color: rgb(255 255 255 / 0.8);
-  font-size: 18px;
+  font-size: 15px;
   line-height: 1.5;
   white-space: pre-line;
 }
 
 .bottom {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  padding-top: 40px;
+  padding-top: 18px;
   border-top: 1px solid rgb(255 255 255 / 0.12);
   color: rgb(255 255 255 / 0.5);
-  font-size: 16px;
-  gap: 40px;
+  font-size: 13px;
+  gap: 8px 40px;
 
   .link {
     color: rgb(255 255 255 / 0.5);
-    font-size: 16px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 760px) {
+  .footer {
+    padding: 36px 24px 20px;
   }
 }

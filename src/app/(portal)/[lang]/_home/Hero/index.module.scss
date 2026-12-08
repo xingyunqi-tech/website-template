@@ -33,7 +33,7 @@
 
 .title {
   margin-top: 8px;
-  color: #f2e9da;
+  color: var(--portal-text);
   font-family: var(--portal-hero-font-family);
   font-size: clamp(72px, 19vw, 276px);
   font-weight: 900;
@@ -48,7 +48,7 @@
 }
 
 .tagline {
-  color: #f2e9da;
+  color: var(--portal-text);
   font-family: var(--portal-hero-font-family);
   font-size: clamp(24px, 2.6vw, 38px);
   line-height: 1.2;
@@ -57,7 +57,7 @@
 
 .subtitle {
   margin-top: 16px;
-  color: #c9bfb0;
+  color: var(--portal-text-2);
   font-size: 18px;
   line-height: 1.6;
   white-space: pre-line;

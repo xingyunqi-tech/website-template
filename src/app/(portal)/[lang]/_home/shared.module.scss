@@ -45,7 +45,7 @@
 
 .glass {
   border: 1px solid rgb(255 255 255 / 0.1);
-  background: rgb(14 14 20 / 0.45);
+  background: rgb(var(--portal-bg-deep-rgb) / 0.45);
   backdrop-filter: blur(14px) saturate(140%);
 }
 

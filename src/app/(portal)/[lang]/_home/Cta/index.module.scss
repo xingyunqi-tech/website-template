@@ -21,8 +21,8 @@
     inset: -60px -100px;
     background: radial-gradient(
       ellipse at center,
-      rgb(6 6 8 / 0.7) 0%,
-      rgb(6 6 8 / 0.4) 45%,
+      rgb(var(--portal-bg-deep-rgb) / 0.7) 0%,
+      rgb(var(--portal-bg-deep-rgb) / 0.4) 45%,
       transparent 70%
     );
     content: "";

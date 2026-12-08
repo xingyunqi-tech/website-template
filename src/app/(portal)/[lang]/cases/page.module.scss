@@ -8,7 +8,7 @@
 .card {
   display: flex;
   flex-direction: column;
-  color: #f2e9da;
+  color: var(--portal-text);
   gap: 12px;
 }
 
@@ -19,9 +19,9 @@
   height: 320px;
   overflow: hidden;
   transition: border-color 0.2s ease;
-  border: 1px dashed #8a7b6a;
-  background: #1e1610;
-  color: #a89f92;
+  border: 1px dashed var(--portal-text-3);
+  background: var(--portal-surface);
+  color: var(--portal-text-3);
 
   img {
     width: 100%;
@@ -55,14 +55,14 @@
 }
 
 .excerpt {
-  color: #a89f92;
+  color: var(--portal-text-3);
   font-size: 14px;
   line-height: 1.6;
 }
 
 .empty {
   padding: 48px 0;
-  border-top: 1px solid #3a3028;
-  color: #a89f92;
+  border-top: 1px solid var(--portal-line);
+  color: var(--portal-text-3);
   font-size: 20px;
 }

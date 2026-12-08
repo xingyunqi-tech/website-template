@@ -1,0 +1,92 @@
+.doors {
+  position: fixed;
+  z-index: 300;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.door {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  animation-duration: 0.95s;
+  animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1);
+  animation-delay: 0.08s;
+  animation-fill-mode: both;
+  // 瓦楞板：竖向的明暗条纹
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgb(0 0 0 / 0.2) 0 5px,
+      transparent 5px 14px,
+      rgb(255 255 255 / 0.06) 14px 19px,
+      transparent 19px 28px
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--portal-primary) 86%, #000),
+      color-mix(in srgb, var(--portal-primary) 58%, #000)
+    );
+
+  // 锁杆
+  &::before,
+  &::after {
+    position: absolute;
+    top: 6%;
+    bottom: 6%;
+    width: 6px;
+    border-radius: 3px;
+    background: rgb(var(--portal-bg-rgb) / 0.55);
+    content: "";
+  }
+}
+
+.left {
+  left: 0;
+  animation-name: open-left;
+  box-shadow: inset -2px 0 0 rgb(var(--portal-bg-rgb) / 0.6);
+
+  &::before {
+    right: 12%;
+  }
+
+  &::after {
+    right: 34%;
+  }
+}
+
+.right {
+  right: 0;
+  animation-name: open-right;
+  box-shadow: inset 2px 0 0 rgb(var(--portal-bg-rgb) / 0.6);
+
+  &::before {
+    left: 12%;
+  }
+
+  &::after {
+    left: 34%;
+  }
+}
+
+@keyframes open-left {
+  to {
+    transform: translateX(-101%);
+    visibility: hidden;
+  }
+}
+
+@keyframes open-right {
+  to {
+    transform: translateX(101%);
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doors {
+    display: none;
+  }
+}

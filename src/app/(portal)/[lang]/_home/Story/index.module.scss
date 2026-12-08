@@ -1,7 +1,7 @@
 @use "../../../../../styles/mixin.scss" as *;
 
 .title {
-  color: #f2e9da;
+  color: var(--portal-text);
   font-family: var(--portal-hero-font-family);
   font-size: clamp(44px, 8vw, 128px);
   font-weight: 900;
@@ -20,10 +20,10 @@
 .text,
 .aside {
   max-width: 460px;
-  color: #c9bfb0;
+  color: var(--portal-text-2);
   font-size: 18px;
   line-height: 1.6;
-  text-shadow: 0 1px 12px #0d0a08;
+  text-shadow: 0 1px 12px var(--portal-bg);
   white-space: pre-line;
 }
 
@@ -89,7 +89,7 @@
   flex-direction: column;
   padding: 16px 20px 0 0;
   border-top: 1px dashed var(--portal-primary);
-  color: #f2e9da;
+  color: var(--portal-text);
   font-size: 18px;
   gap: 4px;
 }

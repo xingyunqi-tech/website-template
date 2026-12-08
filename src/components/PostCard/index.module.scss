@@ -20,7 +20,7 @@
   background: linear-gradient(
     135deg,
     color-mix(in srgb, var(--portal-primary) 85%, #000),
-    #1e1610
+    var(--portal-surface)
   );
 
   img {
@@ -72,9 +72,9 @@
 
 .dark {
   padding: 14px 14px 32px;
-  border: 1px solid rgb(242 233 218 / 0.12);
+  border: 1px solid rgb(var(--portal-text-rgb) / 0.12);
   border-radius: 22px;
-  background: rgb(30 22 16 / 0.6);
+  background: rgb(var(--portal-surface-rgb) / 0.6);
   backdrop-filter: blur(14px) saturate(140%);
   transition:
     transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
@@ -87,15 +87,15 @@
   }
 
   .date {
-    color: #a89f92;
+    color: var(--portal-text-3);
   }
 
   .title {
-    color: #f2e9da;
+    color: var(--portal-text);
   }
 
   .excerpt {
-    color: #c9bfb0;
+    color: var(--portal-text-2);
   }
 
   &:hover {

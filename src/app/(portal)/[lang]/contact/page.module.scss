@@ -17,8 +17,8 @@
   min-width: 0;
   max-width: 880px;
   padding: 48px;
-  border: 1px dashed #8a7b6a;
-  background: rgb(13 10 8 / 0.8);
+  border: 1px dashed var(--portal-text-3);
+  background: rgb(var(--portal-bg-rgb) / 0.8);
 }
 
 @media (max-width: 760px) {

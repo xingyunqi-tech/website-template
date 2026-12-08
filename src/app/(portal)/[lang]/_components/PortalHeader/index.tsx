@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
+import { RollText } from '@/components/RollText';
 import { alternateHrefs, LANGUAGES, type Lang, splitLang } from '@/i18n/config';
 import styles from './index.module.scss';
 
@@ -98,12 +99,12 @@ function HeaderView({
             href={link.href}
             key={`${link.href}-${link.label}`}
           >
-            {link.label}
+            <RollText text={link.label} />
           </Link>
         ))}
         {ctaText && ctaHref && !isActive(location, ctaHref) && (
           <Link className={styles.cta} href={ctaHref}>
-            {ctaText}
+            <RollText text={ctaText} />
           </Link>
         )}
         {/* 除当前语言外每种语言一个入口；用该语言自己的名称标注 */}

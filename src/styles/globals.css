@@ -22,12 +22,31 @@ body {
   font-family: var(--portal-body-font-family);
 }
 
+/* 门户配色：深海蓝底 + 橙色强调。改配色只动这一处；
+   强调色 --portal-primary 来自后台「门户设置」，由布局写在同一个元素上。
+   带 -rgb 后缀的是同一颜色的分量，供需要透明度的地方用 rgb(var(--x) / 0.5) */
 .portal-root {
+  --portal-bg: #0a1220;
+  --portal-bg-rgb: 10 18 32;
+  --portal-bg-deep: #070d18;
+  --portal-bg-deep-rgb: 7 13 24;
+  --portal-surface: #121d30;
+  --portal-surface-rgb: 18 29 48;
+  --portal-line: #24344d;
+  --portal-line-strong: #3a4d6b;
+  --portal-text: #eef3fa;
+  --portal-text-rgb: 238 243 250;
+  --portal-text-2: #b9c6d8;
+  --portal-text-3: #8496ae;
+  --portal-blueprint: #0d2542;
+  /* 背景里的冷色光晕；橙色只留给箱体、按钮和强调 */
+  --portal-glow: #2a62d6;
+
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background: #0d0a08;
-  color: #f2e9da;
+  background: var(--portal-bg);
+  color: var(--portal-text);
 }
 
 .portal-root > main {
@@ -107,10 +126,10 @@ body {
   color: var(--portal-primary);
 }
 .portal-root .rich-text blockquote {
-  border-left-color: #5a4e42;
-  color: #a89f92;
+  border-left-color: var(--portal-line-strong);
+  color: var(--portal-text-3);
 }
 .portal-root .rich-text pre {
-  background: #1e1610;
-  color: #f2e9da;
+  background: var(--portal-surface);
+  color: var(--portal-text);
 }

@@ -1,52 +1,101 @@
-.block {
+@use "../../../../styles/mixin.scss" as *;
+
+.lead {
   display: flex;
-  flex-wrap: wrap;
-  padding: 64px 0;
-  border-top: 1px solid #3a3028;
-  gap: 32px 56px;
+  box-sizing: border-box;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 120px fluid(80px, 120px) 88px;
 }
 
-.text {
+// 一项业务占一整屏：上方是横贯的业务名，左下是说明，右侧留给 3D 画面
+.panel {
   display: flex;
-  flex: 1 1 420px;
+  position: relative;
+  box-sizing: border-box;
+  flex: none;
   flex-direction: column;
-  min-width: 0;
+  justify-content: space-between;
+  width: 100vw;
+  height: 100vh;
+  padding: 128px fluid(80px, 120px) 96px;
+}
+
+.giant {
+  color: var(--portal-text);
+  font-family: var(--portal-hero-font-family);
+  font-size: clamp(72px, 16vw, 300px);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+// 西文业务名更长，缩小一档
+:global([data-script="latin"]) .giant {
+  font-size: clamp(56px, 10vw, 190px);
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  max-width: 400px;
   gap: 16px;
 }
 
-.no {
+.count {
   color: var(--portal-primary);
 }
 
-.title {
-  font-family: var(--portal-hero-font-family);
-  font-size: clamp(40px, 6vw, 88px);
-  font-weight: 900;
-  line-height: 1.05;
-}
-
 .description {
-  max-width: 480px;
-  color: #c9bfb0;
-  font-size: 18px;
-  line-height: 1.6;
+  color: var(--portal-text);
+  font-size: 20px;
+  line-height: 1.5;
 }
 
+// 配了图的业务：图片放进右侧的虚线画框，盖住 3D 画面
 .media {
-  display: flex;
-  flex: 1 1 360px;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  min-height: 320px;
+  position: absolute;
+  top: 38vh;
+  right: fluid(80px, 120px);
+  bottom: 96px;
+  width: 40vw;
   overflow: hidden;
-  border: 1px dashed #8a7b6a;
-  background: #1e1610;
-  color: #a89f92;
+  border: 1px dashed rgb(var(--portal-text-rgb) / 0.4);
 
   img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+}
+
+@media (max-width: 760px), (prefers-reduced-motion: reduce) {
+  .panel {
+    width: auto;
+    height: auto;
+    padding: 56px 24px;
+    border-top: 1px solid var(--portal-line);
+    gap: 24px;
+  }
+
+  .giant {
+    font-size: clamp(40px, 12vw, 72px);
+    white-space: normal;
+  }
+
+  .media {
+    position: static;
+    width: auto;
+    height: 240px;
+  }
+}
+
+@media (max-width: 760px) {
+  .lead {
+    min-height: 0;
+    padding: 128px 24px 48px;
   }
 }

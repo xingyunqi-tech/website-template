@@ -1,0 +1,46 @@
+.rail {
+  position: relative;
+  height: var(--rail-height);
+}
+
+.marker {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 100vh;
+  pointer-events: none;
+}
+
+.pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.strip {
+  display: flex;
+  height: 100%;
+  will-change: transform;
+}
+
+@media (max-width: 760px), (prefers-reduced-motion: reduce) {
+  .rail {
+    height: auto;
+  }
+
+  .marker {
+    display: none;
+  }
+
+  .pin {
+    position: static;
+    height: auto;
+    overflow: visible;
+  }
+
+  .strip {
+    flex-direction: column;
+    height: auto;
+  }
+}

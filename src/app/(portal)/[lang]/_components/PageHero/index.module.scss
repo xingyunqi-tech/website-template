@@ -4,6 +4,10 @@
   padding: fluid(147px, 200px) fluid(80px, 120px) fluid(56px, 80px);
 }
 
+.hero.flush {
+  padding: 0;
+}
+
 .kicker {
   color: var(--portal-primary);
   font-family: var(--portal-mono-font-family);
@@ -15,7 +19,7 @@
 
 .title {
   margin-top: 16px;
-  color: #f2e9da;
+  color: var(--portal-text);
   font-family: var(--portal-hero-font-family);
   font-size: clamp(48px, 9vw, 150px);
   font-weight: 900;
@@ -33,7 +37,7 @@
 .subtitle {
   max-width: 640px;
   margin-top: 20px;
-  color: #c9bfb0;
+  color: var(--portal-text-2);
   font-family: var(--portal-hero-font-family);
   font-size: clamp(20px, 2.2vw, 30px);
   line-height: 1.35;

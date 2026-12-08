@@ -245,7 +245,8 @@ export function createContainerKit(
       group.add(mesh);
     }
 
-    box([BOX_L, 0.14, BOX_W], wood, [0, 0.07, 0], group);
+    // 地板比外框略小一圈：侧面若与底梁外表面共面，两种材质会互相穿插闪烁
+    box([BOX_L - 0.04, 0.14, BOX_W - 0.04], wood, [0, 0.07, 0], group);
     for (const [sx, sz] of CORNERS) {
       const x = sx * (BOX_L / 2 - 0.07);
       const z = sz * (BOX_W / 2 - 0.07);
@@ -267,7 +268,8 @@ export function createContainerKit(
     const doorHeight = BOX_H - 0.3;
     const pivots = [1, -1].map((s) => {
       const pivot = new Group();
-      pivot.position.set(BOX_L / 2 - 0.03, 0, s * (BOX_W / 2 - 0.1));
+      // 门板外表面比角柱缩进 1.5cm，避免与角柱、门楣共面
+      pivot.position.set(BOX_L / 2 - 0.045, 0, s * (BOX_W / 2 - 0.1));
       group.add(pivot);
       const door = box(
         [0.06, doorHeight, doorWidth],

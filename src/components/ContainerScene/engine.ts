@@ -160,7 +160,8 @@ export function createContainerScene({
   renderer.shadowMap.type = PCFShadowMap;
 
   const scene = new Scene();
-  const camera = new PerspectiveCamera(32, 1, 0.1, 200);
+  // 近裁剪面不能太近：深度精度不够时，贴得很近的面会在边缘闪烁
+  const camera = new PerspectiveCamera(32, 1, 1, 160);
   const studio = createStudio(renderer);
   scene.environment = studio.texture;
 

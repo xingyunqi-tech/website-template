@@ -6,15 +6,15 @@
 
 .item {
   padding: 24px 0;
-  border-top: 1px solid #3a3028;
+  border-top: 1px solid var(--portal-line);
 
   &:last-child {
-    border-bottom: 1px solid #3a3028;
+    border-bottom: 1px solid var(--portal-line);
   }
 }
 
 .label {
-  color: #a89f92;
+  color: var(--portal-text-3);
   font-family: var(--portal-mono-font-family);
   font-size: 12px;
   letter-spacing: 0.14em;
@@ -25,7 +25,7 @@
 .link {
   display: block;
   margin-top: 10px;
-  color: #f2e9da;
+  color: var(--portal-text);
   font-size: 20px;
   line-height: 1.5;
   white-space: pre-line;

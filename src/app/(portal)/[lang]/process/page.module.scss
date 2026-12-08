@@ -1,52 +1,169 @@
 @use "../../../../styles/mixin.scss" as *;
 
-.steps {
+// 画框左缘在视口中的位置；步骤文字的宽度与它对齐，标注线正好接到框边
+$frame-left: 46vw;
+
+// ---------- 固定画面上的画框 ----------
+
+.frame {
+  position: absolute;
+  top: 17vh;
+  right: fluid(80px, 120px);
+  bottom: 13vh;
+  left: $frame-left;
+  transition: opacity 0.6s ease;
+  border: 1px dashed rgb(var(--portal-text-rgb) / 0.4);
+}
+
+// 页头一幕不显示画框
+:global([data-current="0"]) > .frame {
+  opacity: 0;
+}
+
+.corner {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  background: var(--portal-primary);
+}
+
+.tl {
+  top: -5px;
+  left: -5px;
+}
+
+.tr {
+  top: -5px;
+  right: -5px;
+}
+
+.bl {
+  bottom: -5px;
+  left: -5px;
+}
+
+.br {
+  right: -5px;
+  bottom: -5px;
+}
+
+.tag {
+  position: absolute;
+  color: var(--portal-text-2);
+  font-family: var(--portal-mono-font-family);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.tagTop {
+  top: -24px;
+  left: 0;
+}
+
+.tagBottom {
+  right: 0;
+  bottom: -24px;
+}
+
+// 底边的刻度
+.ruler {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 9px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgb(var(--portal-text-rgb) / 0.5) 0 1px,
+    transparent 1px 24px
+  );
+}
+
+// ---------- 各幕的文字 ----------
+
+.lead {
   display: flex;
-  flex-wrap: wrap;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .step {
   display: flex;
-  flex: 1 1 240px;
+  flex: 1;
   flex-direction: column;
-  min-width: 0;
-  padding: 0 28px 40px 0;
-  border-top: 1px dashed var(--portal-primary);
-  gap: 12px;
+  justify-content: center;
+  width: calc(#{$frame-left} - #{fluid(80px, 120px)});
+  gap: 14px;
+}
 
-  // 路径上的锚点：最后一步用圆点表示终点
-  &::before {
-    width: 11px;
-    height: 11px;
-    margin-top: -6px;
-    background: var(--portal-primary);
-    content: "";
-  }
-
-  &:last-child::before {
-    border-radius: 50%;
-    background: #f2e9da;
-  }
+.count {
+  color: var(--portal-primary);
 }
 
 .no {
+  color: transparent;
   font-family: var(--portal-hero-font-family);
-  font-size: 64px;
-  font-weight: 700;
-  line-height: 1;
+  font-size: clamp(96px, 13vw, 220px);
+  font-weight: 900;
+  line-height: 0.9;
+  -webkit-text-stroke: 1.5px var(--portal-primary);
 }
 
 .stepTitle {
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 1.3;
+  font-family: var(--portal-hero-font-family);
+  font-size: clamp(36px, 4.6vw, 72px);
+  font-weight: 900;
+  line-height: 1.1;
 }
 
 .stepText {
-  color: #c9d6cf;
-  font-size: 15px;
+  max-width: 420px;
+  padding-right: 24px;
+  color: var(--portal-text-2);
+  font-size: 18px;
   line-height: 1.6;
 }
+
+.callouts {
+  display: flex;
+  flex-direction: column;
+  margin-top: 20px;
+  gap: 14px;
+
+  li {
+    display: flex;
+    align-items: center;
+    color: var(--portal-text);
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    gap: 14px;
+
+    &::before {
+      flex: none;
+      width: 7px;
+      height: 7px;
+      border: 1px solid var(--portal-primary);
+      content: "";
+    }
+
+    // 引线：从要点一直拉到画框左缘
+    &::after {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(
+        90deg,
+        var(--portal-primary),
+        rgb(var(--portal-text-rgb) / 0.4)
+      );
+      content: "";
+    }
+  }
+}
+
+// ---------- 方案列表 ----------
 
 .solutions {
   padding-top: fluid(93px, 140px);
@@ -57,11 +174,11 @@
   flex-wrap: wrap;
   align-items: center;
   padding: 36px 0;
-  border-top: 1px solid #3a3028;
+  border-top: 1px solid var(--portal-line);
   gap: 12px 40px;
 
   &:last-child {
-    border-bottom: 1px solid #3a3028;
+    border-bottom: 1px solid var(--portal-line);
   }
 }
 
@@ -81,13 +198,27 @@
 
 .rowMeta {
   flex: 0 1 200px;
-  color: #a89f92;
+  color: var(--portal-text-3);
 }
 
 .rowText {
   flex: 0 1 340px;
   min-width: 0;
-  color: #c9bfb0;
+  color: var(--portal-text-2);
   font-size: 15px;
   line-height: 1.6;
+}
+
+@media (max-width: 760px) {
+  .step {
+    width: auto;
+  }
+
+  .callouts li {
+    white-space: normal;
+
+    &::after {
+      display: none;
+    }
+  }
 }

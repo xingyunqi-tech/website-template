@@ -79,3 +79,9 @@ export async function getPortalTitle(
     pickI18nText(cfg.basic?.systemTitle, lang, SITE_NAME_FALLBACK),
   );
 }
+
+// 印在 3D 集装箱侧面的字样。箱体贴图只画西文，固定取英文站名
+export async function getContainerBrand(): Promise<string> {
+  const cfg = await getFrontendConfig();
+  return pickI18nText(cfg.basic?.systemTitle, 'en-US', 'XINGYUNQI');
+}

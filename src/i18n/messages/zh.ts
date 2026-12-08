@@ -5,6 +5,9 @@ export const zh = {
     contact: '联系',
     follow: '关注',
   },
+  chrome: {
+    scrollHint: '继续滚动',
+  },
   home: {
     viewAll: '查看全部',
   },

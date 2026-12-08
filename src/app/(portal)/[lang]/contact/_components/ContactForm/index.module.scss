@@ -17,7 +17,7 @@
 
 .label {
   margin-bottom: 12px;
-  color: #c9bfb0;
+  color: var(--portal-text-2);
   font-size: 15px;
   font-weight: 500;
 }
@@ -29,11 +29,11 @@
 .input {
   width: 100%;
   padding: 18px 20px;
-  border: 1px solid #5a4e42;
+  border: 1px solid var(--portal-line-strong);
   border-radius: 10px;
   outline: none;
-  background: #17120e;
-  color: #f2e9da;
+  background: var(--portal-surface);
+  color: var(--portal-text);
   font-size: 18px;
   line-height: 1.4;
   transition:
@@ -43,7 +43,7 @@
 
   &:focus {
     border-color: var(--portal-primary);
-    background: #1e1610;
+    background: var(--portal-surface);
     box-shadow: 0 0 0 4px
       color-mix(in srgb, var(--portal-primary) 25%, transparent);
   }
@@ -75,7 +75,7 @@ textarea.input {
   padding: 20px 44px;
   border-radius: 999px;
   background: var(--portal-primary);
-  color: #0d0a08;
+  color: var(--portal-bg);
   font-size: 18px;
   font-weight: 600;
   line-height: 1;
@@ -115,7 +115,7 @@ textarea.input {
 
 .successTitle {
   margin-top: 32px;
-  color: #f2e9da;
+  color: var(--portal-text);
   font-family: var(--portal-hero-font-family);
   font-size: fluid(36px, 48px);
   font-weight: 700;
@@ -123,7 +123,7 @@ textarea.input {
 
 .successText {
   margin-top: 16px;
-  color: #c9bfb0;
+  color: var(--portal-text-2);
   font-size: 20px;
   line-height: 1.5;
 }

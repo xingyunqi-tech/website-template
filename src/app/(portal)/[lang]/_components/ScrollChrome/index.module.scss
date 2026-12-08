@@ -1,0 +1,111 @@
+.chrome {
+  position: fixed;
+  z-index: 90;
+  inset: 0;
+  pointer-events: none;
+}
+
+// 右侧的阅读进度条
+.track {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  width: 2px;
+  height: 120px;
+  margin-top: -60px;
+  transition: opacity 0.3s ease;
+  border-radius: 2px;
+  background: rgb(var(--portal-text-rgb) / 0.18);
+  opacity: 0;
+}
+
+.bar {
+  position: absolute;
+  inset: 0;
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+  border-radius: 2px;
+  background: var(--portal-primary);
+}
+
+.chrome[data-scrollable="true"] .track {
+  opacity: 1;
+}
+
+// 「继续滚动」提示：只在带 3D 画面的页面顶部出现
+.hint {
+  display: flex;
+  position: absolute;
+  bottom: 56px;
+  left: 50%;
+  align-items: center;
+  transform: translate(-50%, 8px);
+  transition:
+    opacity 0.4s ease,
+    transform 0.4s ease;
+  color: var(--portal-text-2);
+  font-family: var(--portal-mono-font-family);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  gap: 10px;
+}
+
+.chrome[data-scene="true"][data-scrollable="true"][data-top="true"] .hint {
+  transform: translate(-50%, 0);
+  opacity: 1;
+}
+
+.mouse {
+  position: relative;
+  width: 16px;
+  height: 24px;
+  border: 1px solid rgb(var(--portal-text-rgb) / 0.6);
+  border-radius: 8px;
+
+  &::after {
+    position: absolute;
+    top: 5px;
+    left: 50%;
+    width: 2px;
+    height: 5px;
+    margin-left: -1px;
+    animation: wheel 1.6s ease-in-out infinite;
+    border-radius: 1px;
+    background: var(--portal-primary);
+    content: "";
+  }
+}
+
+@keyframes wheel {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  70%,
+  100% {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .track {
+    right: 6px;
+    height: 80px;
+    margin-top: -40px;
+  }
+
+  .hint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mouse::after {
+    animation: none;
+  }
+}

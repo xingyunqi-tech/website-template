@@ -70,7 +70,8 @@
     "cbm",
     "deconsolidated",
     "AQL",
-    "barcodes"
+    "barcodes",
+    "TEU"
   ],
   "patterns": [
     {

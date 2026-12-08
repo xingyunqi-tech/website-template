@@ -4,6 +4,7 @@ import { type CSSProperties, Suspense } from 'react';
 import '@/styles/reset.css';
 import { DEFAULT_PORTAL_LOGO } from '@/constants/portal';
 import { LANGS, languageOf, localizeHref } from '@/i18n/config';
+import { getMessages } from '@/i18n/messages';
 import { type LangParams, resolveLang } from '@/i18n/params';
 import { pickI18nText } from '@/lib/i18n-text';
 import { InAppHistoryTracker } from '@/lib/in-app-history';
@@ -12,8 +13,10 @@ import {
   getPortalConfig,
   getPortalTitle,
 } from '@/server/services/config';
+import { PageDoors } from './_components/PageDoors';
 import { PortalFooter } from './_components/PortalFooter';
 import { PortalHeader } from './_components/PortalHeader';
+import { ScrollChrome } from './_components/ScrollChrome';
 
 // 语言段只有固定几种取值，全部预渲染
 export function generateStaticParams() {
@@ -108,6 +111,8 @@ async function PortalFrame({
         />
         <main>{children}</main>
         <PortalFooter lang={lang} />
+        <ScrollChrome hint={getMessages(lang).chrome.scrollHint} />
+        <PageDoors />
       </div>
     </>
   );

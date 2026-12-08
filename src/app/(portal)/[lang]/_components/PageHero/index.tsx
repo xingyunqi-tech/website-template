@@ -6,12 +6,20 @@ interface Props {
   kicker?: string;
   title?: string;
   subtitle?: string;
+  /** 去掉自带的内边距，由外层容器决定位置 */
+  flush?: boolean;
 }
 
 /** 内页页头：小标题、超大标题与副标题 */
-export function PageHero({ index, kicker, title, subtitle }: Props) {
+export function PageHero({
+  index,
+  kicker,
+  title,
+  subtitle,
+  flush = false,
+}: Props) {
   return (
-    <header className={styles.hero}>
+    <header className={`${styles.hero} ${flush ? styles.flush : ''}`}>
       {(index || kicker) && (
         <p className={styles.kicker}>
           {[index, kicker].filter(Boolean).join(' — ')}
