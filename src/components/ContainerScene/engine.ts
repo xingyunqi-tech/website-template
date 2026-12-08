@@ -2,6 +2,7 @@ import {
   ACESFilmicToneMapping,
   BoxGeometry,
   BufferGeometry,
+  CanvasTexture,
   DirectionalLight,
   DoubleSide,
   EdgesGeometry,
@@ -12,7 +13,7 @@ import {
   LineSegments,
   Mesh,
   MeshBasicMaterial,
-  PCFShadowMap,
+  PCFSoftShadowMap,
   PerspectiveCamera,
   PlaneGeometry,
   PMREMGenerator,
@@ -60,6 +61,8 @@ export interface ContainerSceneHandle {
   /** 当前处于第 from 幕到第 to 幕之间，t 为已缓动的过渡进度 */
   setProgress: (from: number, to: number, t: number) => void;
   setPointer: (x: number, y: number) => void;
+  /** 访客拖动产生的附加转角（弧度）；held 为拖动中，松手后传 0 让箱体转回原位 */
+  setSpin: (angle: number, held: boolean) => void;
   resize: (width: number, height: number) => void;
   setRunning: (running: boolean) => void;
   dispose: () => void;
@@ -107,6 +110,22 @@ const smoothstep = (x: number) => {
   return t * t * (3 - 2 * t);
 };
 const easeOut = (x: number) => 1 - (1 - clamp01(x)) ** 3;
+
+/** 接触阴影贴图：一块边缘虚化的黑色圆角矩形 */
+function createContactTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 256;
+  const g = canvas.getContext('2d');
+  if (g) {
+    // 把实心矩形画在画布外，只让它的模糊投影落进画布
+    g.shadowColor = 'rgba(0,0,0,1)';
+    g.shadowBlur = 38;
+    g.shadowOffsetX = canvas.width;
+    g.fillRect(-canvas.width + 96, 70, canvas.width - 192, canvas.height - 140);
+  }
+  return new CanvasTexture(canvas);
+}
 
 /** 用几块发光面板搭一个摄影棚，烘成反射贴图 */
 function createStudio(renderer: WebGLRenderer) {
@@ -157,7 +176,7 @@ export function createContainerScene({
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = PCFShadowMap;
+  renderer.shadowMap.type = PCFSoftShadowMap;
 
   const scene = new Scene();
   // 近裁剪面不能太近：深度精度不够时，贴得很近的面会在边缘闪烁
@@ -176,6 +195,7 @@ export function createContainerScene({
   key.shadow.camera.far = 50;
   key.shadow.bias = -0.0004;
   key.shadow.normalBias = 0.04;
+  key.shadow.radius = 4;
   const rim = new DirectionalLight(primaryColor, 1.6);
   rim.position.set(-9, 4, -7);
   scene.add(key, rim, new HemisphereLight(0x443322, 0x050403, 0.6));
@@ -268,12 +288,26 @@ export function createContainerScene({
   floor.receiveShadow = true;
   scene.add(floor);
 
+  // 贴地的接触阴影：箱底一圈柔和的暗影，让箱体落在地上而不是浮着
+  const contactTexture = createContactTexture();
+  const contactGeometry = new PlaneGeometry(BOX_L + 3.4, BOX_W + 3.4);
+  const contactMaterial = new MeshBasicMaterial({
+    map: contactTexture,
+    transparent: true,
+    depthWrite: false,
+  });
+  const contact = new Mesh(contactGeometry, contactMaterial);
+  contact.rotation.x = -Math.PI / 2;
+  contact.position.y = 0.006;
+  world.add(contact);
+
   const states = keyframes.map(toState);
   const introState = toState(intro);
   const fallback = states[0] ?? introState;
   let goal: State = fallback;
   let current: State = animate ? [...introState] : [...fallback];
   const pointer = { x: 0, y: 0, ex: 0, ey: 0 };
+  const spin = { goal: 0, value: 0, held: false };
   const timer = new Timer();
   const look = new Vector3();
   let elapsed = 0;
@@ -310,8 +344,11 @@ export function createContainerScene({
     );
     camera.lookAt(look);
 
+    // 拖动时紧跟手，松手后慢慢转回
+    const sk = animate ? 1 - Math.exp(-dt * (spin.held ? 14 : 2.6)) : 1;
+    spin.value += (spin.goal - spin.value) * sk;
     world.rotation.y =
-      rotation + (animate ? Math.sin(elapsed * 0.35) * 0.07 : 0);
+      rotation + spin.value + (animate ? Math.sin(elapsed * 0.35) * 0.07 : 0);
     hero.setDoor(door);
     if (hero.lamp) hero.lamp.intensity = door * 60 * (1 - wireAmount);
 
@@ -339,6 +376,7 @@ export function createContainerScene({
     cornerMaterial.opacity = wireAmount;
     wire.visible = wireAmount > 0.01;
     floorMaterial.opacity = 0.55 * solid;
+    contactMaterial.opacity = 0.85 * solid;
 
     onWire?.(wireAmount);
     renderer.render(scene, camera);
@@ -366,6 +404,11 @@ export function createContainerScene({
     setPointer(x, y) {
       pointer.x = x;
       pointer.y = y;
+      renderStatic();
+    },
+    setSpin(angle, held) {
+      spin.goal = angle;
+      spin.held = held;
       renderStatic();
     },
     resize(width, height) {
@@ -396,6 +439,9 @@ export function createContainerScene({
       cornerMaterial.dispose();
       floorGeometry.dispose();
       floorMaterial.dispose();
+      contactTexture.dispose();
+      contactGeometry.dispose();
+      contactMaterial.dispose();
       studio.dispose();
       renderer.dispose();
     },

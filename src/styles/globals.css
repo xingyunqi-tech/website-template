@@ -133,3 +133,10 @@ body {
   background: var(--portal-surface);
   color: var(--portal-text);
 }
+
+/* 拖动 3D 箱体期间：不选中文字，光标保持抓取 */
+html.scene-dragging,
+html.scene-dragging * {
+  cursor: grabbing;
+  user-select: none;
+}

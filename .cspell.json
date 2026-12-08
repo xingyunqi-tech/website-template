@@ -71,7 +71,9 @@
     "deconsolidated",
     "AQL",
     "barcodes",
-    "TEU"
+    "TEU",
+    "XYQU",
+    "hsl"
   ],
   "patterns": [
     {

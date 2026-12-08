@@ -5,7 +5,9 @@
   box-sizing: border-box;
   flex-direction: column;
   justify-content: center;
-  min-height: 120vh;
+  position: relative;
+  min-height: 72vh;
+  overflow: hidden;
   padding: fluid(93px, 140px) fluid(80px, 120px);
 }
 
@@ -55,4 +57,11 @@
 
 .action {
   margin-top: 52px;
+}
+
+// 漂浮的小纸箱铺在文字后面
+.drift {
+  position: absolute;
+  inset: 0;
+  opacity: 0.75;
 }

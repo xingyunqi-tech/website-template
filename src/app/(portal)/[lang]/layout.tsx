@@ -16,7 +16,9 @@ import {
 import { PageDoors } from './_components/PageDoors';
 import { PortalFooter } from './_components/PortalFooter';
 import { PortalHeader } from './_components/PortalHeader';
+import { Preloader } from './_components/Preloader';
 import { ScrollChrome } from './_components/ScrollChrome';
+import { SmoothScroll } from './_components/SmoothScroll';
 
 // 语言段只有固定几种取值，全部预渲染
 export function generateStaticParams() {
@@ -98,6 +100,8 @@ async function PortalFrame({
           } as CSSProperties
         }
       >
+        <Preloader name={siteName} />
+        <SmoothScroll />
         <PortalHeader
           ctaHref={cfg.nav?.ctaHref && localizeHref(cfg.nav.ctaHref, lang)}
           ctaText={cfg.nav?.ctaText}

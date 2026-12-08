@@ -9,6 +9,16 @@ import {
 } from 'react';
 import type { ContainerSceneHandle, ContainerSceneOptions } from './engine';
 
+/** 这些元素上按下鼠标不算拖动箱体 */
+const INTERACTIVE =
+  'a, button, input, textarea, select, label, summary, [contenteditable]';
+/** 横向移动超过这个距离才算拖动，避免把点击当成拖动 */
+const DRAG_THRESHOLD = 6;
+/** 每拖动一像素转过的弧度 */
+const DRAG_SPEED = 0.006;
+/** 拖动期间加在 <html> 上：禁止选中文字，光标变为抓取 */
+const DRAGGING_CLASS = 'scene-dragging';
+
 type SceneConfig = Omit<ContainerSceneOptions, 'canvas' | 'animate'>;
 
 /**
@@ -70,6 +80,41 @@ export function useContainerScene(
           );
         };
 
+        // 在空白处按住鼠标左右拖动可以转动箱体；链接、按钮、输入框上不触发
+        const drag = { active: false, moved: false, startX: 0 };
+        const onDown = (e: PointerEvent) => {
+          if (e.pointerType !== 'mouse' || e.button !== 0) return;
+          if (!activeRef.current) return;
+          const target = e.target instanceof Element ? e.target : null;
+          if (target?.closest(INTERACTIVE)) return;
+          drag.active = true;
+          drag.moved = false;
+          drag.startX = e.clientX;
+        };
+        const onDrag = (e: PointerEvent) => {
+          if (!drag.active) return;
+          const dx = e.clientX - drag.startX;
+          if (!drag.moved && Math.abs(dx) < DRAG_THRESHOLD) return;
+          if (!drag.moved) {
+            drag.moved = true;
+            document.documentElement.classList.add(DRAGGING_CLASS);
+            window.getSelection()?.removeAllRanges();
+          }
+          scene.setSpin(dx * DRAG_SPEED, true);
+        };
+        const onUp = () => {
+          if (!drag.active) return;
+          drag.active = false;
+          if (drag.moved) {
+            document.documentElement.classList.remove(DRAGGING_CLASS);
+            scene.setSpin(0, false);
+          }
+        };
+
+        window.addEventListener('pointerdown', onDown);
+        window.addEventListener('pointermove', onDrag, { passive: true });
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
         window.addEventListener('pointermove', onPointer, { passive: true });
         document.addEventListener('visibilitychange', syncRunning);
         syncRunning();
@@ -78,6 +123,11 @@ export function useContainerScene(
         cleanup = () => {
           resizeObserver.disconnect();
           window.removeEventListener('pointermove', onPointer);
+          window.removeEventListener('pointerdown', onDown);
+          window.removeEventListener('pointermove', onDrag);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+          document.documentElement.classList.remove(DRAGGING_CLASS);
           document.removeEventListener('visibilitychange', syncRunning);
           syncRef.current = () => {};
           handleRef.current = null;

@@ -19,6 +19,7 @@
 
 .title {
   margin-top: 16px;
+  animation: unveil 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.45s both;
   color: var(--portal-text);
   font-family: var(--portal-hero-font-family);
   font-size: clamp(48px, 9vw, 150px);
@@ -47,5 +48,42 @@
 @media (max-width: 760px) {
   .hero {
     padding: 128px 24px 48px;
+  }
+}
+
+// 进场：小标题先亮，大标题自下而上揭开，副标题随后浮现。
+// 起始延迟留给换页的箱门转场
+.kicker {
+  animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both;
+}
+
+.subtitle {
+  animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.75s both;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+}
+
+@keyframes unveil {
+  from {
+    transform: translateY(0.28em);
+    clip-path: inset(0 0 100% 0);
+  }
+
+  to {
+    transform: none;
+    clip-path: inset(-0.2em -0.2em -0.2em -0.2em);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kicker,
+  .title,
+  .subtitle {
+    animation: none;
   }
 }

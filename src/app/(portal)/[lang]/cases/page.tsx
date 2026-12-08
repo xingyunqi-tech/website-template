@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { Suspense } from 'react';
 import { type Lang, localizeHref } from '@/i18n/config';
 import { getMessages } from '@/i18n/messages';
@@ -11,6 +10,7 @@ import { getPortalConfig } from '@/server/services/config';
 import { getPostsPage } from '@/server/services/portal-posts';
 import inner from '../_components/inner-page.module.scss';
 import { PageHero } from '../_components/PageHero';
+import { Showcase } from './_components/Showcase';
 import styles from './page.module.scss';
 
 /** 案例页一次展示的上限 */
@@ -50,11 +50,9 @@ async function Cases({ params }: { params: LangParams }) {
         subtitle={cases.subtitle}
         title={cases.title}
       />
-      <section className={inner.section}>
-        <Suspense>
-          <CaseList category={cases.category} lang={lang} />
-        </Suspense>
-      </section>
+      <Suspense>
+        <CaseList category={cases.category} lang={lang} />
+      </Suspense>
     </div>
   );
 }
@@ -71,36 +69,22 @@ async function CaseList({ category, lang }: { category: string; lang: Lang }) {
   }
 
   return (
-    <ul className={styles.gallery}>
-      {items.map((item) => (
-        <li className={styles.cell} key={item.id}>
-          <Link
-            className={styles.card}
-            href={localizeHref(`/posts/${item.slug}`, lang)}
-          >
-            <div className={styles.cover}>
-              {item.coverImage ? (
-                <img alt={item.title} src={item.coverImage} />
-              ) : (
-                <span aria-hidden className={inner.mono}>
-                  {t.imagePlaceholder}
-                </span>
-              )}
-            </div>
-            <time
-              className={`${inner.mono} ${styles.date}`}
-              dateTime={dayjs(item.publishedAt).toISOString()}
-            >
-              {dayjs(item.publishedAt).format('YYYY-MM-DD')}
-            </time>
-            <h2 className={styles.title}>{item.title}</h2>
-            {item.excerpt && <p className={styles.excerpt}>{item.excerpt}</p>}
-            <span className={`${inner.mono} ${styles.more}`}>
-              {t.viewCase} <span aria-hidden>→</span>
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <Showcase
+      items={items.map((item) => {
+        // 摘要约定写成「品类 · 路线 · 说明」：前两段做标签，其余是说明
+        const parts = item.excerpt.split(' · ');
+        const tagged = parts.length >= 3;
+        return {
+          id: item.id,
+          href: localizeHref(`/posts/${item.slug}`, lang),
+          title: item.title,
+          tags: tagged ? parts.slice(0, 2) : [],
+          text: tagged ? parts.slice(2).join(' · ') : item.excerpt,
+          date: dayjs(item.publishedAt).format('YYYY-MM-DD'),
+          cover: item.coverImage,
+        };
+      })}
+      viewLabel={t.viewCase}
+    />
   );
 }

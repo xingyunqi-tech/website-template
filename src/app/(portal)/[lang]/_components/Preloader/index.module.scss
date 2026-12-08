@@ -1,0 +1,127 @@
+$count: 1.3s;
+$leave-at: 1.5s;
+$leave: 0.8s;
+
+// 读数：可做动画的整数
+@property --intro-n {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.intro {
+  display: flex;
+  position: fixed;
+  z-index: 400;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  animation: leave $leave cubic-bezier(0.7, 0, 0.2, 1) $leave-at both;
+  background: var(--portal-bg-deep);
+  color: var(--portal-text);
+  inset: 0;
+  gap: 22px;
+}
+
+.mark {
+  animation: pop 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+
+  // 右上那只箱子落回原位再被吊起
+  :global([data-lift]) {
+    animation: lift 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
+  }
+}
+
+.name {
+  animation: pop 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+  font-family: var(--portal-mono-font-family);
+  font-size: 13px;
+  letter-spacing: 0.42em;
+  text-indent: 0.42em;
+  text-transform: uppercase;
+}
+
+.meter {
+  display: flex;
+  align-items: center;
+  width: min(280px, 60vw);
+  margin-top: 18px;
+  color: var(--portal-text-3);
+  font-family: var(--portal-mono-font-family);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  gap: 14px;
+}
+
+.line {
+  position: relative;
+  flex: 1;
+  height: 1px;
+  background: rgb(var(--portal-text-rgb) / 0.18);
+
+  &::after {
+    position: absolute;
+    transform-origin: 0 50%;
+    animation: fill $count cubic-bezier(0.5, 0, 0.2, 1) both;
+    background: var(--portal-primary);
+    content: "";
+    inset: 0;
+  }
+}
+
+.count {
+  min-width: 3.2em;
+  animation: count $count cubic-bezier(0.5, 0, 0.2, 1) both;
+  text-align: right;
+  counter-reset: n var(--intro-n);
+
+  &::after {
+    content: counter(n) "%";
+  }
+}
+
+@keyframes count {
+  from {
+    --intro-n: 0;
+  }
+
+  to {
+    --intro-n: 100;
+  }
+}
+
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+}
+
+@keyframes lift {
+  from {
+    transform: translate(0, 0);
+  }
+
+  to {
+    transform: translate(4px, -4px);
+  }
+}
+
+@keyframes leave {
+  to {
+    transform: translateY(-100%);
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro {
+    display: none;
+  }
+}

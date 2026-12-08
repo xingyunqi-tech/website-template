@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { FloatingCartons } from '@/components/FloatingCartons';
 import { DEFAULT_PORTAL_LOGO } from '@/constants/portal';
 import { type Lang, languageOf, localizeHref } from '@/i18n/config';
 import { getMessages } from '@/i18n/messages';
@@ -43,6 +44,9 @@ export async function PortalFooter({ lang }: { lang: Lang }) {
 
   return (
     <footer className={styles.footer} id="site-footer">
+      <div className={styles.drift}>
+        <FloatingCartons count={9} maxSize={13} minSize={6} />
+      </div>
       <div className={styles.top}>
         <div className={styles.brand}>
           <Link

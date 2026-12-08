@@ -9,6 +9,19 @@
   color: #fff;
 }
 
+// 背景里漂着的小纸箱，压暗后不抢文字
+.drift {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0.4;
+}
+
+.top,
+.bottom {
+  position: relative;
+}
+
 .top {
   display: flex;
   flex-wrap: wrap;

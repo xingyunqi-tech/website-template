@@ -1,0 +1,252 @@
+@use "../../../../../../styles/mixin.scss" as *;
+
+// 卡片与画框的尺寸：画框比封面四周各大 14px
+$card-width: min(46vw, 620px);
+$cover-height: 46vh;
+$cover-top: 17vh;
+$frame-pad: 14px;
+
+.show {
+  position: relative;
+  height: var(--show-height);
+}
+
+.pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+
+// 固定在正中的画框，卡片从它里面滑过
+.frame {
+  position: absolute;
+  z-index: 2;
+  top: calc(#{$cover-top} - #{$frame-pad});
+  left: 50%;
+  width: calc(#{$card-width} + #{$frame-pad * 2});
+  height: calc(#{$cover-height} + #{$frame-pad * 2});
+  transform: translateX(-50%);
+  border: 1px dashed rgb(var(--portal-text-rgb) / 0.45);
+  pointer-events: none;
+}
+
+.corner {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  background: var(--portal-primary);
+}
+
+.tl {
+  top: -5px;
+  left: -5px;
+}
+
+.tr {
+  top: -5px;
+  right: -5px;
+}
+
+.bl {
+  bottom: -5px;
+  left: -5px;
+}
+
+.br {
+  right: -5px;
+  bottom: -5px;
+}
+
+.strip {
+  display: flex;
+  position: absolute;
+  top: $cover-top;
+  // 第一张卡片居中
+  left: calc(50% - #{$card-width} / 2);
+  will-change: transform;
+  gap: 5vw;
+}
+
+.card {
+  flex: none;
+  width: $card-width;
+  transform-origin: 50% calc(#{$cover-height} / 2);
+  will-change: transform, opacity;
+
+  --caption: 1;
+}
+
+.cover {
+  display: block;
+  height: $cover-height;
+  overflow: hidden;
+  background: var(--portal-surface);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+// 箱唛样式的封面
+.mark {
+  display: flex;
+  position: relative;
+  box-sizing: border-box;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  padding: 28px 32px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgb(0 0 0 / 0.16) 0 6px,
+      transparent 6px 15px,
+      rgb(255 255 255 / 0.07) 15px 20px,
+      transparent 20px 30px
+    ),
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--portal-primary) 88%, #000),
+      color-mix(in srgb, var(--portal-primary) 46%, #000)
+    );
+  color: #f6ecdd;
+}
+
+.markNo {
+  font-family: var(--portal-hero-font-family);
+  font-size: clamp(88px, 13vw, 190px);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 0.8;
+}
+
+.markTags {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--portal-mono-font-family);
+  font-size: clamp(14px, 1.5vw, 20px);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  gap: 6px;
+}
+
+.barcode {
+  position: absolute;
+  right: 32px;
+  bottom: 28px;
+  width: 22%;
+  height: 54px;
+  background: repeating-linear-gradient(
+    90deg,
+    #f6ecdd 0 2px,
+    transparent 2px 5px,
+    #f6ecdd 5px 9px,
+    transparent 9px 11px,
+    #f6ecdd 11px 12px,
+    transparent 12px 16px
+  );
+  opacity: 0.85;
+}
+
+.caption {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-top: calc(#{$frame-pad} + 22px);
+  transform: translateY(calc((1 - var(--caption)) * 18px));
+  opacity: var(--caption);
+  gap: 10px;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  color: var(--portal-primary);
+  font-family: var(--portal-mono-font-family);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  gap: 4px 18px;
+
+  span {
+    color: var(--portal-text-3);
+  }
+}
+
+.title {
+  font-family: var(--portal-hero-font-family);
+  font-size: clamp(24px, 2.6vw, 38px);
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.text {
+  @include erow(2);
+
+  color: var(--portal-text-2);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.more {
+  margin-top: 4px;
+  transition: color 0.2s ease;
+  color: var(--portal-primary);
+  font-family: var(--portal-mono-font-family);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+
+  &:hover {
+    color: var(--portal-text);
+  }
+}
+
+.counter {
+  position: absolute;
+  top: calc(#{$cover-top} - #{$frame-pad} - 28px);
+  left: calc(50% - #{$card-width} / 2 - #{$frame-pad});
+  color: var(--portal-text-2);
+  font-family: var(--portal-mono-font-family);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+}
+
+@media (max-width: 760px), (prefers-reduced-motion: reduce) {
+  .show {
+    height: auto;
+    padding: 0 24px 72px;
+  }
+
+  .pin {
+    position: static;
+    height: auto;
+    overflow: visible;
+  }
+
+  .frame,
+  .counter {
+    display: none;
+  }
+
+  .strip {
+    position: static;
+    flex-direction: column;
+    gap: 56px;
+  }
+
+  .card {
+    width: auto;
+  }
+
+  .cover {
+    height: 300px;
+  }
+
+  .caption {
+    padding-top: 20px;
+  }
+}

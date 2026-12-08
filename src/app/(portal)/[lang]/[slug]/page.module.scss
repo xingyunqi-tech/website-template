@@ -1,21 +1,191 @@
 @use "../../../../styles/mixin.scss" as *;
 
+// 单页（关于我们等）用浅色：从深色页面切过来形成明暗反转。
+// 只需改写这一组颜色变量，富文本等子元素跟着变
 .article {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: fluid(133px, 200px) 24px fluid(93px, 140px);
+  --portal-bg: #f1eee6;
+  --portal-bg-rgb: 241 238 230;
+  --portal-surface: #e6e1d5;
+  --portal-surface-rgb: 230 225 213;
+  --portal-line: #d3cdbf;
+  --portal-line-strong: #b5ae9d;
+  --portal-text: #0a1220;
+  --portal-text-rgb: 10 18 32;
+  --portal-text-2: #36445c;
+  --portal-text-3: #5b6a82;
+  // 浅底上的橙色加深一档，保证文字对比度
+  --portal-primary: #b8480a;
+
+  padding: 0 fluid(80px, 120px) fluid(93px, 140px);
+  background: var(--portal-bg);
+  color: var(--portal-text);
+}
+
+// 页头：左边大标题，右边一段导语，底边对齐
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: fluid(150px, 210px) 0 fluid(44px, 64px);
+  border-bottom: 2px solid var(--portal-text);
+  gap: 28px 64px;
 }
 
 .title {
-  color: var(--portal-text);
+  animation: unveil 1s cubic-bezier(0.16, 1, 0.3, 1) 0.45s both;
   font-family: var(--portal-hero-font-family);
-  font-size: fluid(48px, 64px);
+  font-size: clamp(52px, 9.5vw, 156px);
   font-weight: 900;
-  line-height: 1.15;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  word-break: keep-all;
 }
 
-.body {
-  margin-top: 64px;
+:global([data-script="latin"]) .title {
+  font-size: clamp(44px, 7.5vw, 124px);
+}
+
+.lead {
+  flex: 0 1 420px;
+  padding-bottom: 0.5em;
+  color: var(--portal-text-2);
+  font-size: clamp(18px, 1.6vw, 22px);
+  line-height: 1.6;
+}
+
+// 正文：左侧一列窄的页名标签，右侧是阅读栏
+.layout {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) minmax(0, 720px) minmax(0, 0.6fr);
+  padding-top: fluid(48px, 72px);
+  column-gap: 56px;
+}
+
+.label {
+  position: sticky;
+  top: 112px;
+  align-self: start;
+  padding-top: 10px;
+  border-top: 1px solid var(--portal-text);
+  color: var(--portal-text-3);
+  font-family: var(--portal-mono-font-family);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+}
+
+// 富文本在这一页的排版：加大字号与行距，小标题带序号和分隔线，列表做成条目
+.article .body {
   color: var(--portal-text);
-  font-size: 20px;
+  font-size: 19px;
+  line-height: 1.85;
+  counter-reset: section;
+
+  > :first-child {
+    margin-top: 0;
+  }
+
+  p {
+    margin: 0 0 1.3em;
+  }
+
+  h2 {
+    margin: 72px 0 22px;
+    padding-top: 26px;
+    border-top: 1px solid var(--portal-line-strong);
+    font-family: var(--portal-hero-font-family);
+    font-size: clamp(28px, 2.8vw, 40px);
+    font-weight: 900;
+    line-height: 1.2;
+    counter-increment: section;
+
+    &::before {
+      display: block;
+      margin-bottom: 12px;
+      color: var(--portal-primary);
+      content: counter(section, decimal-leading-zero);
+      font-family: var(--portal-mono-font-family);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+    }
+  }
+
+  h3 {
+    margin: 40px 0 12px;
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  ul,
+  ol {
+    margin: 0 0 1.4em;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    position: relative;
+    padding: 14px 0 14px 34px;
+    border-bottom: 1px dashed var(--portal-line-strong);
+    line-height: 1.6;
+
+    &::before {
+      position: absolute;
+      top: 14px;
+      left: 0;
+      color: var(--portal-primary);
+      content: "—";
+    }
+  }
+
+  li:first-child {
+    border-top: 1px dashed var(--portal-line-strong);
+  }
+}
+
+@keyframes unveil {
+  from {
+    transform: translateY(0.25em);
+    clip-path: inset(0 0 100% 0);
+  }
+
+  to {
+    transform: none;
+    clip-path: inset(-0.2em);
+  }
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .label {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .article {
+    padding: 0 24px 72px;
+  }
+
+  .head {
+    padding: 128px 0 32px;
+  }
+
+  .article .body {
+    font-size: 17px;
+
+    h2 {
+      margin-top: 52px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title {
+    animation: none;
+  }
 }

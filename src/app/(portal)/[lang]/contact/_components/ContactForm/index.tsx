@@ -4,6 +4,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import type { Messages } from '@/i18n/messages';
 import { useTRPC } from '@/lib/trpc/react';
+import { LEAD_RESET_EVENT, LEAD_SENT_EVENT } from '../ContactScene';
 import styles from './index.module.scss';
 
 const FIELDS = [
@@ -52,6 +53,7 @@ export function ContactForm({
     trpc.leads.submitContact.mutationOptions({
       onSuccess: () => {
         setSubmitted(true);
+        window.dispatchEvent(new Event(LEAD_SENT_EVENT));
         setForm(INITIAL_FORM);
         setErrors({});
       },
@@ -102,7 +104,10 @@ export function ContactForm({
         <p className={styles.successText}>{t.successText}</p>
         <button
           className={styles.linkBtn}
-          onClick={() => setSubmitted(false)}
+          onClick={() => {
+            setSubmitted(false);
+            window.dispatchEvent(new Event(LEAD_RESET_EVENT));
+          }}
           type="button"
         >
           {t.again}

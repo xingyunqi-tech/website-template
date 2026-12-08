@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { FloatingCartons } from '@/components/FloatingCartons';
 import { Reveal } from '../Reveal';
 import shared from '../shared.module.scss';
 import type { CtaConfig } from '../types';
@@ -14,6 +15,9 @@ export function HomeCta({
 
   return (
     <section className={styles.wrap}>
+      <div className={styles.drift}>
+        <FloatingCartons count={18} maxSize={26} minSize={10} />
+      </div>
       <Reveal>
         <div className={styles.inner}>
           {title && (

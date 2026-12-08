@@ -1,3 +1,15 @@
+// 页头右侧放 3D 箱子；内容叠在它上面
+.page {
+  position: relative;
+  overflow-x: clip;
+
+  > header,
+  > section {
+    position: relative;
+    z-index: 1;
+  }
+}
+
 // 左侧联系方式，右侧表单；窄屏时上下排列
 .layout {
   display: flex;

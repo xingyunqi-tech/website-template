@@ -203,6 +203,7 @@ function Stage({
       {children}
       <div className={styles.hud}>
         <span className={styles.spec}>20′ GP · 6.06 × 2.44 × 2.59 m</span>
+        <span className={styles.spec}>Drag ⟷ rotate</span>
         <span className={styles.track}>
           <span className={styles.bar} ref={barRef} />
         </span>

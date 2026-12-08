@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import { Pagination } from '@/components/Pagination';
-import { PostCardGrid } from '@/components/PostCard';
 import { type Lang, localizeHref } from '@/i18n/config';
 import { getMessages } from '@/i18n/messages';
 import { pageAlternates } from '@/i18n/metadata';
@@ -17,6 +16,7 @@ import {
 } from '@/server/services/portal-posts';
 import inner from '../_components/inner-page.module.scss';
 import { PageHero } from '../_components/PageHero';
+import { PostRows } from './_components/PostRows';
 import { PostsSkeleton } from './_components/PostsSkeleton';
 import styles from './page.module.scss';
 
@@ -178,7 +178,7 @@ async function PostsGrid({
 
   return (
     <>
-      <PostCardGrid lang={lang} posts={items} tone="dark" />
+      <PostRows lang={lang} lead={page === 1} posts={items} />
       <Pagination
         basePath={localizeHref(postsPath(category), lang)}
         className={styles.pagination}

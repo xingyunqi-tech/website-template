@@ -1,0 +1,31 @@
+// 页头右侧的箱子：叠在标题后面，不挡操作
+.scene {
+  position: absolute;
+  z-index: 0;
+  top: 24px;
+  right: 0;
+  width: min(56vw, 800px);
+  height: 400px;
+  // 驶出画面：先慢后快
+  transition: transform 1.5s cubic-bezier(0.6, 0, 0.9, 0.4);
+  pointer-events: none;
+
+  &[data-gone="true"] {
+    transform: translateX(115%);
+  }
+
+  &[data-gone="false"] {
+    transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+.canvas {
+  width: 100%;
+  height: 100%;
+  transition: opacity 1s ease;
+  opacity: 0;
+
+  &.ready {
+    opacity: 1;
+  }
+}

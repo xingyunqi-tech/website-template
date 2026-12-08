@@ -55,9 +55,18 @@ async function SinglePageContent({ params }: { params: PageParams }) {
   const row = localizeContent(stored, lang);
   return (
     <article className={styles.article}>
-      <h1 className={styles.title}>{row.title}</h1>
+      <header className={styles.head}>
+        <h1 className={styles.title}>{row.title}</h1>
+        {row.summary && <p className={styles.lead}>{row.summary}</p>}
+      </header>
       {row.content && (
-        <SafeHtml className={`rich-text ${styles.body}`} html={row.content} />
+        <div className={styles.layout}>
+          {/* 左侧的页名标签随正文滚动吸顶 */}
+          <p aria-hidden className={styles.label}>
+            {row.title}
+          </p>
+          <SafeHtml className={`rich-text ${styles.body}`} html={row.content} />
+        </div>
       )}
       {preview && <PreviewBanner path={localizeHref(`/${slug}`, lang)} />}
     </article>
