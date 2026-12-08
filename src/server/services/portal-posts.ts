@@ -56,6 +56,33 @@ export async function getPostsPage(
   });
 }
 
+/**
+ * 案例页用的列表。案例页是静态预渲染的：读取失败（例如构建时没有数据库）时
+ * 降级为空列表并很快重试，而不是让整个页面的预渲染失败。
+ */
+export async function getCasePosts(
+  category: string,
+  limit: number,
+  lang: Lang = DEFAULT_LANG,
+) {
+  'use cache';
+  cacheTag(POSTS_TAG, POST_CATEGORIES_TAG);
+  try {
+    const { items } = await api.posts.paged({
+      page: 1,
+      pageSize: limit,
+      category,
+      lang,
+    });
+    cacheLife('minutes');
+    return items;
+  } catch (err) {
+    console.warn('[posts] 案例读取失败，已降级为空列表:', err);
+    cacheLife('fallback');
+    return [];
+  }
+}
+
 export async function getPostCategories() {
   'use cache';
   cacheTag(POST_CATEGORIES_TAG);

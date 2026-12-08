@@ -7,7 +7,7 @@ import { type LangParams, resolveLang } from '@/i18n/params';
 import dayjs from '@/lib/dayjs';
 import { isValidSlug } from '@/lib/slug';
 import { getPortalConfig } from '@/server/services/config';
-import { getPostsPage } from '@/server/services/portal-posts';
+import { getCasePosts } from '@/server/services/portal-posts';
 import inner from '../_components/inner-page.module.scss';
 import { PageHero } from '../_components/PageHero';
 import { Showcase } from './_components/Showcase';
@@ -60,9 +60,9 @@ async function Cases({ params }: { params: LangParams }) {
 async function CaseList({ category, lang }: { category: string; lang: Lang }) {
   const t = getMessages(lang).pages;
   // 分类别名来自后台配置，格式不对时按「没有案例」处理
-  const { items } = isValidSlug(category)
-    ? await getPostsPage(1, MAX_CASES, category, lang)
-    : { items: [] };
+  const items = isValidSlug(category)
+    ? await getCasePosts(category, MAX_CASES, lang)
+    : [];
 
   if (items.length === 0) {
     return <p className={styles.empty}>{t.casesEmpty}</p>;

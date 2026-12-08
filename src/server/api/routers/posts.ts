@@ -4,6 +4,7 @@ import {
   desc,
   eq,
   getTableColumns,
+  ilike,
   isNull,
   ne,
   or,
@@ -23,6 +24,7 @@ import type { db as Db } from '@/server/db';
 import { postCategories, posts } from '@/server/db/schema';
 import {
   assertUpdated,
+  escapeLikePattern,
   isUniqueViolation,
   rethrowUniqueConflict,
   SLUG_CONFLICT_MESSAGE,
@@ -217,12 +219,35 @@ export const postsRouter = createTRPCRouter({
         .object({
           page: z.number().int().min(1).default(1),
           pageSize: z.number().int().min(1).max(100).default(20),
+          /** 按标题模糊搜索 */
+          search: z.string().trim().max(128).optional(),
+          /** 只看某个分类；'none' 表示未分类 */
+          categoryId: z.union([idSchema, z.literal('none')]).optional(),
+          /** 排除某个分类（文章列表不混入案例） */
+          excludeCategoryId: idSchema.optional(),
+          isPublished: z.boolean().optional(),
         })
         .default({ page: 1, pageSize: 20 }),
     )
     .query(async ({ input, ctx }) => {
       const { page, pageSize } = input;
       const offset = (page - 1) * pageSize;
+      const where = and(
+        input.search
+          ? ilike(posts.title, `%${escapeLikePattern(input.search)}%`)
+          : undefined,
+        input.categoryId === 'none'
+          ? isNull(posts.categoryId)
+          : input.categoryId === undefined
+            ? undefined
+            : eq(posts.categoryId, input.categoryId),
+        input.categoryId === undefined && input.excludeCategoryId !== undefined
+          ? outsideCategory(input.excludeCategoryId)
+          : undefined,
+        input.isPublished === undefined
+          ? undefined
+          : eq(posts.isPublished, input.isPublished),
+      );
       const [rows, total] = await Promise.all([
         ctx.db
           .select({
@@ -231,10 +256,11 @@ export const postsRouter = createTRPCRouter({
           })
           .from(posts)
           .leftJoin(postCategories, eq(posts.categoryId, postCategories.id))
-          .orderBy(desc(posts.publishedAt))
+          .where(where)
+          .orderBy(desc(posts.publishedAt), desc(posts.id))
           .limit(pageSize)
           .offset(offset),
-        ctx.db.$count(posts),
+        ctx.db.$count(posts, where),
       ]);
       return { items: rows, total, page, pageSize };
     }),

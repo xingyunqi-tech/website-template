@@ -1,12 +1,116 @@
-.frontLink {
+// 侧栏的底色与定位写在组件的 style 上（要盖过 antd 的内联样式）
+$sider-text: #eef3fa;
+
+.sider {
+  z-index: 20;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  height: 100vh;
+}
+
+.siderInner {
   display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.brand {
+  display: flex;
+  flex: none;
   align-items: center;
-  gap: 0.5rem;
-  color: #6b7280;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
+  height: 64px;
+  padding: 0 20px;
+  overflow: hidden;
+  color: $sider-text;
+  gap: 12px;
 
   &:hover {
-    color: #111827;
+    color: $sider-text;
   }
+}
+
+.brandName {
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu {
+  flex: 1;
+  padding: 8px 8px 0;
+  overflow-y: auto;
+}
+
+.collapse {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 48px;
+  padding: 0 28px;
+  transition: color 0.2s ease;
+  border: 0;
+  border-top: 1px solid rgb(238 243 250 / 0.1);
+  background: none;
+  color: rgb(238 243 250 / 0.55);
+  font-size: 14px;
+  cursor: pointer;
+  gap: 10px;
+
+  &:hover {
+    color: $sider-text;
+  }
+}
+
+.header {
+  display: flex;
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  padding: 0 24px;
+  line-height: 1;
+}
+
+.title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.user {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 8px;
+  transition: background 0.2s ease;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  gap: 8px;
+
+  &:hover {
+    background: rgb(0 0 0 / 0.04);
+  }
+}
+
+.userName {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

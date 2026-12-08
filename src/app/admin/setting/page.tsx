@@ -16,12 +16,15 @@ import {
 } from 'antd';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import ConfigEditor, {
+  countMissingTranslations,
   type EditMode,
   type LinkOption,
   LinkOptionsContext,
   SchemaForm,
 } from '@/components/antd/ConfigEditor';
 import { frontendConfigSchema } from '@/constants/frontend-config';
+import { TRANSLATION_LANGUAGES } from '@/i18n/config';
+import type { JsonSchema } from '@/lib/config-schema';
 import { type FrontendConfig, mergeConfig } from '@/lib/frontend-config';
 import { trpcErrorMessage } from '@/lib/trpc/error-message';
 import { useTRPC } from '@/lib/trpc/react';
@@ -122,6 +125,10 @@ export default function AdminSettingPage() {
   );
   const [draft, setDraft] = useState<FrontendConfig>(savedConfig);
   const [editMode, setEditMode] = useState<EditMode>('visual');
+  // 加载圈等水合完成后再显示：配置查询在服务端和浏览器首帧的加载状态可能不同，
+  // 直接用它决定首帧结构会造成水合不一致
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => setHydrated(true), []);
   const [jsonError, setJsonError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -134,6 +141,16 @@ export default function AdminSettingPage() {
   );
 
   const canSave = isDirty && !jsonError;
+
+  // 各语言还有多少个字段没翻译，显示在页头，改完即时更新
+  const missing = useMemo(
+    () =>
+      countMissingTranslations(
+        frontendConfigSchema as Record<string, JsonSchema>,
+        draft as Record<string, unknown>,
+      ),
+    [draft],
+  );
 
   const handleSave = useCallback(() => {
     if (jsonError) {
@@ -165,18 +182,29 @@ export default function AdminSettingPage() {
           top: 0,
           zIndex: 10,
           display: 'flex',
+          flexWrap: 'wrap',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: 16,
+          gap: '12px 16px',
           padding: '20px 0 16px',
           marginBottom: 8,
           background: token.colorBgLayout,
         }}
       >
-        <Space align="center" size={12}>
+        <Space align="center" size={[12, 8]} wrap>
           <Typography.Text type="secondary">
             品牌、导航、首页区块、SEO 与页脚，保存后门户即时生效
           </Typography.Text>
+          {TRANSLATION_LANGUAGES.map((l) => {
+            const count = missing[l.locale] ?? 0;
+            return (
+              <Tag color={count > 0 ? 'gold' : 'green'} key={l.locale}>
+                {count > 0
+                  ? `${l.label}：${count} 项未翻译`
+                  : `${l.label}：已全部翻译`}
+              </Tag>
+            );
+          })}
           {isDirty && <Tag color="warning">有未保存的修改</Tag>}
         </Space>
         <Space>
@@ -210,7 +238,7 @@ export default function AdminSettingPage() {
         </Space>
       </div>
 
-      <Spin spinning={isLoading}>
+      <Spin spinning={hydrated && isLoading}>
         {editMode === 'visual' ? (
           <div
             style={{

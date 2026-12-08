@@ -19,23 +19,20 @@ $ease: 150ms cubic-bezier(0.4, 0, 0.2, 1);
   min-height: 100vh;
   overflow: hidden;
   background:
-    radial-gradient(
-      ellipse at 20% 0%,
-      color-mix(in srgb, var(--signin-primary) 22%, transparent),
-      transparent 55%
-    ),
+    radial-gradient(ellipse at 20% 0%, rgb(42 98 214 / 0.3), transparent 55%),
     radial-gradient(
       ellipse at 100% 100%,
-      rgb(80 90 255 / 0.16),
+      rgb(42 98 214 / 0.16),
       transparent 50%
     ),
-    #060608;
+    #0a1220;
   color: #fff;
 }
 
 .aside {
   display: flex;
   position: relative;
+  z-index: 1;
   flex-direction: column;
   justify-content: space-between;
   padding: 3rem;
@@ -48,7 +45,10 @@ $ease: 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
   color: #fff;
+  gap: 12px;
   font-size: 1.25rem;
   font-weight: 600;
   line-height: 1.75rem;

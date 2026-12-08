@@ -1,8 +1,27 @@
 'use client';
 
-import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
+import {
+  DeleteOutlined,
+  HolderOutlined,
+  PlusOutlined,
+} from '@ant-design/icons';
 import { json } from '@codemirror/lang-json';
 import { oneDark } from '@codemirror/theme-one-dark';
+import {
+  DndContext,
+  type DragEndEvent,
+  PointerSensor,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core';
+import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
+import {
+  arrayMove,
+  SortableContext,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import CodeMirror from '@uiw/react-codemirror';
 import {
   Alert,
@@ -19,7 +38,6 @@ import {
   Radio,
   Rate,
   Row,
-  Segmented,
   Select,
   Slider,
   Space,
@@ -29,15 +47,22 @@ import {
 } from 'antd';
 import {
   createContext,
+  type ReactNode,
   useCallback,
   useContext,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
 } from 'react';
 import { ImageUploader } from '@/components/antd/ImageUploader';
-import { LANGUAGES, LOCALES, type LocaleKey } from '@/i18n/config';
+import {
+  DEFAULT_LANGUAGE,
+  DEFAULT_LOCALE,
+  LANGUAGES,
+  TRANSLATION_LANGUAGES,
+} from '@/i18n/config';
 import {
   extractDefaults,
   type IObjectSchema,
@@ -47,10 +72,6 @@ import {
 import dayjs from '@/lib/dayjs';
 
 // ==================== 常量 ====================
-
-const localeLabels = Object.fromEntries(
-  LANGUAGES.map((l) => [l.locale, l.label]),
-) as Record<LocaleKey, string>;
 
 export interface LinkOption {
   label: string;
@@ -62,6 +83,11 @@ export const LinkOptionsContext = createContext<LinkOption[]>([]);
 
 // ==================== 子组件 ====================
 
+/**
+ * 多语言文本：每种语言一行，同时可见，行首标出语言。
+ * 行由语言注册表生成，新增语言后这里自动多出一行。
+ * 默认语言已填而某种语言留空时，那一行标黄提示「未翻译」。
+ */
 function I18nField({
   value,
   onChange,
@@ -71,49 +97,215 @@ function I18nField({
   value: Record<string, string>;
   onChange: (v: Record<string, string>) => void;
   disabled?: boolean;
-  /** 大于 1 时使用多行输入框，语言切换放在上方 */
+  /** 大于 1 时使用多行输入框 */
   rows?: number;
 }) {
-  const [activeLang, setActiveLang] = useState<string>(LOCALES[0]);
-  if (rows && rows > 1) {
-    return (
-      <Space orientation="vertical" size={8} style={{ width: '100%' }}>
-        <Segmented
-          onChange={(v) => setActiveLang(v as string)}
-          options={LOCALES.map((k) => ({
-            value: k,
-            label: localeLabels[k] || k,
-          }))}
-          size="small"
-          value={activeLang}
-        />
-        <Input.TextArea
-          disabled={disabled}
-          onChange={(e) => onChange({ ...value, [activeLang]: e.target.value })}
-          rows={rows}
-          value={value[activeLang] ?? ''}
-        />
-      </Space>
-    );
-  }
+  const multiline = !!rows && rows > 1;
+  const hasDefault = !!(value[DEFAULT_LOCALE] ?? '').trim();
   return (
-    <Space.Compact style={{ width: '100%' }}>
-      <Segmented
-        onChange={(v) => setActiveLang(v as string)}
-        options={LOCALES.map((k) => ({
-          value: k,
-          label: localeLabels[k] || k,
-        }))}
-        size="middle"
-        value={activeLang}
-      />
-      <Input
-        disabled={disabled}
-        onChange={(e) => onChange({ ...value, [activeLang]: e.target.value })}
-        style={{ flex: 1 }}
-        value={value[activeLang] ?? ''}
-      />
-    </Space.Compact>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+      {LANGUAGES.map((l) => {
+        const text = value[l.locale] ?? '';
+        const missing =
+          l.locale !== DEFAULT_LOCALE && hasDefault && !text.trim();
+        const shared = {
+          disabled,
+          lang: l.htmlLang,
+          placeholder: missing
+            ? `未翻译，门户将显示${DEFAULT_LANGUAGE.label}`
+            : undefined,
+          status: missing ? ('warning' as const) : undefined,
+          value: text,
+        };
+        return (
+          <div
+            key={l.locale}
+            style={{
+              display: 'flex',
+              alignItems: multiline ? 'flex-start' : 'center',
+              gap: 8,
+            }}
+          >
+            <span
+              style={{
+                flex: 'none',
+                width: 34,
+                marginTop: multiline ? 5 : 0,
+                padding: '2px 0',
+                borderRadius: 4,
+                background: 'var(--ant-color-fill-secondary)',
+                color: 'var(--ant-color-text-secondary)',
+                fontSize: 12,
+                fontWeight: 600,
+                lineHeight: '18px',
+                textAlign: 'center',
+              }}
+              title={l.label}
+            >
+              {l.short}
+            </span>
+            {multiline ? (
+              <Input.TextArea
+                {...shared}
+                onChange={(e) =>
+                  onChange({ ...value, [l.locale]: e.target.value })
+                }
+                rows={rows}
+              />
+            ) : (
+              <Input
+                {...shared}
+                onChange={(e) =>
+                  onChange({ ...value, [l.locale]: e.target.value })
+                }
+              />
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** 统计各语言还有多少个多语言字段没翻译（默认语言已填、该语言留空） */
+export function countMissingTranslations(
+  schema: Record<string, JsonSchema>,
+  value: Record<string, any> | undefined,
+): Record<string, number> {
+  const missing: Record<string, number> = Object.fromEntries(
+    TRANSLATION_LANGUAGES.map((l) => [l.locale, 0]),
+  );
+  const walk = (
+    props: Record<string, JsonSchema>,
+    data: Record<string, any> | undefined,
+  ) => {
+    for (const [key, field] of Object.entries(props)) {
+      const fieldValue = data?.[key];
+      if (field.type === 'object') {
+        walk(field.properties, fieldValue);
+      } else if (field.type === 'array' && field.items.type === 'object') {
+        const itemProps = field.items.properties;
+        for (const item of (fieldValue ?? []) as Record<string, any>[]) {
+          walk(itemProps, item);
+        }
+      } else if (field.type === 'string' && field.inputType === 'i18n') {
+        const text =
+          fieldValue && typeof fieldValue === 'object'
+            ? (fieldValue as Record<string, string>)
+            : {};
+        if (!(text[DEFAULT_LOCALE] ?? '').trim()) continue;
+        for (const l of TRANSLATION_LANGUAGES) {
+          if (!(text[l.locale] ?? '').trim()) {
+            missing[l.locale] = (missing[l.locale] ?? 0) + 1;
+          }
+        }
+      }
+    }
+  };
+  walk(schema, value);
+  return missing;
+}
+
+/** 取一个列表项里第一段可读文字，显示在卡片标题上，方便一眼找到要改的那项 */
+function itemSummary(
+  props: Record<string, JsonSchema>,
+  item: Record<string, any> | undefined,
+): string {
+  for (const [key, field] of Object.entries(props)) {
+    if (field.type !== 'string') continue;
+    const fieldValue = item?.[key];
+    const text =
+      typeof fieldValue === 'string'
+        ? fieldValue
+        : fieldValue && typeof fieldValue === 'object'
+          ? ((fieldValue as Record<string, string>)[DEFAULT_LOCALE] ?? '')
+          : '';
+    if (text.trim()) return text.trim().split('\n')[0] ?? '';
+  }
+  return '';
+}
+
+/** 可拖拽排序的一项：把拖拽手柄交给内容自己摆放 */
+function SortableItem({
+  id,
+  children,
+}: {
+  id: string;
+  children: (handle: ReactNode) => ReactNode;
+}) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id });
+  return (
+    <div
+      ref={setNodeRef}
+      style={{
+        position: 'relative',
+        zIndex: isDragging ? 10 : undefined,
+        transform: CSS.Translate.toString(transform),
+        transition,
+        opacity: isDragging ? 0.85 : 1,
+      }}
+    >
+      {children(
+        <span
+          ref={setActivatorNodeRef}
+          style={{
+            display: 'inline-flex',
+            padding: 4,
+            color: 'var(--ant-color-text-tertiary)',
+            cursor: 'grab',
+            touchAction: 'none',
+          }}
+          title="拖动调整顺序"
+          {...attributes}
+          {...listeners}
+        >
+          <HolderOutlined />
+        </span>,
+      )}
+    </div>
+  );
+}
+
+/** 列表项的拖拽排序容器。项没有稳定的 id，用下标当标识 */
+function SortableList({
+  count,
+  onMove,
+  children,
+}: {
+  count: number;
+  onMove: (from: number, to: number) => void;
+  children: ReactNode;
+}) {
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+  );
+  // DndContext 默认用自增计数生成无障碍属性的 id，服务端和浏览器数出来的不一样，
+  // 会触发水合不一致；传入 useId 生成的稳定 id
+  const contextId = useId();
+  const ids = Array.from({ length: count }, (_, i) => `item-${i}`);
+  const handleDragEnd = ({ active, over }: DragEndEvent) => {
+    if (!over || active.id === over.id) return;
+    onMove(ids.indexOf(String(active.id)), ids.indexOf(String(over.id)));
+  };
+  return (
+    <DndContext
+      id={contextId}
+      modifiers={[restrictToVerticalAxis]}
+      onDragEnd={handleDragEnd}
+      sensors={sensors}
+    >
+      <SortableContext items={ids} strategy={verticalListSortingStrategy}>
+        {children}
+      </SortableContext>
+    </DndContext>
   );
 }
 
@@ -163,7 +355,7 @@ function SchemaFields({
             // 改为多语言之前保存的纯字符串，归入默认语言
             const i18nValue = (
               typeof fieldValue === 'string'
-                ? { [LOCALES[0]]: fieldValue }
+                ? { [DEFAULT_LOCALE]: fieldValue }
                 : fieldValue && typeof fieldValue === 'object'
                   ? fieldValue
                   : {}
@@ -499,31 +691,61 @@ function SchemaFields({
           if (items.type === 'object') {
             return (
               <div>
-                {list.map((item, idx) => (
-                  <Card
-                    extra={
-                      <Button
-                        danger
-                        disabled={disabled}
-                        icon={<DeleteOutlined />}
-                        onClick={() => handleRemove(idx)}
-                        size="small"
-                        type="text"
-                      />
-                    }
-                    key={idx}
-                    size="small"
-                    style={{ marginBottom: 8 }}
-                    title={`${items.title} ${idx + 1}`}
-                  >
-                    <SchemaFields
-                      disabled={disabled}
-                      onChange={(v) => handleItemChange(idx, v)}
-                      schema={items.properties}
-                      value={item || {}}
-                    />
-                  </Card>
-                ))}
+                <SortableList
+                  count={list.length}
+                  onMove={(from, to) =>
+                    onFieldChange(arrayMove(list, from, to))
+                  }
+                >
+                  {list.map((item, idx) => {
+                    const summary = itemSummary(items.properties, item);
+                    return (
+                      <SortableItem id={`item-${idx}`} key={idx}>
+                        {(handle) => (
+                          <Card
+                            extra={
+                              <Button
+                                danger
+                                disabled={disabled}
+                                icon={<DeleteOutlined />}
+                                onClick={() => handleRemove(idx)}
+                                size="small"
+                                type="text"
+                              />
+                            }
+                            size="small"
+                            style={{ marginBottom: 8 }}
+                            title={
+                              <Space size={6}>
+                                {!disabled && handle}
+                                <span>
+                                  {items.title} {idx + 1}
+                                </span>
+                                {summary && (
+                                  <span
+                                    style={{
+                                      color: 'var(--ant-color-text-secondary)',
+                                      fontWeight: 400,
+                                    }}
+                                  >
+                                    · {summary}
+                                  </span>
+                                )}
+                              </Space>
+                            }
+                          >
+                            <SchemaFields
+                              disabled={disabled}
+                              onChange={(v) => handleItemChange(idx, v)}
+                              schema={items.properties}
+                              value={item || {}}
+                            />
+                          </Card>
+                        )}
+                      </SortableItem>
+                    );
+                  })}
+                </SortableList>
                 <Button
                   block
                   disabled={disabled}

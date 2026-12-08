@@ -1,0 +1,181 @@
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  margin-bottom: 16px;
+  gap: 16px;
+}
+
+.stat {
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  padding: 20px 22px 18px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+  border: 1px solid var(--ant-color-border-secondary);
+  border-radius: 12px;
+  background: var(--ant-color-bg-container);
+  color: var(--ant-color-text);
+  gap: 6px;
+
+  &:hover {
+    border-color: var(--ant-color-primary);
+    box-shadow: 0 6px 20px rgb(10 18 32 / 0.08);
+    color: var(--ant-color-text);
+  }
+}
+
+.statIcon {
+  position: absolute;
+  top: 20px;
+  right: 22px;
+  color: var(--ant-color-primary);
+  font-size: 20px;
+}
+
+.statLabel {
+  color: var(--ant-color-text-secondary);
+  font-size: 14px;
+}
+
+.statValue {
+  font-size: 40px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.statHint {
+  display: flex;
+  align-items: center;
+  color: var(--ant-color-text-tertiary);
+  font-size: 13px;
+  gap: 6px;
+}
+
+// 有待处理的事项时整张卡片用深色强调
+.accent {
+  border-color: #0a1220;
+  background: #0a1220;
+  color: #eef3fa;
+
+  &:hover {
+    color: #eef3fa;
+  }
+
+  .statLabel,
+  .statHint {
+    color: rgb(238 243 250 / 0.7);
+  }
+
+  .statValue {
+    color: var(--ant-color-primary);
+  }
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.leads {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--ant-color-border-secondary);
+
+    &:first-child {
+      padding-top: 0;
+    }
+
+    &:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+  }
+}
+
+.leadHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  strong {
+    flex: none;
+  }
+
+  span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.leadText {
+  display: -webkit-box;
+  margin: 6px 0;
+  overflow: hidden;
+  color: var(--ant-color-text-secondary);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.muted {
+  color: var(--ant-color-text-tertiary);
+  font-size: 13px;
+}
+
+.chart {
+  display: flex;
+  align-items: flex-end;
+  height: 120px;
+  gap: 5px;
+}
+
+.bar {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  height: 100%;
+
+  span {
+    width: 100%;
+    border-radius: 3px 3px 0 0;
+    background: var(--ant-color-primary);
+  }
+}
+
+.chartAxis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  color: var(--ant-color-text-tertiary);
+  font-size: 12px;
+}
+
+.shortcuts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+@media (max-width: 900px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

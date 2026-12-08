@@ -1,18 +1,10 @@
 'use client';
 
 import { useMutation, useQuery } from '@tanstack/react-query';
-import {
-  App,
-  Button,
-  Form,
-  Input,
-  InputNumber,
-  Modal,
-  Space,
-  Table,
-} from 'antd';
+import { App, Button, Form, Input, Modal, Space, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useState } from 'react';
+import { DraggableTable } from '@/components/antd/DraggableTable';
 import { TRANSLATION_LANGUAGES } from '@/i18n/config';
 import type { NameTranslations } from '@/lib/content-translations';
 import { slugify, validateSlugField } from '@/lib/slug';
@@ -25,7 +17,6 @@ interface CategoryForm {
   name: string;
   translations?: NameTranslations | null;
   slug: string;
-  sortOrder: number;
 }
 
 export default function AdminPostCategoriesPage() {
@@ -49,7 +40,6 @@ export default function AdminPostCategoriesPage() {
       trpcErrorMessage(err, '操作失败', {
         name: '名称',
         slug: 'URL 别名',
-        sortOrder: '排序',
       }),
     );
 
@@ -75,6 +65,19 @@ export default function AdminPostCategoriesPage() {
     }),
   );
 
+  const reorder = useMutation(
+    trpc.postCategories.adminReorder.mutationOptions({
+      onSuccess: () => {
+        message.success('顺序已保存');
+        void refetch();
+      },
+      onError: (err) => {
+        onError(err);
+        void refetch();
+      },
+    }),
+  );
+
   const openEdit = (r: CategoryItem | null) => {
     setEditing(r);
     setModalOpen(true);
@@ -83,16 +86,29 @@ export default function AdminPostCategoriesPage() {
   const handleSubmit = (vals: CategoryForm) => {
     const payload = { ...vals, slug: vals.slug.trim() };
     if (editing) {
-      update.mutate({ id: editing.id, ...payload });
+      // 顺序由拖拽决定，编辑时保持原位
+      update.mutate({
+        id: editing.id,
+        ...payload,
+        sortOrder: editing.sortOrder,
+      });
     } else {
-      create.mutate(payload);
+      // 新分类排到最后
+      const last = Math.max(-1, ...(data ?? []).map((c) => c.sortOrder));
+      create.mutate({ ...payload, sortOrder: Math.min(last + 1, 9999) });
     }
   };
 
   const columns: ColumnsType<CategoryItem> = [
     { title: '名称', dataIndex: 'name' },
     { title: 'URL 别名', dataIndex: 'slug' },
-    { title: '排序', dataIndex: 'sortOrder', width: 100 },
+    ...TRANSLATION_LANGUAGES.map((l) => ({
+      title: `名称（${l.label}）`,
+      render: (_: unknown, r: CategoryItem) =>
+        r.translations?.[l.locale]?.name ?? (
+          <Typography.Text type="secondary">未翻译</Typography.Text>
+        ),
+    })),
     {
       title: '操作',
       width: 140,
@@ -127,20 +143,23 @@ export default function AdminPostCategoriesPage() {
         style={{
           marginBottom: 16,
           display: 'flex',
-          justifyContent: 'flex-end',
+          alignItems: 'center',
+          justifyContent: 'space-between',
         }}
       >
+        <Typography.Text type="secondary">拖动左侧手柄调整顺序</Typography.Text>
         <Button onClick={() => openEdit(null)} type="primary">
           + 添加分类
         </Button>
       </div>
 
-      <Table
+      {/* 拖动每行左侧的手柄调整顺序，松手即保存；门户的分类按这个顺序显示 */}
+      <DraggableTable
         columns={columns}
         dataSource={data ?? []}
-        loading={isLoading}
+        loading={isLoading || reorder.isPending}
+        onOrderChange={(rows) => reorder.mutate({ ids: rows.map((r) => r.id) })}
         pagination={false}
-        rowKey="id"
         size="middle"
       />
 
@@ -153,7 +172,7 @@ export default function AdminPostCategoriesPage() {
       >
         <Form<CategoryForm>
           form={form}
-          initialValues={editing ?? { sortOrder: 0 }}
+          initialValues={editing ?? undefined}
           layout="vertical"
           onFinish={handleSubmit}
           onValuesChange={(changed: Partial<CategoryForm>) => {
@@ -188,9 +207,6 @@ export default function AdminPostCategoriesPage() {
             rules={[{ required: true }, { validator: validateSlugField }]}
           >
             <Input placeholder="例如 news" />
-          </Form.Item>
-          <Form.Item extra="数字越小越靠前" label="排序" name="sortOrder">
-            <InputNumber max={9999} min={0} style={{ width: '100%' }} />
           </Form.Item>
           <Form.Item>
             <Button

@@ -1,15 +1,25 @@
 'use client';
 
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { App, Button, Form, Input, Modal, Space, Spin, Table, Tag } from 'antd';
+import {
+  App,
+  Button,
+  Drawer,
+  Form,
+  Input,
+  Space,
+  Spin,
+  Table,
+  Tag,
+} from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useEffect, useState } from 'react';
 import { EllipsisCell } from '@/components/antd/EllipsisCell';
 import {
   collectTranslations,
   initialBodies,
+  LocaleTabs,
   type TranslatedBodies,
-  TranslationFields,
 } from '@/components/antd/TranslationFields';
 import { RichTextEditor } from '@/components/RichTextEditor';
 import type { ContentTranslations } from '@/lib/content-translations';
@@ -194,13 +204,12 @@ export default function AdminPagesPage() {
         size="middle"
       />
 
-      <Modal
+      <Drawer
         destroyOnHidden
-        footer={null}
-        onCancel={closeModal}
+        onClose={closeModal}
         open={editingId !== null}
+        size="min(980px, 94vw)"
         title={editingId === 'new' ? '添加页面' : '编辑页面'}
-        width={960}
       >
         {loadingDetail ? (
           <Spin style={{ display: 'block', margin: '48px auto' }} />
@@ -215,7 +224,7 @@ export default function AdminPagesPage() {
             }}
           />
         )}
-      </Modal>
+      </Drawer>
     </div>
   );
 }
@@ -283,11 +292,7 @@ function PageEditor({
           form.setFieldValue('slug', slugify(changed.title));
         }
       }}
-      style={{ marginTop: 16 }}
     >
-      <Form.Item label="标题" name="title" rules={[{ required: true }]}>
-        <Input maxLength={512} />
-      </Form.Item>
       <Form.Item
         extra="页面访问地址为 /<别名>，可在门户设置的导航菜单中直接选择"
         label="URL 别名"
@@ -296,21 +301,28 @@ function PageEditor({
       >
         <Input placeholder="例如 about-us" />
       </Form.Item>
-      <Form.Item
-        extra="用于 SEO 描述，留空则从正文自动截取"
-        label="摘要"
-        name="summary"
-      >
-        <Input.TextArea maxLength={512} rows={2} showCount />
-      </Form.Item>
-      <Form.Item label="正文内容">
-        <RichTextEditor
-          defaultValue={content}
-          onChange={setContent}
-          onUploadError={(msg) => message.error(msg)}
-        />
-      </Form.Item>
-      <TranslationFields
+      <LocaleTabs
+        base={
+          <>
+            <Form.Item label="标题" name="title" rules={[{ required: true }]}>
+              <Input maxLength={512} />
+            </Form.Item>
+            <Form.Item
+              extra="显示在页头标题旁，也用于 SEO 描述；留空则从正文自动截取"
+              label="摘要"
+              name="summary"
+            >
+              <Input.TextArea maxLength={512} rows={2} showCount />
+            </Form.Item>
+            <Form.Item label="正文">
+              <RichTextEditor
+                defaultValue={content}
+                onChange={setContent}
+                onUploadError={(msg) => message.error(msg)}
+              />
+            </Form.Item>
+          </>
+        }
         bodies={bodies}
         editorKey={initial?.id ?? 'new'}
         onBodyChange={(locale, html) =>

@@ -66,6 +66,22 @@ export const postCategoriesRouter = createTRPCRouter({
       return { success: true };
     }),
 
+  // 拖拽排序：按传入的 id 顺序重写 sortOrder
+  adminReorder: adminProcedure
+    .input(z.object({ ids: z.array(z.number().int()).min(1).max(500) }))
+    .mutation(async ({ input, ctx }) => {
+      await ctx.db.transaction(async (tx) => {
+        for (const [index, id] of input.ids.entries()) {
+          await tx
+            .update(postCategories)
+            .set({ sortOrder: index })
+            .where(eq(postCategories.id, id));
+        }
+      });
+      expireCacheTags(POST_CATEGORIES_TAG);
+      return { success: true };
+    }),
+
   adminDelete: adminProcedure
     .input(z.object({ id: z.number().int() }))
     .mutation(async ({ input, ctx }) => {

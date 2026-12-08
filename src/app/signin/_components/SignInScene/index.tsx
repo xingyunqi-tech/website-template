@@ -1,55 +1,54 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import type { Keyframe } from '@/components/ParticleScene/engine';
-import { useParticleScene } from '@/components/ParticleScene/useParticleScene';
+import type { SceneKey } from '@/components/ContainerScene/engine';
+import { useContainerScene } from '@/components/ContainerScene/useContainerScene';
 import styles from './index.module.scss';
 
-const SECONDARY_COLOR = '#4f5bff';
-const IDLE_SHAPE = 2;
-const ACTIVE_SHAPE = 1;
+/** 两幕：关着门的箱子；表单获得焦点时开门 */
+const KEYFRAMES: SceneKey[] = [
+  {
+    camera: [13.5, 7.9, 14],
+    target: [0.4, 4.3, 0],
+    rotation: -0.25,
+    door: 0,
+    stack: 0,
+    wire: 0,
+  },
+  {
+    camera: [14.5, 7.1, 12],
+    target: [0.6, 4.3, 0],
+    rotation: -0.12,
+    door: 1,
+    stack: 0,
+    wire: 0,
+  },
+];
 
-const idle: Keyframe = {
-  camera: [0, 4.5, 7],
-  target: [0, 0, -8],
-  core: [5.5, 0, -8],
-  coreScale: 0.7,
-};
-const active: Keyframe = {
-  camera: [0, 1.5, 6],
-  target: [0, 1, -6],
-  core: [4.6, 1, -6],
-  coreScale: 1.1,
-};
-
-/** 登录页背景：空闲时为旋转星系，表单获得焦点时聚合成球体 */
+/** 登录页背景：与门户同一只集装箱。空闲时关着门，表单获得焦点时把门打开 */
 export function SignInScene({
   primaryColor,
-  active: isActive,
+  brand,
+  active,
 }: {
   primaryColor: string;
+  /** 印在箱体侧面的字样 */
+  brand: string;
   active: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const { handleRef, ready } = useParticleScene(canvasRef, () => ({
+  const { handleRef, ready } = useContainerScene(canvasRef, (canvas) => ({
     primaryColor,
-    secondaryColor: SECONDARY_COLOR,
-    initialShape: IDLE_SHAPE,
-    centers: [
-      [4.6, 1, -6],
-      [5.5, 0, -8],
-      [0, 0, -10],
-      [4.6, 1, -7],
-    ],
-    keyframes: [idle, active, idle, idle, idle],
+    brand,
+    fontFamily: `${getComputedStyle(canvas).getPropertyValue('--font-display').trim() || 'Arial'}, Arial, sans-serif`,
+    keyframes: KEYFRAMES,
+    intro: KEYFRAMES[0] as SceneKey,
   }));
 
   useEffect(() => {
     if (!ready) return;
-    const weights = [0, 0, 0, 0, 0];
-    weights[isActive ? ACTIVE_SHAPE : IDLE_SHAPE] = 1;
-    handleRef.current?.setWeights(weights);
-  }, [ready, isActive, handleRef]);
+    handleRef.current?.setProgress(0, 1, active ? 1 : 0);
+  }, [ready, active, handleRef]);
 
   return (
     <canvas

@@ -24,6 +24,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useId,
   useMemo,
   useState,
 } from 'react';
@@ -96,6 +97,8 @@ export function DraggableTable<T extends WithId>({
   onOrderChange,
   ...rest
 }: DraggableTableProps<T>) {
+  // 稳定的 id：避免 DndContext 自增计数造成服务端与浏览器渲染不一致
+  const contextId = useId();
   const [rows, setRows] = useState<T[]>(dataSource);
 
   useEffect(() => {
@@ -128,6 +131,7 @@ export function DraggableTable<T extends WithId>({
 
   return (
     <DndContext
+      id={contextId}
       modifiers={[restrictToVerticalAxis]}
       onDragEnd={handleDragEnd}
       sensors={sensors}

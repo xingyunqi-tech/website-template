@@ -17,6 +17,7 @@ describe.skipIf(!hasDb)('admin 过程的访问控制', () => {
       'leads.adminList',
       (c: ReturnType<typeof callerFor>) => c.leads.adminList({}),
     ],
+    ['overview.get', (c: ReturnType<typeof callerFor>) => c.overview.get()],
     [
       'page.getFrontendConfig',
       (c: ReturnType<typeof callerFor>) => c.page.getFrontendConfig(),

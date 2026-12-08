@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { LogoMark } from '@/components/LogoMark';
 import { authClient } from '@/lib/auth-client';
 import { isOtpInvalidated, resolveAuthError } from '@/lib/auth-error';
 import type { AuthMethod } from '@/lib/auth-methods';
@@ -378,6 +379,8 @@ interface SignInFormProps {
   defaultPage?: string;
   siteName: string;
   primaryColor: string;
+  /** 印在背景集装箱侧面的字样 */
+  brand: string;
 }
 
 function SignInFormInner({
@@ -385,6 +388,7 @@ function SignInFormInner({
   defaultPage,
   siteName,
   primaryColor,
+  brand,
 }: SignInFormProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -407,9 +411,10 @@ function SignInFormInner({
       className={styles.page}
       style={{ '--signin-primary': primaryColor } as React.CSSProperties}
     >
-      <SignInScene active={focused} primaryColor={primaryColor} />
+      <SignInScene active={focused} brand={brand} primaryColor={primaryColor} />
       <aside className={styles.aside}>
         <Link className={styles.brand} href="/">
+          <LogoMark size={32} />
           {siteName}
         </Link>
         <div>
