@@ -1,0 +1,58 @@
+@use "../../../../../styles/mixin.scss" as *;
+
+.wrap {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 120vh;
+  padding: fluid(93px, 140px) fluid(80px, 120px);
+}
+
+.inner {
+  position: relative;
+  max-width: 1000px;
+  margin: 0 auto;
+  text-align: center;
+
+  &::before {
+    position: absolute;
+    z-index: -1;
+    inset: -60px -100px;
+    background: radial-gradient(
+      ellipse at center,
+      rgb(6 6 8 / 0.7) 0%,
+      rgb(6 6 8 / 0.4) 45%,
+      transparent 70%
+    );
+    content: "";
+  }
+}
+
+.title {
+  background: linear-gradient(
+    180deg,
+    #fff 30%,
+    color-mix(in srgb, var(--portal-primary) 60%, #fff) 130%
+  );
+  background-clip: text;
+  color: transparent;
+  font-family: var(--portal-hero-font-family);
+  font-size: fluid(60px, 88px);
+  font-weight: 400;
+  line-height: 1.08;
+  text-shadow: 0 0 80px rgb(0 0 0 / 0.6);
+}
+
+.description {
+  max-width: 720px;
+  margin: 28px auto 0;
+  color: rgb(255 255 255 / 0.7);
+  font-size: 22px;
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
+.action {
+  margin-top: 52px;
+}

@@ -84,7 +84,7 @@ export default function RootLayout({
   return (
     <html
       className={`${roboto.variable} ${display.variable} ${notoSansSC.variable} ${mono.variable}`}
-      lang="en"
+      lang="zh-CN"
     >
       <body>
         <TRPCReactProvider>{children}</TRPCReactProvider>

@@ -8,7 +8,15 @@ interface PaginationProps {
   /** 列表页路径，页码通过 ?page=n 传递，第 1 页不带参数 */
   basePath: string;
   className?: string;
+  /** 界面文案，默认英文 */
+  labels?: { label: string; previous: string; next: string };
 }
+
+const DEFAULT_LABELS = {
+  label: 'Pagination',
+  previous: 'Previous Page',
+  next: 'Next Page',
+};
 
 type PageSlot = number | 'gap';
 
@@ -34,6 +42,7 @@ export function Pagination({
   totalPages,
   basePath,
   className,
+  labels = DEFAULT_LABELS,
 }: PaginationProps) {
   if (totalPages <= 1) return null;
 
@@ -51,19 +60,19 @@ export function Pagination({
         name="arrow-thin-right"
         width={20}
       />
-      <span>Previous Page</span>
+      <span>{labels.previous}</span>
     </>
   );
   const nextContent = (
     <>
-      <span>Next Page</span>
+      <span>{labels.next}</span>
       <SvgIcon height={20} name="arrow-thin-right" width={20} />
     </>
   );
 
   return (
     <nav
-      aria-label="Pagination"
+      aria-label={labels.label}
       className={`${styles.pagination} ${className ?? ''}`}
     >
       {canPrev ? (

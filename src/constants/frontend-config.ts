@@ -48,7 +48,12 @@ export const frontendConfigSchema = {
           type: 'object',
           title: '菜单项',
           properties: {
-            label: { type: 'string', title: '名称', defaultValue: '' },
+            label: {
+              type: 'string',
+              title: '名称',
+              inputType: 'i18n',
+              defaultValue: { 'zh-CN': '', 'en-US': '' },
+            },
             href: {
               type: 'string',
               title: '链接',
@@ -58,16 +63,17 @@ export const frontendConfigSchema = {
           },
         },
         defaultValue: [
-          { label: 'Home', href: '/' },
-          { label: 'Posts', href: '/posts' },
-          { label: 'Contact', href: '/contact' },
+          { label: { 'zh-CN': '首页', 'en-US': 'Home' }, href: '/' },
+          { label: { 'zh-CN': '动态', 'en-US': 'News' }, href: '/posts' },
+          { label: { 'zh-CN': '联系', 'en-US': 'Contact' }, href: '/contact' },
         ],
       },
       ctaText: {
         type: 'string',
         title: '右侧按钮文字',
         description: '留空则不显示',
-        defaultValue: 'Get in touch',
+        inputType: 'i18n',
+        defaultValue: { 'zh-CN': '获取报价', 'en-US': 'Get a quote' },
       },
       ctaHref: {
         type: 'string',
@@ -90,21 +96,32 @@ export const frontendConfigSchema = {
           eyebrow: {
             type: 'string',
             title: '标题上方小字',
-            defaultValue: '本地与跨境贸易 · Local & cross-border trade',
+            inputType: 'i18n',
+            defaultValue: {
+              'zh-CN': '本地与跨境贸易',
+              'en-US': 'Local & cross-border trade',
+            },
           },
           title: {
             type: 'string',
             title: '主标题',
-            defaultValue: '通达全球',
+            inputType: 'i18n',
+            defaultValue: { 'zh-CN': '通达全球', 'en-US': 'Go global' },
             span: 24,
           },
           subtitle: {
             type: 'string',
             title: '副标题',
-            inputType: 'textarea',
+
             description: '第一行以大字显示，换行后为正文',
-            defaultValue:
-              'Local roots. Global routes.\n从本地采购与分销，到跨境进出口、报关与物流，一个团队把货从产地送到买家手里。',
+            inputType: 'i18n',
+            rows: 3,
+            defaultValue: {
+              'zh-CN':
+                'Local roots. Global routes.\n从本地采购与分销，到跨境进出口、报关与物流，一个团队把货从产地送到买家手里。',
+              'en-US':
+                'Local roots. Global routes.\nFrom local sourcing and distribution to cross-border import, export, customs and logistics — one team moves your goods from origin to buyer.',
+            },
             span: 24,
           },
           backgroundImage: {
@@ -119,7 +136,8 @@ export const frontendConfigSchema = {
           primaryText: {
             type: 'string',
             title: '主按钮文字',
-            defaultValue: '获取报价',
+            inputType: 'i18n',
+            defaultValue: { 'zh-CN': '获取报价', 'en-US': 'Get a quote' },
           },
           primaryHref: {
             type: 'string',
@@ -130,7 +148,8 @@ export const frontendConfigSchema = {
             type: 'string',
             title: '次按钮文字',
             description: '留空则不显示',
-            defaultValue: '查看动态',
+            inputType: 'i18n',
+            defaultValue: { 'zh-CN': '查看动态', 'en-US': 'Read the news' },
           },
           secondaryHref: {
             type: 'string',
@@ -152,21 +171,36 @@ export const frontendConfigSchema = {
               kicker: {
                 type: 'string',
                 title: '小标题',
-                defaultValue: '01 — Not just a box',
+                inputType: 'i18n',
+                defaultValue: {
+                  'zh-CN': '01 — 不只是箱子',
+                  'en-US': '01 — Not just a box',
+                },
               },
               title: {
                 type: 'string',
                 title: '标题',
-                inputType: 'textarea',
-                defaultValue: '不只是\n一个箱子。',
+
+                inputType: 'i18n',
+                rows: 2,
+                defaultValue: {
+                  'zh-CN': '不只是\n一个箱子。',
+                  'en-US': 'Not just\na box.',
+                },
                 span: 24,
               },
               text: {
                 type: 'string',
                 title: '说明',
-                inputType: 'textarea',
-                defaultValue:
-                  '它背后是一条完整的链路：找货、验货、报关、运输、交付。',
+
+                inputType: 'i18n',
+                rows: 3,
+                defaultValue: {
+                  'zh-CN':
+                    '它背后是一条完整的链路：找货、验货、报关、运输、交付。',
+                  'en-US':
+                    'Behind it is the whole chain: sourcing, inspection, customs, shipping and delivery.',
+                },
                 span: 24,
               },
             },
@@ -178,28 +212,43 @@ export const frontendConfigSchema = {
               kicker: {
                 type: 'string',
                 title: '小标题',
-                defaultValue: '02 — Sourcing 采购代理',
+                inputType: 'i18n',
+                defaultValue: {
+                  'zh-CN': '02 — 采购代理',
+                  'en-US': '02 — Sourcing',
+                },
               },
               title: {
                 type: 'string',
                 title: '标题',
-                inputType: 'textarea',
-                defaultValue: '打开，是你的货。',
+
+                inputType: 'i18n',
+                rows: 2,
+                defaultValue: {
+                  'zh-CN': '打开，是你的货。',
+                  'en-US': "Open it.\nIt's your cargo.",
+                },
                 span: 24,
               },
               text: {
                 type: 'string',
                 title: '说明',
-                inputType: 'textarea',
-                defaultValue:
-                  '按需找厂、验货、议价与跟单，装箱前每一件都对得上。',
+
+                inputType: 'i18n',
+                rows: 3,
+                defaultValue: {
+                  'zh-CN': '按需找厂、验货、议价与跟单，装箱前每一件都对得上。',
+                  'en-US':
+                    'We find factories, inspect goods, negotiate and follow every order, so each piece is checked before loading.',
+                },
                 span: 24,
               },
               linkText: {
                 type: 'string',
                 title: '按钮文字',
                 description: '留空则不显示',
-                defaultValue: '',
+                inputType: 'i18n',
+                defaultValue: { 'zh-CN': '', 'en-US': '' },
               },
               linkHref: {
                 type: 'string',
@@ -216,27 +265,39 @@ export const frontendConfigSchema = {
               kicker: {
                 type: 'string',
                 title: '小标题',
-                defaultValue: '03 — Local & cross-border 本地与跨境',
+                inputType: 'i18n',
+                defaultValue: {
+                  'zh-CN': '03 — 本地与跨境',
+                  'en-US': '03 — Local & cross-border',
+                },
               },
               title: {
                 type: 'string',
                 title: '标题',
-                inputType: 'textarea',
-                defaultValue: '一箱，\n到一整船。',
+
+                inputType: 'i18n',
+                rows: 2,
+                defaultValue: {
+                  'zh-CN': '一箱，\n到一整船。',
+                  'en-US': 'One box\nto a full ship.',
+                },
                 span: 24,
               },
               text: {
                 type: 'string',
                 title: '说明',
-                inputType: 'textarea',
-                defaultValue: '',
+
+                inputType: 'i18n',
+                rows: 3,
+                defaultValue: { 'zh-CN': '', 'en-US': '' },
                 span: 24,
               },
               linkText: {
                 type: 'string',
                 title: '按钮文字',
                 description: '留空则不显示',
-                defaultValue: '',
+                inputType: 'i18n',
+                defaultValue: { 'zh-CN': '', 'en-US': '' },
               },
               linkHref: {
                 type: 'string',
@@ -253,13 +314,19 @@ export const frontendConfigSchema = {
               kicker: {
                 type: 'string',
                 title: '小标题',
-                defaultValue: '04 — Process 方案',
+                inputType: 'i18n',
+                defaultValue: { 'zh-CN': '04 — 方案', 'en-US': '04 — Process' },
               },
               title: {
                 type: 'string',
                 title: '标题',
-                inputType: 'textarea',
-                defaultValue: '一单货，\n四步走。',
+
+                inputType: 'i18n',
+                rows: 2,
+                defaultValue: {
+                  'zh-CN': '一单货，\n四步走。',
+                  'en-US': 'One shipment,\nfour steps.',
+                },
                 span: 24,
               },
               steps: {
@@ -269,26 +336,27 @@ export const frontendConfigSchema = {
                   type: 'object',
                   title: '步骤',
                   properties: {
-                    title: { type: 'string', title: '名称', defaultValue: '' },
-                    label: {
+                    title: {
                       type: 'string',
-                      title: '英文标签',
-                      defaultValue: '',
+                      title: '名称',
+                      inputType: 'i18n',
+                      defaultValue: { 'zh-CN': '', 'en-US': '' },
                     },
                   },
                 },
                 defaultValue: [
-                  { title: '需求沟通', label: 'Brief' },
-                  { title: '寻源报价', label: 'Source' },
-                  { title: '通关运输', label: 'Ship' },
-                  { title: '交付结算', label: 'Deliver' },
+                  { title: { 'zh-CN': '需求沟通', 'en-US': 'Brief' } },
+                  { title: { 'zh-CN': '寻源报价', 'en-US': 'Source' } },
+                  { title: { 'zh-CN': '通关运输', 'en-US': 'Ship' } },
+                  { title: { 'zh-CN': '交付结算', 'en-US': 'Deliver' } },
                 ],
               },
               linkText: {
                 type: 'string',
                 title: '按钮文字',
                 description: '留空则不显示',
-                defaultValue: '',
+                inputType: 'i18n',
+                defaultValue: { 'zh-CN': '', 'en-US': '' },
               },
               linkHref: {
                 type: 'string',
@@ -308,12 +376,17 @@ export const frontendConfigSchema = {
           title: {
             type: 'string',
             title: '区块标题',
-            defaultValue: '我们做什么',
+            inputType: 'i18n',
+            defaultValue: { 'zh-CN': '我们做什么', 'en-US': 'What we do' },
           },
           subtitle: {
             type: 'string',
             title: '区块副标题',
-            defaultValue: 'What we do',
+            inputType: 'i18n',
+            defaultValue: {
+              'zh-CN': '四项业务，一个团队。',
+              'en-US': 'Four lines of business, one team.',
+            },
           },
           items: {
             type: 'array',
@@ -331,12 +404,18 @@ export const frontendConfigSchema = {
                   defaultValue: '',
                   span: 24,
                 },
-                title: { type: 'string', title: '标题', defaultValue: '' },
+                title: {
+                  type: 'string',
+                  title: '标题',
+                  inputType: 'i18n',
+                  defaultValue: { 'zh-CN': '', 'en-US': '' },
+                },
                 description: {
                   type: 'string',
                   title: '描述',
-                  inputType: 'textarea',
-                  defaultValue: '',
+                  inputType: 'i18n',
+                  rows: 3,
+                  defaultValue: { 'zh-CN': '', 'en-US': '' },
                   span: 24,
                 },
               },
@@ -344,23 +423,41 @@ export const frontendConfigSchema = {
             defaultValue: [
               {
                 icon: '',
-                title: '本地贸易',
-                description: '本地货源采购、批发与分销。',
+                title: { 'zh-CN': '本地贸易', 'en-US': 'Local trade' },
+                description: {
+                  'zh-CN': '本地货源采购、批发与分销。',
+                  'en-US': 'Local sourcing, wholesale and distribution.',
+                },
               },
               {
                 icon: '',
-                title: '跨境进出口',
-                description: '进口与出口代理，对接海外买家和供应商。',
+                title: { 'zh-CN': '跨境进出口', 'en-US': 'Cross-border trade' },
+                description: {
+                  'zh-CN': '进口与出口代理，对接海外买家和供应商。',
+                  'en-US':
+                    'Import and export agency, connecting overseas buyers and suppliers.',
+                },
               },
               {
                 icon: '',
-                title: '报关与物流',
-                description: '单证、清关、仓储与运输全程跟进。',
+                title: {
+                  'zh-CN': '报关与物流',
+                  'en-US': 'Customs & logistics',
+                },
+                description: {
+                  'zh-CN': '单证、清关、仓储与运输全程跟进。',
+                  'en-US':
+                    'Documents, clearance, warehousing and transport, followed end to end.',
+                },
               },
               {
                 icon: '',
-                title: '采购代理',
-                description: '按需找厂、验货、议价与跟单。',
+                title: { 'zh-CN': '采购代理', 'en-US': 'Sourcing agent' },
+                description: {
+                  'zh-CN': '按需找厂、验货、议价与跟单。',
+                  'en-US':
+                    'Factory search, inspection, negotiation and order follow-up.',
+                },
               },
             ],
           },
@@ -380,7 +477,12 @@ export const frontendConfigSchema = {
               title: '指标',
               properties: {
                 value: { type: 'string', title: '数值', defaultValue: '' },
-                label: { type: 'string', title: '说明', defaultValue: '' },
+                label: {
+                  type: 'string',
+                  title: '说明',
+                  inputType: 'i18n',
+                  defaultValue: { 'zh-CN': '', 'en-US': '' },
+                },
               },
             },
             defaultValue: [],
@@ -395,7 +497,8 @@ export const frontendConfigSchema = {
           title: {
             type: 'string',
             title: '区块标题',
-            defaultValue: '新闻动态',
+            inputType: 'i18n',
+            defaultValue: { 'zh-CN': '新闻动态', 'en-US': 'Latest news' },
           },
           count: {
             type: 'number',
@@ -414,20 +517,28 @@ export const frontendConfigSchema = {
           title: {
             type: 'string',
             title: '标题',
-            defaultValue: '开始合作',
+            inputType: 'i18n',
+            defaultValue: { 'zh-CN': '开始合作', 'en-US': "Let's trade" },
             span: 24,
           },
           description: {
             type: 'string',
             title: '描述',
-            inputType: 'textarea',
-            defaultValue: '告诉我们你的需求，我们会尽快回复。',
+
+            inputType: 'i18n',
+            rows: 3,
+            defaultValue: {
+              'zh-CN': '告诉我们你的需求，我们会尽快回复。',
+              'en-US':
+                'Tell us what you need and we will get back to you shortly.',
+            },
             span: 24,
           },
           buttonText: {
             type: 'string',
             title: '按钮文字',
-            defaultValue: '获取报价',
+            inputType: 'i18n',
+            defaultValue: { 'zh-CN': '获取报价', 'en-US': 'Get a quote' },
           },
           buttonHref: {
             type: 'string',
@@ -489,20 +600,27 @@ export const frontendConfigSchema = {
       tagline: {
         type: 'string',
         title: 'Slogan',
-        defaultValue: 'Your Tagline',
+        inputType: 'i18n',
+        defaultValue: {
+          'zh-CN': '本地与跨境贸易',
+          'en-US': 'Local & cross-border trade',
+        },
       },
       address: {
         type: 'string',
         title: '地址',
         description: '支持换行（输入 \\n 或多行文本）',
-        inputType: 'textarea',
-        defaultValue: '',
+
+        inputType: 'i18n',
+        rows: 3,
+        defaultValue: { 'zh-CN': '', 'en-US': '' },
         span: 24,
       },
       copyright: {
         type: 'string',
         title: '版权信息',
-        defaultValue: '© 2026 Your Company. All Rights Reserved.',
+        inputType: 'i18n',
+        defaultValue: { 'zh-CN': '© 2026 星芸启', 'en-US': '© 2026 XINGYUNQI' },
         span: 24,
       },
       icp: {

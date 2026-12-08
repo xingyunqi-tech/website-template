@@ -1,0 +1,92 @@
+@use "../../../../../styles/mixin.scss" as *;
+
+.hero {
+  justify-content: space-between;
+}
+
+.image {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+  opacity: 0.35;
+  mask: linear-gradient(90deg, #000 30%, transparent 90%);
+  mix-blend-mode: screen;
+}
+
+// 入场动效排在 3D 开场（约 2.6s）之后
+.head > *,
+.copy > * {
+  animation: rise 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.eyebrow {
+  color: var(--portal-primary);
+  font-family: var(--portal-mono-font-family);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  animation-delay: 2.2s;
+}
+
+.title {
+  margin-top: 8px;
+  color: #f2e9da;
+  font-family: var(--portal-hero-font-family);
+  font-size: clamp(72px, 19vw, 276px);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  white-space: nowrap;
+  animation-delay: 2.3s;
+}
+
+.copy {
+  max-width: 440px;
+}
+
+.subtitle {
+  color: #c9bfb0;
+  font-size: 18px;
+  line-height: 1.6;
+  white-space: pre-line;
+  animation-delay: 2.6s;
+
+  &::first-line {
+    color: #f2e9da;
+    font-family: var(--portal-hero-font-family);
+    font-size: clamp(24px, 2.6vw, 38px);
+    line-height: 1.5;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 28px;
+  gap: 14px;
+  animation-delay: 2.75s;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(28px);
+    opacity: 0;
+    filter: blur(16px);
+  }
+
+  to {
+    transform: none;
+    opacity: 1;
+    filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .head > *,
+  .copy > * {
+    animation: none;
+  }
+}

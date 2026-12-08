@@ -1,11 +1,29 @@
 import type { MetadataRoute } from 'next';
 import { cacheLife, cacheTag } from 'next/cache';
 import { env } from '@/env';
+import { alternateHrefs, HTML_LANG, LANGS } from '@/i18n/config';
 import { PAGES_TAG, POSTS_TAG } from '@/server/services/cache-tags';
 import { getPublishedPageSlugs } from '@/server/services/portal-pages';
 import { getPublishedPostSlugs } from '@/server/services/portal-posts';
 
 const BASE_URL = env.BETTER_AUTH_URL ?? 'http://localhost:3000';
+
+/** 一个页面在两种语言下各出一条，并互相标注对应版本 */
+function localized(
+  path: string,
+  rest: Omit<MetadataRoute.Sitemap[number], 'url' | 'alternates'>,
+): MetadataRoute.Sitemap {
+  const hrefs = alternateHrefs(path || '/');
+  const languages = {
+    [HTML_LANG.zh]: `${BASE_URL}${hrefs.zh === '/' ? '' : hrefs.zh}`,
+    [HTML_LANG.en]: `${BASE_URL}${hrefs.en}`,
+  };
+  return LANGS.map((lang) => ({
+    ...rest,
+    url: languages[HTML_LANG[lang]] ?? BASE_URL,
+    alternates: { languages },
+  }));
+}
 
 const STATIC_PATHS = [
   { path: '', priority: 1.0 },
@@ -21,9 +39,8 @@ async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
   'use cache';
   cacheTag(POSTS_TAG, PAGES_TAG);
   cacheLife('minutes');
-  const staticEntries: MetadataRoute.Sitemap = STATIC_PATHS.map(
-    ({ path, priority }) => ({
-      url: `${BASE_URL}${path}`,
+  const staticEntries = STATIC_PATHS.flatMap(({ path, priority }) =>
+    localized(path, {
       lastModified: new Date(),
       changeFrequency: 'monthly',
       priority,
@@ -35,19 +52,21 @@ async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
     getPublishedPageSlugs(),
   ]);
 
-  const pageEntries: MetadataRoute.Sitemap = pageItems.map((p) => ({
-    url: `${BASE_URL}/${p.slug}`,
-    lastModified: p.updatedAt ?? new Date(),
-    changeFrequency: 'monthly',
-    priority: 0.5,
-  }));
+  const pageEntries = pageItems.flatMap((p) =>
+    localized(`/${p.slug}`, {
+      lastModified: p.updatedAt ?? new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.5,
+    }),
+  );
 
-  const postEntries: MetadataRoute.Sitemap = postItems.map((p) => ({
-    url: `${BASE_URL}/posts/${p.slug}`,
-    lastModified: p.updatedAt ?? new Date(),
-    changeFrequency: 'monthly',
-    priority: 0.6,
-  }));
+  const postEntries = postItems.flatMap((p) =>
+    localized(`/posts/${p.slug}`, {
+      lastModified: p.updatedAt ?? new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.6,
+    }),
+  );
 
   return [...staticEntries, ...pageEntries, ...postEntries];
 }

@@ -67,12 +67,36 @@ function I18nField({
   value,
   onChange,
   disabled,
+  rows,
 }: {
   value: Record<string, string>;
   onChange: (v: Record<string, string>) => void;
   disabled?: boolean;
+  /** 大于 1 时使用多行输入框，语言切换放在上方 */
+  rows?: number;
 }) {
   const [activeLang, setActiveLang] = useState<string>(LOCALES[0]);
+  if (rows && rows > 1) {
+    return (
+      <Space orientation="vertical" size={8} style={{ width: '100%' }}>
+        <Segmented
+          onChange={(v) => setActiveLang(v as string)}
+          options={LOCALES.map((k) => ({
+            value: k,
+            label: localeLabels[k] || k,
+          }))}
+          size="small"
+          value={activeLang}
+        />
+        <Input.TextArea
+          disabled={disabled}
+          onChange={(e) => onChange({ ...value, [activeLang]: e.target.value })}
+          rows={rows}
+          value={value[activeLang] ?? ''}
+        />
+      </Space>
+    );
+  }
   return (
     <Space.Compact style={{ width: '100%' }}>
       <Segmented
@@ -137,13 +161,19 @@ function SchemaFields({
             );
           }
           if (fieldSchema.inputType === 'i18n') {
+            // 改为多语言之前保存的纯字符串，归入默认语言
             const i18nValue = (
-              fieldValue && typeof fieldValue === 'object' ? fieldValue : {}
+              typeof fieldValue === 'string'
+                ? { [LOCALES[0]]: fieldValue }
+                : fieldValue && typeof fieldValue === 'object'
+                  ? fieldValue
+                  : {}
             ) as Record<string, string>;
             return (
               <I18nField
                 disabled={disabled}
                 onChange={onFieldChange}
+                rows={fieldSchema.rows}
                 value={i18nValue}
               />
             );

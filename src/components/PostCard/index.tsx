@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { DEFAULT_LANG, type Lang, localizeHref } from '@/i18n/config';
 import dayjs from '@/lib/dayjs';
 import styles from './index.module.scss';
 
@@ -16,14 +17,16 @@ type Tone = 'light' | 'dark';
 export function PostCard({
   post,
   tone = 'light',
+  lang = DEFAULT_LANG,
 }: {
   post: PostCardData;
   tone?: Tone;
+  lang?: Lang;
 }) {
   return (
     <Link
       className={`${styles.card} ${tone === 'dark' ? styles.dark : ''}`}
-      href={`/posts/${post.slug}`}
+      href={localizeHref(`/posts/${post.slug}`, lang)}
     >
       <div className={styles.cover}>
         {post.coverImage ? (
@@ -47,15 +50,17 @@ export function PostCard({
 export function PostCardGrid({
   posts,
   tone,
+  lang,
 }: {
   posts: PostCardData[];
   tone?: Tone;
+  lang?: Lang;
 }) {
   return (
     <ul className={styles.grid}>
       {posts.map((post) => (
         <li key={post.id}>
-          <PostCard post={post} tone={tone} />
+          <PostCard lang={lang} post={post} tone={tone} />
         </li>
       ))}
     </ul>

@@ -1,6 +1,7 @@
 import { getSessionCookie } from 'better-auth/cookies';
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
+import { DEFAULT_LANG, isLang, splitLang } from '@/i18n/config';
 import { isMalformedPortalUrl } from '@/lib/portal-params';
 import { getClientIp } from '@/server/services/get-client-ip';
 import {
@@ -8,6 +9,9 @@ import {
   globalIpLimiter,
   otpSendLimiter,
 } from '@/server/services/rate-limiter';
+
+// 不分语言的顶层路由：后台、登录页与 Next 内部地址
+const NON_PORTAL = /^\/(admin|signin|_not-found)(\/|$)/;
 
 // /admin/* 未携带 session cookie 时直接跳转登录；会话有效性与管理员身份由 admin layout 校验
 const adminPatterns = [/^\/admin(\/|$)/];
@@ -70,10 +74,9 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // 页面在 Suspense 内调用 notFound() 只能返回 200，格式非法的地址在此返回 404；
-  // 目标为多级路径，由 (portal)/[...rest] 同步 notFound()，不会落到单页路由 [slug]
-  if (isMalformedPortalUrl(request.nextUrl)) {
-    return NextResponse.rewrite(new URL('/_not-found/404', request.url));
+  // 其余都是门户页面，交给语言路由；多级未知路径由 (portal)/[lang]/[...rest] 同步 notFound()
+  if (!NON_PORTAL.test(pathname)) {
+    return portalResponse(request);
   }
 
   if (
@@ -86,6 +89,38 @@ export async function proxy(request: NextRequest) {
   }
 
   return NextResponse.next();
+}
+
+/**
+ * 门户页面的语言路由。页面文件都在 (portal)/[lang] 下：
+ * - 默认语言（中文）网址不带前缀，内部改写到 /zh/...
+ * - 显式带默认语言前缀的地址（/zh/...）重定向到不带前缀的规范地址
+ * - 其他语言（/en/...）原样放行
+ */
+function portalResponse(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  const first = pathname.split('/')[1];
+  const { lang, path } = splitLang(pathname);
+
+  if (first === DEFAULT_LANG) {
+    return NextResponse.redirect(new URL(`${path}${search}`, request.url), 308);
+  }
+
+  // 页面在 Suspense 内调用 notFound() 只能返回 200，格式非法的地址在此返回 404；
+  // 校验时先去掉语言前缀
+  const bare = new URL(`${path}${search}`, request.url);
+  if (isMalformedPortalUrl(bare)) {
+    return NextResponse.rewrite(new URL('/_not-found/404', request.url));
+  }
+
+  if (isLang(first)) return NextResponse.next();
+
+  return NextResponse.rewrite(
+    new URL(
+      `/${lang}${pathname === '/' ? '' : pathname}${search}`,
+      request.url,
+    ),
+  );
 }
 
 export const config = {

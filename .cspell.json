@@ -58,7 +58,8 @@
     "PMREM",
     "PCF",
     "metalness",
-    "XINGYUNQI"
+    "XINGYUNQI",
+    "hrefs"
   ],
   "patterns": [
     {

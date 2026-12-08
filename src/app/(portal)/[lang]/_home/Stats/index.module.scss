@@ -1,0 +1,49 @@
+@use "../../../../../styles/mixin.scss" as *;
+
+.stats {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 130vh;
+  padding: fluid(67px, 100px) fluid(80px, 120px) fluid(93px, 140px);
+}
+
+.list {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  padding: 56px 0;
+  border-radius: 28px;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 32px;
+  border-left: 1px solid rgb(255 255 255 / 0.12);
+  gap: 14px;
+  text-align: center;
+
+  &:first-child {
+    border-left: none;
+  }
+}
+
+.value {
+  background: linear-gradient(180deg, #fff 15%, var(--portal-primary) 130%);
+  background-clip: text;
+  color: transparent;
+  font-family: var(--portal-hero-font-family);
+  font-size: fluid(60px, 84px);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.label {
+  color: rgb(255 255 255 / 0.6);
+  font-size: 18px;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+}

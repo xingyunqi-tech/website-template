@@ -1,0 +1,116 @@
+@use "../../../../../styles/mixin.scss" as *;
+
+.header {
+  display: flex;
+  position: fixed;
+  z-index: 100;
+  top: 0;
+  left: 0;
+  right: 0;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: space-between;
+  height: 88px;
+  padding: 0 fluid(80px, 120px);
+  border-bottom: 1px solid rgb(255 255 255 / 0.12);
+  background: rgb(10 10 12 / 0.92);
+  backdrop-filter: blur(12px);
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease;
+
+  &.transparent {
+    border-bottom-color: transparent;
+    background: transparent;
+    backdrop-filter: none;
+  }
+}
+
+.logo {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  height: 40px;
+}
+
+.logoImg {
+  height: 100%;
+  object-fit: contain;
+}
+
+.menu {
+  display: flex;
+  align-items: center;
+  gap: 48px;
+}
+
+.link {
+  position: relative;
+  padding: 8px 0;
+  color: rgb(255 255 255 / 0.75);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+
+  &::after {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    transform: scaleX(0);
+    transition: transform 0.2s ease;
+    background: var(--portal-primary);
+    content: "";
+  }
+
+  &:hover,
+  &.active {
+    color: #fff;
+  }
+
+  &.active::after {
+    transform: scaleX(1);
+  }
+}
+
+.cta {
+  padding: 14px 28px;
+  border-radius: 999px;
+  background: var(--portal-primary);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition: filter 0.2s ease;
+
+  &:hover {
+    filter: brightness(1.1);
+  }
+}
+
+.lang {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: 999px;
+  color: #fff;
+  font-family: var(--portal-mono-font-family);
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+
+  &:hover {
+    border-color: var(--portal-primary);
+    background: rgb(255 255 255 / 0.08);
+  }
+}

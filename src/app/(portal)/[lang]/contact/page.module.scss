@@ -1,0 +1,59 @@
+@use "../../../../styles/mixin.scss" as *;
+
+.page {
+  padding: fluid(133px, 200px) fluid(80px, 120px) fluid(93px, 140px);
+  background: #f6f6f4;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  align-items: stretch;
+  gap: 40px;
+}
+
+.panel {
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  padding: 72px 64px;
+  overflow: hidden;
+  border-radius: 28px;
+  background:
+    radial-gradient(
+      circle at 100% 0%,
+      color-mix(in srgb, var(--portal-primary) 50%, transparent),
+      transparent 60%
+    ),
+    #0a0a0c;
+  color: #fff;
+}
+
+.eyebrow {
+  color: var(--portal-primary);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin-top: 24px;
+  font-family: var(--portal-hero-font-family);
+  font-size: fluid(54px, 72px);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.lead {
+  margin-top: 28px;
+  color: rgb(255 255 255 / 0.72);
+  font-size: 22px;
+  line-height: 1.55;
+}
+
+.formCard {
+  padding: 72px 64px;
+  border-radius: 28px;
+  background: #fff;
+}

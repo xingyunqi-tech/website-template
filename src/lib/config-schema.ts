@@ -52,6 +52,8 @@ export interface IStringSchema extends IBaseSchema {
   enumType?: readonly string[];
   /** image / file 类型上传到 /api/upload 时的 module，默认 'portal' */
   uploadModule?: 'portal' | 'misc';
+  /** inputType 为 'i18n' 时：大于 1 则用多行输入框 */
+  rows?: number;
   defaultValue?: string | Record<string, string>;
 }
 
@@ -161,7 +163,8 @@ function nodeToZod(node: JsonSchema): z.ZodType {
   switch (node.type) {
     case 'string': {
       if (node.inputType === 'i18n') {
-        return z.record(z.string(), z.string());
+        // 兼容改为多语言之前保存的纯字符串
+        return z.union([z.string(), z.record(z.string(), z.string())]);
       }
       if (node.enumType && node.enumType.length > 0) {
         return z.enum(node.enumType as readonly [string, ...string[]]);
@@ -195,4 +198,49 @@ export function buildSchemaZod<T>(schema: ConfigSchema): z.ZodType<Partial<T>> {
     shape[k] = nodeToZod(v).optional();
   }
   return z.object(shape).strict() as z.ZodType<Partial<T>>;
+}
+
+// ==================== 多语言取值 ====================
+
+/** 把类型里的多语言字段（Record<string, string>）换成取值后的字符串 */
+export type Localized<T> =
+  T extends Array<infer U>
+    ? Array<Localized<U>>
+    : T extends Record<string, unknown>
+      ? string extends keyof T
+        ? string
+        : { [K in keyof T]: Localized<T[K]> }
+      : T;
+
+function localizeNode(
+  node: JsonSchema,
+  value: unknown,
+  pick: (text: string | Record<string, string>) => string,
+): unknown {
+  if (node.type === 'object') {
+    return isPlainObject(value)
+      ? localizeValues(node.properties, value, pick)
+      : value;
+  }
+  if (node.type === 'array' && Array.isArray(value)) {
+    return value.map((item) => localizeNode(node.items, item, pick));
+  }
+  if (node.type === 'string' && node.inputType === 'i18n') {
+    if (typeof value === 'string') return value;
+    return isPlainObject(value) ? pick(value as Record<string, string>) : '';
+  }
+  return value;
+}
+
+/** 按 schema 遍历配置，把每个多语言字段替换成 pick 选出的文案 */
+export function localizeValues(
+  properties: Record<string, JsonSchema>,
+  value: Record<string, unknown>,
+  pick: (text: string | Record<string, string>) => string,
+): Record<string, unknown> {
+  const result: Record<string, unknown> = { ...value };
+  for (const [key, node] of Object.entries(properties)) {
+    if (key in value) result[key] = localizeNode(node, value[key], pick);
+  }
+  return result;
 }

@@ -2,7 +2,13 @@ import 'server-only';
 import { eq } from 'drizzle-orm';
 import { cacheLife, cacheTag } from 'next/cache';
 import { cache } from 'react';
-import { type FrontendConfig, mergeConfig } from '@/lib/frontend-config';
+import { type Lang, LOCALE_OF } from '@/i18n/config';
+import {
+  type FrontendConfig,
+  type LocalizedFrontendConfig,
+  localizeConfig,
+  mergeConfig,
+} from '@/lib/frontend-config';
 import { pickI18nText } from '@/lib/i18n-text';
 import { db } from '@/server/db';
 import { systemConfig } from '@/server/db/schema';
@@ -41,6 +47,12 @@ async function readStoredFrontendConfig(): Promise<Partial<FrontendConfig>> {
 export const getFrontendConfig = cache(
   async (): Promise<FrontendConfig> =>
     mergeConfig(await readStoredFrontendConfig()),
+);
+
+// 门户页面用：多语言字段已按当前语言取值，缺失时回退中文
+export const getPortalConfig = cache(
+  async (lang: Lang): Promise<LocalizedFrontendConfig> =>
+    localizeConfig(await getFrontendConfig(), LOCALE_OF[lang]),
 );
 
 // 后台站点名（admin 顶栏、登录页 logo）。优先 basic.systemTitle，回退到 fallback。

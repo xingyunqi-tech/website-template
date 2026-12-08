@@ -6,13 +6,13 @@ test.describe('门户', () => {
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
     const nav = page.getByRole('banner').getByRole('navigation');
-    await nav.getByRole('link', { name: 'Posts', exact: true }).click();
+    await nav.getByRole('link', { name: '动态', exact: true }).click();
     await expect(page).toHaveURL(/\/posts$/);
     await expect(
-      page.getByRole('heading', { level: 1, name: 'Posts' }),
+      page.getByRole('heading', { level: 1, name: '新闻动态' }),
     ).toBeVisible();
 
-    await nav.getByRole('link', { name: 'Contact', exact: true }).click();
+    await nav.getByRole('link', { name: '联系', exact: true }).click();
     await expect(page).toHaveURL(/\/contact$/);
   });
 
@@ -35,7 +35,7 @@ test.describe('门户', () => {
     const res = await page.goto('/no-such-page/deep');
     expect(res?.status()).toBe(404);
     await expect(
-      page.getByRole('heading', { level: 1, name: 'Page not found' }),
+      page.getByRole('heading', { level: 1, name: '页面不存在' }),
     ).toBeVisible();
     await expect(page.getByRole('banner')).toBeVisible();
     await expect(page.locator('#site-footer')).toBeVisible();
@@ -43,7 +43,7 @@ test.describe('门户', () => {
 
   test('导航右侧按钮在其目标页隐藏', async ({ page }) => {
     const cta = page.getByRole('banner').getByRole('link', {
-      name: 'Get in touch',
+      name: '获取报价',
     });
     await page.goto('/');
     await expect(cta).toBeVisible();
@@ -51,14 +51,36 @@ test.describe('门户', () => {
     await expect(cta).toHaveCount(0);
   });
 
+  test('英文站在 /en 下，界面为英文并可切回中文', async ({ page }) => {
+    await page.goto('/en/contact');
+    await expect(page.locator('.portal-root')).toHaveAttribute('lang', 'en');
+    await expect(
+      page.getByRole('button', { name: /Send message/ }),
+    ).toBeVisible();
+    const nav = page.getByRole('banner').getByRole('navigation');
+    await expect(
+      nav.getByRole('link', { name: 'News', exact: true }),
+    ).toHaveAttribute('href', '/en/posts');
+    await page
+      .getByRole('banner')
+      .getByRole('link', { name: '切换到中文' })
+      .click();
+    await expect(page).toHaveURL(/\/contact$/);
+    await expect(page.locator('.portal-root')).toHaveAttribute('lang', 'zh-CN');
+  });
+
+  test('带默认语言前缀的地址重定向到不带前缀的规范地址', async ({ page }) => {
+    await page.goto('/zh/contact');
+    await expect(page).toHaveURL(/\/contact$/);
+    expect(new URL(page.url()).pathname).toBe('/contact');
+  });
+
   test('联系表单提交空表单时提示必填项', async ({ page }) => {
     await page.goto('/contact');
-    await page.getByRole('button', { name: /Send message/ }).click();
-    await expect(page.getByText('This field is required.')).toHaveCount(4);
+    await page.getByRole('button', { name: /提交/ }).click();
+    await expect(page.getByText('此项为必填。')).toHaveCount(4);
     await page.locator('#contact-email').fill('bad');
-    await page.getByRole('button', { name: /Send message/ }).click();
-    await expect(
-      page.getByText('Please enter a valid email address.'),
-    ).toBeVisible();
+    await page.getByRole('button', { name: /提交/ }).click();
+    await expect(page.getByText('请输入有效的邮箱地址。')).toBeVisible();
   });
 });

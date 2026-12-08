@@ -68,7 +68,7 @@ test.describe('门户内容缓存', () => {
 
       await page.goto(`/posts/${slug}`);
       await expect(
-        page.getByRole('heading', { level: 1, name: 'Page not found' }),
+        page.getByRole('heading', { level: 1, name: '页面不存在' }),
       ).toBeVisible();
     } finally {
       await trpcMutation(page, 'posts.adminDelete', { json: { id } });
