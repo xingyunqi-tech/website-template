@@ -1,5 +1,14 @@
 import { TRPCError } from '@trpc/server';
-import { and, desc, eq, getTableColumns, sql } from 'drizzle-orm';
+import {
+  and,
+  desc,
+  eq,
+  getTableColumns,
+  isNull,
+  ne,
+  or,
+  sql,
+} from 'drizzle-orm';
 import { z } from 'zod';
 import { DEFAULT_LANG, LANGS } from '@/i18n/config';
 import {
@@ -36,6 +45,12 @@ const postWriteSchema = z.object({
   isPublished: z.boolean().optional(),
 });
 
+const idSchema = z.number().int().positive().max(2_147_483_647);
+
+/** 不属于指定分类（含未分类）的文章 */
+const outsideCategory = (categoryId: number) =>
+  or(isNull(posts.categoryId), ne(posts.categoryId, categoryId));
+
 async function categoryIdBySlug(db: typeof Db, slug: string) {
   const [row] = await db
     .select({ id: postCategories.id })
@@ -47,12 +62,25 @@ async function categoryIdBySlug(db: typeof Db, slug: string) {
 
 export const postsRouter = createTRPCRouter({
   list: publicProcedure
-    .input(z.object({ limit: z.number().int().min(1).max(50).optional() }))
+    .input(
+      z.object({
+        limit: z.number().int().min(1).max(50).optional(),
+        /** 排除该分类下的文章（如单独成页的案例） */
+        excludeCategoryId: idSchema.optional(),
+      }),
+    )
     .query(async ({ input, ctx }) => {
       const query = ctx.db
         .select()
         .from(posts)
-        .where(eq(posts.isPublished, true))
+        .where(
+          and(
+            eq(posts.isPublished, true),
+            input.excludeCategoryId === undefined
+              ? undefined
+              : outsideCategory(input.excludeCategoryId),
+          ),
+        )
         .orderBy(desc(posts.publishedAt));
       return input.limit ? query.limit(input.limit) : query;
     }),
@@ -71,6 +99,8 @@ export const postsRouter = createTRPCRouter({
         page: z.number().int().min(1).max(10_000).default(1),
         pageSize: z.number().int().min(1).max(50).default(9),
         category: slugSchema.optional(),
+        /** 未指定 category 时，排除该分类下的文章 */
+        excludeCategoryId: idSchema.optional(),
         lang: langSchema,
       }),
     )
@@ -86,6 +116,9 @@ export const postsRouter = createTRPCRouter({
       const published = and(
         eq(posts.isPublished, true),
         categoryId === null ? undefined : eq(posts.categoryId, categoryId),
+        categoryId === null && input.excludeCategoryId !== undefined
+          ? outsideCategory(input.excludeCategoryId)
+          : undefined,
       );
       const [rows, total] = await Promise.all([
         ctx.db
@@ -119,12 +152,20 @@ export const postsRouter = createTRPCRouter({
   adjacent: publicProcedure
     .input(
       z.object({
-        id: z.number().int().positive().max(2_147_483_647),
+        id: idSchema,
+        /** 单独成页的分类：上一篇/下一篇不跨越这个分类的边界 */
+        separateCategoryId: idSchema.optional(),
         lang: langSchema,
       }),
     )
     .query(async ({ input, ctx }) => {
-      const published = eq(posts.isPublished, true);
+      const separate = input.separateCategoryId;
+      const published = and(
+        eq(posts.isPublished, true),
+        separate === undefined
+          ? undefined
+          : sql`coalesce(${posts.categoryId} = ${separate}, false) = coalesce((select ${posts.categoryId} from ${posts} where ${posts.id} = ${input.id}) = ${separate}, false)`,
+      );
       const cols = {
         id: posts.id,
         slug: posts.slug,

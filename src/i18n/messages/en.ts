@@ -16,6 +16,7 @@ export const en: Messages = {
     imagePlaceholder: 'Image',
   },
   posts: {
+    kicker: 'News',
     title: 'News',
     subtitle: 'Company, industry and policy updates.',
     pageTitle: 'News - Page {page}',
@@ -23,6 +24,7 @@ export const en: Messages = {
     categories: 'Categories',
     empty: 'Nothing here yet.',
     back: '← All news',
+    backToCases: '← All cases',
     older: '← Older',
     newer: 'Newer →',
     more: 'More news',

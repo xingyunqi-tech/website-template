@@ -3,6 +3,9 @@ import { Suspense } from 'react';
 import { getMessages } from '@/i18n/messages';
 import { pageAlternates } from '@/i18n/metadata';
 import { type LangParams, resolveLang } from '@/i18n/params';
+import { getPortalConfig } from '@/server/services/config';
+import inner from '../_components/inner-page.module.scss';
+import { PageHero } from '../_components/PageHero';
 import { ContactForm } from './_components/ContactForm';
 import { ContactInfo } from './_components/ContactInfo';
 import styles from './page.module.scss';
@@ -30,19 +33,27 @@ export default function ContactPage({ params }: { params: LangParams }) {
 async function Contact({ params }: { params: LangParams }) {
   const lang = await resolveLang(params);
   const t = getMessages(lang).contact;
+  const cfg = await getPortalConfig(lang);
+  // 后台没填邮箱和地址时不留空栏，表单独占一行
+  const hasInfo = !!(cfg.footer?.address || cfg.social?.email);
   return (
-    <section className={styles.page}>
-      <div className={styles.layout}>
-        <aside className={styles.panel}>
-          <p className={styles.eyebrow}>{t.eyebrow}</p>
-          <h1 className={styles.title}>{t.title}</h1>
-          <p className={styles.lead}>{t.lead}</p>
-          <ContactInfo lang={lang} />
-        </aside>
+    <div className={inner.page}>
+      <PageHero
+        index="05"
+        kicker={t.eyebrow}
+        subtitle={t.lead}
+        title={t.title}
+      />
+      <section className={`${inner.section} ${styles.layout}`}>
+        {hasInfo && (
+          <aside className={styles.panel}>
+            <ContactInfo lang={lang} />
+          </aside>
+        )}
         <div className={styles.formCard}>
           <ContactForm messages={t} />
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }

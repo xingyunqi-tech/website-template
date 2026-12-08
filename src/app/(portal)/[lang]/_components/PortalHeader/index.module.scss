@@ -11,7 +11,7 @@
   align-items: center;
   justify-content: space-between;
   height: 88px;
-  padding: 0 fluid(80px, 120px);
+  padding: 0 clamp(20px, 6vw, 120px);
   border-bottom: 1px solid rgb(255 255 255 / 0.12);
   background: rgb(10 10 12 / 0.92);
   backdrop-filter: blur(12px);
@@ -41,14 +41,16 @@
 .menu {
   display: flex;
   align-items: center;
-  gap: 48px;
+  min-width: 0;
+  // 导航项较多，间距随视口收窄
+  gap: clamp(14px, 2.6vw, 48px);
 }
 
 .link {
   position: relative;
   padding: 8px 0;
   color: rgb(255 255 255 / 0.75);
-  font-size: 18px;
+  font-size: clamp(14px, 1.4vw, 18px);
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
@@ -77,11 +79,11 @@
 }
 
 .cta {
-  padding: 14px 28px;
+  padding: 14px clamp(16px, 2vw, 28px);
   border-radius: 999px;
   background: var(--portal-primary);
   color: #fff;
-  font-size: 18px;
+  font-size: clamp(14px, 1.4vw, 18px);
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;

@@ -6,7 +6,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 80px;
+  flex-wrap: wrap;
+  gap: 24px 80px;
 }
 
 /* Previous / Next：图标 + 文案，gap 8px；可用态 #979BA5，hover 转黑，禁用态 #C4C6CC */
@@ -18,19 +19,19 @@
   border: none;
   background: none;
   cursor: pointer;
-  font-family: "Roboto", sans-serif;
+  font-family: var(--portal-body-font-family);
   font-weight: 400;
   font-size: 16px;
   line-height: 1.4;
-  color: #979ba5;
+  color: var(--pagination-muted, #979ba5);
   transition: color 0.15s ease;
 
   &:hover {
-    color: #000;
+    color: var(--pagination-strong, #000);
   }
 
   &.disabled {
-    color: #c4c6cc;
+    color: var(--pagination-disabled, #c4c6cc);
     cursor: not-allowed;
   }
 }
@@ -52,7 +53,7 @@
   padding: 0;
   border: none;
   background: none;
-  font-family: "Roboto", sans-serif;
+  font-family: var(--portal-body-font-family);
   font-size: 20px;
   line-height: 1.2;
 }
@@ -60,24 +61,24 @@
 /* 非当前页：Regular 20px #979BA5，hover 转黑 */
 .page {
   font-weight: 400;
-  color: #979ba5;
+  color: var(--pagination-muted, #979ba5);
   cursor: pointer;
   transition: color 0.15s ease;
 
   &:hover {
-    color: #000;
+    color: var(--pagination-strong, #000);
   }
 }
 
 /* 当前页：Bold 20px 黑色，不可点 */
 .pageActive {
   font-weight: 700;
-  color: #000;
+  color: var(--pagination-strong, #000);
   cursor: default;
 }
 
 .gap {
-  color: #979ba5;
+  color: var(--pagination-muted, #979ba5);
   font-size: 20px;
   line-height: 1.2;
 }

@@ -15,7 +15,7 @@
 
 .title {
   margin-top: 32px;
-  color: #111;
+  color: #f2e9da;
   font-family: var(--portal-hero-font-family);
   font-size: fluid(42px, 56px);
   font-weight: 400;
@@ -25,7 +25,7 @@
 .text {
   max-width: 720px;
   margin-top: 20px;
-  color: #666;
+  color: #c9bfb0;
   font-size: 22px;
   line-height: 1.5;
 }
@@ -53,7 +53,7 @@
 
 .primary {
   background: var(--portal-primary);
-  color: #fff;
+  color: #0d0a08;
 
   &:hover {
     filter: brightness(1.1);
@@ -61,10 +61,10 @@
 }
 
 .secondary {
-  border: 1px solid #d4d4d4;
-  color: #111;
+  border: 1px solid #6b5e50;
+  color: #f2e9da;
 
   &:hover {
-    border-color: #111;
+    border-color: #f2e9da;
   }
 }

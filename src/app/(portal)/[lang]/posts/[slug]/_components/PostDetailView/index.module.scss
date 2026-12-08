@@ -3,7 +3,7 @@
 .article {
   max-width: 1100px;
   margin: 0 auto;
-  padding: fluid(133px, 200px) 0 fluid(93px, 140px);
+  padding: fluid(133px, 200px) 24px fluid(93px, 140px);
 }
 
 .head {
@@ -13,7 +13,7 @@
 .back {
   display: inline-block;
   margin-bottom: 48px;
-  color: #888;
+  color: #a89f92;
   font-size: 18px;
 
   &:hover {
@@ -31,16 +31,16 @@
 
 .title {
   margin-top: 20px;
-  color: #111;
+  color: #f2e9da;
   font-family: var(--portal-hero-font-family);
   font-size: fluid(48px, 64px);
-  font-weight: 400;
+  font-weight: 900;
   line-height: 1.15;
 }
 
 .summary {
   margin-top: 28px;
-  color: #555;
+  color: #c9bfb0;
   font-size: 24px;
   line-height: 1.55;
 }
@@ -56,7 +56,7 @@
 
 .body {
   margin-top: 64px;
-  color: #222;
+  color: #e6dccb;
   font-size: 20px;
 }
 
@@ -65,7 +65,7 @@
   grid-template-columns: 1fr 1fr;
   margin-top: 96px;
   padding-top: 48px;
-  border-top: 1px solid #e5e5e5;
+  border-top: 1px solid #3a3028;
   gap: 48px;
 }
 
@@ -81,14 +81,14 @@
 }
 
 .adjacentLabel {
-  color: #888;
+  color: #a89f92;
   font-size: 16px;
 }
 
 .adjacentTitle {
   @include erow(2);
 
-  color: #111;
+  color: #f2e9da;
   font-size: 22px;
   font-weight: 600;
   line-height: 1.4;

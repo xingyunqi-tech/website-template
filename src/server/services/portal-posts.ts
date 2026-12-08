@@ -4,12 +4,16 @@ import { cacheLife, cacheTag } from 'next/cache';
 import { DEFAULT_LANG, type Lang } from '@/i18n/config';
 import { api } from '@/lib/trpc/server';
 import { POST_CATEGORIES_TAG, POSTS_TAG } from '@/server/services/cache-tags';
+import { getPortalConfig } from '@/server/services/config';
 
-export async function getLatestPosts(limit?: number) {
+export async function getLatestPosts(
+  limit?: number,
+  excludeCategoryId?: number,
+) {
   'use cache';
   cacheTag(POSTS_TAG);
   try {
-    const rows = await api.posts.list({ limit });
+    const rows = await api.posts.list({ limit, excludeCategoryId });
     cacheLife('minutes');
     return rows;
   } catch (err) {
@@ -38,11 +42,18 @@ export async function getPostsPage(
   pageSize: number,
   category?: string,
   lang: Lang = DEFAULT_LANG,
+  excludeCategoryId?: number,
 ) {
   'use cache';
   cacheTag(POSTS_TAG, POST_CATEGORIES_TAG);
   cacheLife('minutes');
-  return api.posts.paged({ page, pageSize, category, lang });
+  return api.posts.paged({
+    page,
+    pageSize,
+    category,
+    excludeCategoryId,
+    lang,
+  });
 }
 
 export async function getPostCategories() {
@@ -76,9 +87,24 @@ export async function getPublishedPost(slug: string) {
   }
 }
 
-export async function getAdjacentPosts(id: number, lang: Lang = DEFAULT_LANG) {
+export async function getAdjacentPosts(
+  id: number,
+  lang: Lang = DEFAULT_LANG,
+  separateCategoryId?: number,
+) {
   'use cache';
   cacheTag(POSTS_TAG);
   cacheLife('minutes');
-  return api.posts.adjacent({ id, lang });
+  return api.posts.adjacent({ id, lang, separateCategoryId });
+}
+
+/**
+ * 「案例」分类的 id。案例在 /cases 单独成页，不进新闻动态的列表、
+ * 首页最新文章和上一篇/下一篇。未配置或分类不存在时返回 undefined。
+ */
+export async function getCasesCategoryId(): Promise<number | undefined> {
+  const { cases } = await getPortalConfig(DEFAULT_LANG);
+  if (!cases.category) return undefined;
+  const categories = await getPostCategories();
+  return categories.find((c) => c.slug === cases.category)?.id;
 }

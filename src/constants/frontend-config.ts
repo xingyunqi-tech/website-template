@@ -74,6 +74,7 @@ export const frontendConfigSchema = {
           },
           { label: { 'zh-CN': '案例', 'en-US': 'Cases' }, href: '/cases' },
           { label: { 'zh-CN': '动态', 'en-US': 'News' }, href: '/posts' },
+          { label: { 'zh-CN': '关于', 'en-US': 'About' }, href: '/about-us' },
           { label: { 'zh-CN': '联系', 'en-US': 'Contact' }, href: '/contact' },
         ],
       },
@@ -267,13 +268,16 @@ export const frontendConfigSchema = {
                 title: '按钮文字',
                 description: '留空则不显示',
                 inputType: 'i18n',
-                defaultValue: { 'zh-CN': '', 'en-US': '' },
+                defaultValue: {
+                  'zh-CN': '看全部业务',
+                  'en-US': 'See what we do',
+                },
               },
               linkHref: {
                 type: 'string',
                 title: '按钮链接',
                 inputType: 'link',
-                defaultValue: '/',
+                defaultValue: '/business',
               },
             },
           },
@@ -308,7 +312,11 @@ export const frontendConfigSchema = {
 
                 inputType: 'i18n',
                 rows: 3,
-                defaultValue: { 'zh-CN': '', 'en-US': '' },
+                defaultValue: {
+                  'zh-CN': '从一箱货到整批订单，本地与跨境由同一个团队跟进。',
+                  'en-US':
+                    'From a single box to a full shipment, one team follows both local and cross-border orders.',
+                },
                 span: 24,
               },
               linkText: {
@@ -316,13 +324,13 @@ export const frontendConfigSchema = {
                 title: '按钮文字',
                 description: '留空则不显示',
                 inputType: 'i18n',
-                defaultValue: { 'zh-CN': '', 'en-US': '' },
+                defaultValue: { 'zh-CN': '看案例', 'en-US': 'See cases' },
               },
               linkHref: {
                 type: 'string',
                 title: '按钮链接',
                 inputType: 'link',
-                defaultValue: '/',
+                defaultValue: '/cases',
               },
             },
           },
@@ -354,13 +362,16 @@ export const frontendConfigSchema = {
                 title: '按钮文字',
                 description: '留空则不显示',
                 inputType: 'i18n',
-                defaultValue: { 'zh-CN': '', 'en-US': '' },
+                defaultValue: {
+                  'zh-CN': '查看完整方案',
+                  'en-US': 'See the full process',
+                },
               },
               linkHref: {
                 type: 'string',
                 title: '按钮链接',
                 inputType: 'link',
-                defaultValue: '/',
+                defaultValue: '/process',
               },
             },
           },
@@ -629,7 +640,43 @@ export const frontendConfigSchema = {
             },
           },
         },
-        defaultValue: [],
+        defaultValue: [
+          {
+            name: { 'zh-CN': '小批量试单', 'en-US': 'Trial orders' },
+            audience: {
+              'zh-CN': '首次合作、新品测试',
+              'en-US': 'First orders and new products',
+            },
+            description: {
+              'zh-CN':
+                '先用小批量把找货、验货、发运的流程走通，确认没问题再放大。',
+              'en-US':
+                'Start small to prove sourcing, inspection and shipping end to end, then scale up.',
+            },
+          },
+          {
+            name: { 'zh-CN': '整柜出口', 'en-US': 'Full-container export' },
+            audience: {
+              'zh-CN': '出货稳定的卖家',
+              'en-US': 'Sellers with steady volume',
+            },
+            description: {
+              'zh-CN': '订舱、报关、运输一并安排，按固定节奏出货。',
+              'en-US':
+                'Booking, customs and transport arranged together, shipped on a steady schedule.',
+            },
+          },
+          {
+            name: { 'zh-CN': '一站式代采', 'en-US': 'End-to-end sourcing' },
+            audience: { 'zh-CN': '海外买家', 'en-US': 'Overseas buyers' },
+            description: {
+              'zh-CN':
+                '找厂、验货、集货、发运由我们统一跟进，买家只对接一个团队。',
+              'en-US':
+                'We handle factory search, inspection, consolidation and shipping, so buyers deal with one team.',
+            },
+          },
+        ],
       },
     },
   },
@@ -788,7 +835,10 @@ export const frontendConfigSchema = {
         inputType: 'i18n',
         rows: 2,
         span: 24,
-        defaultValue: { 'zh-CN': '', 'en-US': '' },
+        defaultValue: {
+          'zh-CN': '每个案例都写清品类、路线和结果。',
+          'en-US': 'Each case states the product, the route and the result.',
+        },
       },
       category: {
         type: 'string',

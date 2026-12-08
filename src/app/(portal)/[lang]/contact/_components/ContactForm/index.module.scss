@@ -2,8 +2,8 @@
 
 .form {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 32px 28px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 28px 24px;
 }
 
 .full {
@@ -17,8 +17,8 @@
 
 .label {
   margin-bottom: 12px;
-  color: #333;
-  font-size: 17px;
+  color: #c9bfb0;
+  font-size: 15px;
   font-weight: 500;
 }
 
@@ -29,11 +29,11 @@
 .input {
   width: 100%;
   padding: 18px 20px;
-  border: 1px solid #e2e2e2;
-  border-radius: 12px;
+  border: 1px solid #5a4e42;
+  border-radius: 10px;
   outline: none;
-  background: #fafafa;
-  color: #111;
+  background: #17120e;
+  color: #f2e9da;
   font-size: 18px;
   line-height: 1.4;
   transition:
@@ -43,13 +43,13 @@
 
   &:focus {
     border-color: var(--portal-primary);
-    background: #fff;
+    background: #1e1610;
     box-shadow: 0 0 0 4px
-      color-mix(in srgb, var(--portal-primary) 15%, transparent);
+      color-mix(in srgb, var(--portal-primary) 25%, transparent);
   }
 
   &.invalid {
-    border-color: #e5484d;
+    border-color: #ff6b6f;
   }
 }
 
@@ -60,7 +60,7 @@ textarea.input {
 
 .error {
   margin-top: 8px;
-  color: #e5484d;
+  color: #ff8a8d;
   font-size: 15px;
 }
 
@@ -75,8 +75,8 @@ textarea.input {
   padding: 20px 44px;
   border-radius: 999px;
   background: var(--portal-primary);
-  color: #fff;
-  font-size: 20px;
+  color: #0d0a08;
+  font-size: 18px;
   font-weight: 600;
   line-height: 1;
   cursor: pointer;
@@ -98,7 +98,7 @@ textarea.input {
   align-items: flex-start;
   justify-content: center;
   height: 100%;
-  min-height: 480px;
+  min-height: 360px;
 }
 
 .successIcon {
@@ -115,15 +115,15 @@ textarea.input {
 
 .successTitle {
   margin-top: 32px;
-  color: #111;
+  color: #f2e9da;
   font-family: var(--portal-hero-font-family);
   font-size: fluid(36px, 48px);
-  font-weight: 400;
+  font-weight: 700;
 }
 
 .successText {
   margin-top: 16px;
-  color: #666;
+  color: #c9bfb0;
   font-size: 20px;
   line-height: 1.5;
 }

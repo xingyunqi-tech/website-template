@@ -13,8 +13,11 @@ type AdjacentPost = { id: number; slug: string; title: string } | null;
 export default function PostDetailView({
   post,
   adjacent,
+  isCase = false,
   lang,
 }: {
+  /** 案例文章：返回链接指向案例页 */
+  isCase?: boolean;
   lang: Lang;
   post: PostRow;
   adjacent: { prev: AdjacentPost; next: AdjacentPost };
@@ -23,8 +26,11 @@ export default function PostDetailView({
   return (
     <article className={styles.article}>
       <header className={styles.head}>
-        <BackLink className={styles.back} href={localizeHref('/posts', lang)}>
-          {t.back}
+        <BackLink
+          className={styles.back}
+          href={localizeHref(isCase ? '/cases' : '/posts', lang)}
+        >
+          {isCase ? t.backToCases : t.back}
         </BackLink>
         <time
           className={styles.date}

@@ -26,6 +26,8 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  background: #0d0a08;
+  color: #f2e9da;
 }
 
 .portal-root > main {
@@ -98,4 +100,17 @@ body {
   border-radius: 6px;
   overflow-x: auto;
   font-size: 0.875rem;
+}
+
+/* 门户为深色底：富文本里的链接、引用、代码块改用深色配色 */
+.portal-root .rich-text a {
+  color: var(--portal-primary);
+}
+.portal-root .rich-text blockquote {
+  border-left-color: #5a4e42;
+  color: #a89f92;
+}
+.portal-root .rich-text pre {
+  background: #1e1610;
+  color: #f2e9da;
 }

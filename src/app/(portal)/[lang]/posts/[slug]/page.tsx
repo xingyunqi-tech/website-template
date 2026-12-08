@@ -9,6 +9,7 @@ import { postExcerpt } from '@/lib/post-excerpt';
 import { isValidSlug } from '@/lib/slug';
 import {
   getAdjacentPosts,
+  getCasesCategoryId,
   getPublishedPost,
 } from '@/server/services/portal-posts';
 import {
@@ -66,10 +67,17 @@ async function PostDetail({ params }: { params: PostParams }) {
   const stored = preview ? await getPreviewPost(slug) : await getPostRow(slug);
   if (!stored) notFound();
   const row = localizeContent(stored, lang);
-  const adjacent = await getAdjacentPosts(row.id, lang);
+  const casesId = await getCasesCategoryId();
+  const adjacent = await getAdjacentPosts(row.id, lang, casesId);
+  const isCase = casesId !== undefined && row.categoryId === casesId;
   return (
     <>
-      <PostDetailView adjacent={adjacent} lang={lang} post={row} />
+      <PostDetailView
+        adjacent={adjacent}
+        isCase={isCase}
+        lang={lang}
+        post={row}
+      />
       {preview && <PreviewBanner path={localizeHref(`/posts/${slug}`, lang)} />}
     </>
   );

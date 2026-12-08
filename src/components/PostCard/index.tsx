@@ -32,7 +32,8 @@ export function PostCard({
         {post.coverImage ? (
           <img alt={post.title} src={post.coverImage} />
         ) : (
-          <span className={styles.coverFallback}>{post.title}</span>
+          // 没有封面图时只放装饰底纹；标题在下方已经有一遍
+          <span aria-hidden className={styles.coverFallback} />
         )}
       </div>
       <time

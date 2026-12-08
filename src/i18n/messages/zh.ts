@@ -15,6 +15,7 @@ export const zh = {
     imagePlaceholder: '配图',
   },
   posts: {
+    kicker: '动态',
     title: '新闻动态',
     subtitle: '公司、行业与政策动态。',
     pageTitle: '新闻动态 - 第 {page} 页',
@@ -22,6 +23,7 @@ export const zh = {
     categories: '分类',
     empty: '暂无内容。',
     back: '← 全部动态',
+    backToCases: '← 全部案例',
     older: '← 上一篇',
     newer: '下一篇 →',
     more: '更多动态',

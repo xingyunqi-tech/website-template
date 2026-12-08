@@ -59,7 +59,18 @@
     "PCF",
     "metalness",
     "XINGYUNQI",
-    "hrefs"
+    "hrefs",
+    "Hoffmann",
+    "Rahman",
+    "CIF",
+    "DDP",
+    "CIP",
+    "LCL",
+    "FCL",
+    "cbm",
+    "deconsolidated",
+    "AQL",
+    "barcodes"
   ],
   "patterns": [
     {

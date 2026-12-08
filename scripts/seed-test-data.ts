@@ -2,6 +2,10 @@ import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import * as schema from '@/server/db/schema';
 import { resolveDbSslOptions } from '../db-ssl.mjs';
+import { ABOUT } from './content/about';
+import { CATEGORIES, categoryRows } from './content/categories';
+import { LEADS } from './content/leads';
+import { POSTS } from './content/posts';
 
 const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl) {
@@ -17,118 +21,56 @@ const conn = postgres(databaseUrl, sslOptions);
 const db = drizzle(conn, { schema });
 
 async function seed() {
-  console.log('🌱 开始导入示例数据...\n');
+  console.log('🌱 开始导入演示数据（会清空现有文章、分类、单页与咨询）...\n');
 
   console.log('🏷️ 导入文章分类...');
   await db.delete(schema.posts);
   await db.delete(schema.postCategories);
   const categories = await db
     .insert(schema.postCategories)
-    .values([
-      {
-        name: '公司动态',
-        translations: { 'en-US': { name: 'News' } },
-        slug: 'news',
-        sortOrder: 0,
-      },
-      {
-        name: '行业观察',
-        translations: { 'en-US': { name: 'Insights' } },
-        slug: 'insights',
-        sortOrder: 1,
-      },
-      {
-        name: '案例',
-        translations: { 'en-US': { name: 'Cases' } },
-        slug: 'cases',
-        sortOrder: 2,
-      },
-    ])
+    .values(categoryRows())
     .returning({ id: schema.postCategories.id });
-  console.log('  ✓ 3 个分类');
+  console.log(`  ✓ ${CATEGORIES.length} 个分类`);
 
   console.log('📝 导入文章...');
+  const categoryIdBySlug = new Map(
+    CATEGORIES.map(({ slug }, i) => [slug, categories[i]?.id ?? null]),
+  );
   await db.insert(schema.posts).values(
-    Array.from({ length: 12 }, (_, i) => ({
-      slug: `sample-post-${i + 1}`,
-      categoryId: categories[i % 2]?.id ?? null,
-      title: `示例文章 ${i + 1}`,
-      // 奇数篇带英文版，偶数篇留空以演示英文站回退默认语言
-      translations:
-        i % 2 === 0
-          ? {
-              'en-US': {
-                title: `Sample Post ${i + 1}`,
-                content: `<p>This is the content of sample post ${i + 1}.</p>`,
-              },
-            }
-          : null,
-      publishedAt: new Date(Date.UTC(2026, 0, 1 + i * 7)),
-      content: `<p>这是示例文章 ${i + 1} 的正文。</p>`,
-      isPublished: i < 10,
+    POSTS.map((post) => ({
+      slug: post.slug,
+      categoryId: categoryIdBySlug.get(post.category) ?? null,
+      title: post.zh.title,
+      summary: post.zh.summary,
+      content: post.zh.content,
+      translations: { 'en-US': post.en },
+      // 月份按 1–12 书写，Date.UTC 的月份从 0 开始。
+      // 取 UTC 正午：页面按服务器本地时区显示日期，取零点会在西半球时区显示成前一天
+      publishedAt: new Date(
+        Date.UTC(post.date[0], post.date[1] - 1, post.date[2], 12),
+      ),
+      isPublished: post.published ?? true,
     })),
   );
-  // 案例页（/cases）展示「案例」分类下的文章
-  await db.insert(schema.posts).values(
-    Array.from({ length: 5 }, (_, i) => ({
-      slug: `sample-case-${i + 1}`,
-      categoryId: categories[2]?.id ?? null,
-      title: `示例案例 ${i + 1}`,
-      summary: '这里写品类、路线与一句话成果。',
-      translations: {
-        'en-US': {
-          title: `Sample Case ${i + 1}`,
-          summary: 'Product, route and a one-line result go here.',
-        },
-      },
-      publishedAt: new Date(Date.UTC(2026, 3, 1 + i * 5)),
-      content: `<p>这是示例案例 ${i + 1} 的正文。</p>`,
-      isPublished: true,
-    })),
+  const count = (category: string) =>
+    POSTS.filter((post) => post.category === category).length;
+  console.log(
+    `  ✓ ${count('news')} 篇公司动态、${count('insights')} 篇行业观察、${count('cases')} 篇案例`,
   );
-  console.log('  ✓ 12 篇文章（10 篇已发布）、5 篇案例');
 
   console.log('📄 导入单页...');
   await db.delete(schema.pages);
-  await db.insert(schema.pages).values({
-    slug: 'about-us',
-    title: '关于我们',
-    content: '<p>这是示例的关于页面。</p>',
-    translations: {
-      'en-US': {
-        title: 'About Us',
-        content: '<p>This is a sample about page.</p>',
-      },
-    },
-    isPublished: true,
-  });
+  await db.insert(schema.pages).values(ABOUT);
   console.log('  ✓ 1 个单页（/about-us）');
 
   console.log('📮 导入用户咨询...');
   await db.delete(schema.leads);
-  await db.insert(schema.leads).values([
-    {
-      source: 'contact',
-      status: 'new',
-      firstName: 'Jane',
-      lastName: 'Doe',
-      email: 'jane@example.com',
-      company: 'Example Inc.',
-      message: 'Hello, I would like to know more about your services.',
-    },
-    {
-      source: 'contact',
-      status: 'following',
-      firstName: 'John',
-      lastName: 'Smith',
-      email: 'john@example.com',
-      phone: '+1 555 0100',
-      message: 'Please contact me by phone.',
-    },
-  ]);
-  console.log('  ✓ 2 条咨询');
+  await db
+    .insert(schema.leads)
+    .values(LEADS.map((lead) => ({ ...lead, source: 'contact' as const })));
+  console.log(`  ✓ ${LEADS.length} 条咨询`);
 
-  console.log('\n✅ 示例数据导入完成！');
+  console.log('\n✅ 演示数据导入完成！');
 }
 
 seed()

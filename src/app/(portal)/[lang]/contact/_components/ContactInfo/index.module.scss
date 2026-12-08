@@ -1,20 +1,23 @@
 .info {
   display: flex;
   flex-direction: column;
-  margin-top: auto;
-  padding-top: 64px;
-  gap: 32px;
+  gap: 0;
 }
 
 .item {
-  padding-top: 24px;
-  border-top: 1px solid rgb(255 255 255 / 0.15);
+  padding: 24px 0;
+  border-top: 1px solid #3a3028;
+
+  &:last-child {
+    border-bottom: 1px solid #3a3028;
+  }
 }
 
 .label {
-  color: rgb(255 255 255 / 0.5);
-  font-size: 16px;
-  letter-spacing: 0.08em;
+  color: #a89f92;
+  font-family: var(--portal-mono-font-family);
+  font-size: 12px;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
@@ -22,8 +25,8 @@
 .link {
   display: block;
   margin-top: 10px;
-  color: #fff;
-  font-size: 22px;
+  color: #f2e9da;
+  font-size: 20px;
   line-height: 1.5;
   white-space: pre-line;
 }

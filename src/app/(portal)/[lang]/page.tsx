@@ -6,7 +6,10 @@ import { pageAlternates } from '@/i18n/metadata';
 import { type LangParams, resolveLang } from '@/i18n/params';
 import { pickI18nText } from '@/lib/i18n-text';
 import { getFrontendConfig, getPortalConfig } from '@/server/services/config';
-import { getLatestPosts } from '@/server/services/portal-posts';
+import {
+  getCasesCategoryId,
+  getLatestPosts,
+} from '@/server/services/portal-posts';
 import { HomeCta } from './_home/Cta';
 import { HomeFeatures } from './_home/Features';
 import { HomeHero } from './_home/Hero';
@@ -65,7 +68,7 @@ async function Home({ params }: { params: LangParams }) {
   const story = home?.story;
 
   const latestPosts = postsCfg?.enabled
-    ? await getLatestPosts(postsCfg.count || 3)
+    ? await getLatestPosts(postsCfg.count || 3, await getCasesCategoryId())
     : [];
 
   return (

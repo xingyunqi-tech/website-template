@@ -13,7 +13,7 @@ import inner from '../_components/inner-page.module.scss';
 import { PageHero } from '../_components/PageHero';
 import styles from './page.module.scss';
 
-/** 案例页一次展示的上限；超出部分请到文章列表按分类查看 */
+/** 案例页一次展示的上限 */
 const MAX_CASES = 12;
 
 export async function generateMetadata({
