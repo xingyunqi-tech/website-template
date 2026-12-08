@@ -1,4 +1,5 @@
 import type { SceneKey } from '@/components/ContainerScene/engine';
+import { POSES } from '@/components/ContainerScene/poses';
 
 /** 页头：整箱的四分之三视角 */
 const LEAD: SceneKey = {
@@ -10,40 +11,12 @@ const LEAD: SceneKey = {
   wire: 0,
 };
 
-/** 各项业务依次使用：整箱侧面、堆叠、图纸、开箱 */
+/** 各项业务依次：整箱侧面、堆叠、图纸、开箱 */
 const ITEMS: SceneKey[] = [
-  {
-    camera: [0.6, 2.8, 19.5],
-    target: [0, 1.5, 0],
-    rotation: 0.9,
-    door: 0,
-    stack: 0,
-    wire: 0,
-  },
-  {
-    camera: [15, 10.5, 21],
-    target: [0, 3.2, 0],
-    rotation: -0.55,
-    door: 0,
-    stack: 1,
-    wire: 0,
-  },
-  {
-    camera: [10.5, 5.6, 14.5],
-    target: [0, 1.2, 0],
-    rotation: -0.6,
-    door: 0,
-    stack: 0,
-    wire: 1,
-  },
-  {
-    camera: [15, 2.6, 5.2],
-    target: [0.6, 1.5, 0],
-    rotation: 0,
-    door: 1,
-    stack: 0,
-    wire: 0,
-  },
+  POSES.side,
+  POSES.stack,
+  POSES.blueprint,
+  POSES.open,
 ];
 
 /** 镜头与注视点一起抬高，箱体在画面里下移，给上方的大标题让位 */

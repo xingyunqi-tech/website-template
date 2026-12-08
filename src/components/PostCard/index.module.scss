@@ -8,6 +8,19 @@
 
 .card {
   display: block;
+  padding: 14px 14px 32px;
+  transition:
+    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.3s ease;
+  border: 1px solid rgb(var(--portal-text-rgb) / 0.12);
+  border-radius: 22px;
+  background: rgb(var(--portal-surface-rgb) / 0.6);
+  backdrop-filter: blur(14px) saturate(140%);
+
+  &:hover {
+    transform: translateY(-8px);
+    border-color: color-mix(in srgb, var(--portal-primary) 60%, transparent);
+  }
 }
 
 .cover {
@@ -46,7 +59,8 @@
 .date {
   display: block;
   margin-top: 28px;
-  color: #888;
+  padding: 0 14px;
+  color: var(--portal-text-3);
   font-size: 16px;
 }
 
@@ -54,7 +68,8 @@
   @include erow(2);
 
   margin-top: 12px;
-  color: #111;
+  padding: 0 14px;
+  color: var(--portal-text);
   font-size: 26px;
   font-weight: 600;
   line-height: 1.35;
@@ -65,43 +80,10 @@
   @include erow(3);
 
   margin-top: 12px;
-  color: #666;
+  padding: 0 14px;
+  color: var(--portal-text-2);
   font-size: 18px;
   line-height: 1.6;
-}
-
-.dark {
-  padding: 14px 14px 32px;
-  border: 1px solid rgb(var(--portal-text-rgb) / 0.12);
-  border-radius: 22px;
-  background: rgb(var(--portal-surface-rgb) / 0.6);
-  backdrop-filter: blur(14px) saturate(140%);
-  transition:
-    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 0.3s ease;
-
-  .date,
-  .title,
-  .excerpt {
-    padding: 0 14px;
-  }
-
-  .date {
-    color: var(--portal-text-3);
-  }
-
-  .title {
-    color: var(--portal-text);
-  }
-
-  .excerpt {
-    color: var(--portal-text-2);
-  }
-
-  &:hover {
-    transform: translateY(-8px);
-    border-color: color-mix(in srgb, var(--portal-primary) 60%, transparent);
-  }
 }
 
 .card:hover .cover img {

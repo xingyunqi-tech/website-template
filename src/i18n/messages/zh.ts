@@ -15,7 +15,6 @@ export const zh = {
     ask: '咨询这项业务',
     casesEmpty: '案例整理中，敬请期待。',
     viewCase: '查看案例',
-    imagePlaceholder: '配图',
   },
   posts: {
     kicker: '动态',

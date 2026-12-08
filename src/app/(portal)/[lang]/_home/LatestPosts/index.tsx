@@ -44,7 +44,6 @@ export function HomeLatestPosts({
                 excerpt: postExcerpt(p, 120),
               };
             })}
-            tone="dark"
           />
         </div>
       </Reveal>

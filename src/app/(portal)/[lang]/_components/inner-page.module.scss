@@ -1,6 +1,6 @@
 @use "../../../../styles/mixin.scss" as *;
 
-// 方案 / 业务 / 案例三个内页共用的深色页面骨架
+// 门户各页面共用的深色页面骨架
 .page {
   background:
     radial-gradient(
@@ -12,7 +12,7 @@
   color: var(--portal-text);
 }
 
-// 带固定 3D 画面的内页：区块叠在画布之上，背景透出画布
+// 带固定 3D 画面的页面（首页、方案、业务）：区块叠在画布之上，背景透出画布
 .scenePage {
   position: relative;
   background: var(--portal-bg);
@@ -29,19 +29,6 @@
   position: relative;
   z-index: 1;
   background: var(--portal-bg);
-}
-
-.blueprint {
-  background-color: var(--portal-blueprint);
-  background-image:
-    linear-gradient(rgb(var(--portal-text-rgb) / 0.07) 1px, transparent 1px),
-    linear-gradient(
-      90deg,
-      rgb(var(--portal-text-rgb) / 0.07) 1px,
-      transparent 1px
-    );
-  background-size: 40px 40px;
-  color: var(--portal-text);
 }
 
 .section {

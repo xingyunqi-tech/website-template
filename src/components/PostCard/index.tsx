@@ -12,20 +12,16 @@ export interface PostCardData {
   excerpt: string;
 }
 
-type Tone = 'light' | 'dark';
-
 export function PostCard({
   post,
-  tone = 'light',
   lang = DEFAULT_LANG,
 }: {
   post: PostCardData;
-  tone?: Tone;
   lang?: Lang;
 }) {
   return (
     <Link
-      className={`${styles.card} ${tone === 'dark' ? styles.dark : ''}`}
+      className={styles.card}
       href={localizeHref(`/posts/${post.slug}`, lang)}
     >
       <div className={styles.cover}>
@@ -50,18 +46,16 @@ export function PostCard({
 
 export function PostCardGrid({
   posts,
-  tone,
   lang,
 }: {
   posts: PostCardData[];
-  tone?: Tone;
   lang?: Lang;
 }) {
   return (
     <ul className={styles.grid}>
       {posts.map((post) => (
         <li key={post.id}>
-          <PostCard lang={lang} post={post} tone={tone} />
+          <PostCard lang={lang} post={post} />
         </li>
       ))}
     </ul>

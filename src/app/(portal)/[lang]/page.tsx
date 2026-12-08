@@ -10,11 +10,11 @@ import {
   getCasesCategoryId,
   getLatestPosts,
 } from '@/server/services/portal-posts';
+import inner from './_components/inner-page.module.scss';
 import { HomeCta } from './_home/Cta';
 import { HomeFeatures } from './_home/Features';
 import { HomeHero } from './_home/Hero';
 import { HomeScene } from './_home/HomeScene';
-import styles from './_home/home.module.scss';
 import { HomeLatestPosts } from './_home/LatestPosts';
 import { HomeStats } from './_home/Stats';
 import { HomeStory } from './_home/Story';
@@ -72,7 +72,7 @@ async function Home({ params }: { params: LangParams }) {
     : [];
 
   return (
-    <div className={styles.home}>
+    <div className={inner.scenePage}>
       <HomeScene brand={brand} />
       {home?.hero?.enabled && <HomeHero {...withLocalHrefs(home.hero, lang)} />}
       {story?.enabled && (
@@ -84,7 +84,7 @@ async function Home({ params }: { params: LangParams }) {
           steps={cfg.process?.steps}
         />
       )}
-      <div className={styles.solid}>
+      <div className={inner.solid}>
         {home?.features?.enabled && (
           <HomeFeatures {...home.features} items={cfg.business?.items} />
         )}

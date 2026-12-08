@@ -13,9 +13,19 @@
   --pagination-disabled: var(--portal-line-strong);
 }
 
-.skeletonGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+// 加载占位：尺寸对应 PostRows 里的一行
+.skeletonRows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.skeletonRow {
+  display: flex;
+  align-items: center;
+  padding: 26px 32px;
+  border: 1px solid var(--portal-line);
+  border-radius: 28px;
   gap: 40px;
 }
 
@@ -24,33 +34,40 @@
   background: linear-gradient(
     90deg,
     var(--portal-surface) 25%,
-    var(--portal-surface) 50%,
+    var(--portal-line) 50%,
     var(--portal-surface) 75%
   );
   background-size: 200% 100%;
   animation: shimmer 1.4s ease-in-out infinite;
 }
 
-.skeletonCover {
-  aspect-ratio: 16 / 10;
-  border-radius: 16px;
+.skeletonMeta {
+  flex: none;
+  width: 120px;
+  height: 36px;
 }
 
-.skeletonDate {
-  width: 120px;
-  height: 16px;
-  margin-top: 28px;
+.skeletonText {
+  flex: 1;
+  min-width: 0;
 }
 
 .skeletonTitle {
-  width: 80%;
-  height: 28px;
-  margin-top: 16px;
+  width: 55%;
+  height: 30px;
 }
 
 .skeletonLine {
+  width: 80%;
   height: 18px;
-  margin-top: 14px;
+  margin-top: 12px;
+}
+
+.skeletonArrow {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
 }
 
 @keyframes shimmer {
@@ -90,5 +107,17 @@
   &[aria-current="page"] {
     border-color: var(--portal-primary);
     color: var(--portal-primary);
+  }
+}
+
+@media (max-width: 760px) {
+  .skeletonRow {
+    padding: 22px 20px;
+    border-radius: 22px;
+  }
+
+  .skeletonMeta,
+  .skeletonArrow {
+    display: none;
   }
 }

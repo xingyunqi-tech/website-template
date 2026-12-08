@@ -16,7 +16,6 @@ export const en: Messages = {
     ask: 'Ask about this',
     casesEmpty: 'Case studies are on the way.',
     viewCase: 'View case',
-    imagePlaceholder: 'Image',
   },
   posts: {
     kicker: 'News',
