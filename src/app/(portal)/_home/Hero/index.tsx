@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Chapter } from '../Chapter';
 import shared from '../shared.module.scss';
 import type { HeroConfig } from '../types';
 import styles from './index.module.scss';
@@ -14,7 +15,7 @@ export function HomeHero({
   secondaryHref,
 }: HeroConfig) {
   return (
-    <section className={styles.hero} data-chapter="0">
+    <Chapter className={styles.hero} fadeIn={false} index={0}>
       {backgroundImage && (
         <div
           aria-hidden
@@ -22,9 +23,11 @@ export function HomeHero({
           style={{ backgroundImage: `url(${JSON.stringify(backgroundImage)})` }}
         />
       )}
-      <div className={styles.content}>
+      <div className={styles.head}>
         {eyebrow && <p className={styles.eyebrow}>{eyebrow}</p>}
         {title && <h1 className={styles.title}>{title}</h1>}
+      </div>
+      <div className={styles.copy}>
         {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
         <div className={styles.actions}>
           {primaryText && primaryHref && (
@@ -40,12 +43,6 @@ export function HomeHero({
           )}
         </div>
       </div>
-      <div aria-hidden className={styles.scrollHint}>
-        <span className={styles.mouse}>
-          <span />
-        </span>
-        Scroll
-      </div>
-    </section>
+    </Chapter>
   );
 }

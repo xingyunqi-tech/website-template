@@ -10,7 +10,7 @@ export function HomeStats({ items }: { items: StatItem[] }) {
   if (visible.length === 0) return null;
 
   return (
-    <section className={styles.stats} data-chapter="2">
+    <section className={styles.stats}>
       <Reveal>
         <ul className={`${shared.glass} ${styles.list}`} data-reveal>
           {visible.map((item, idx) => (

@@ -1,18 +1,17 @@
 .home {
   position: relative;
-  background:
-    radial-gradient(
-      ellipse at 75% 0%,
-      color-mix(in srgb, var(--portal-primary) 22%, transparent),
-      transparent 55%
-    ),
-    radial-gradient(ellipse at 0% 60%, rgb(80 90 255 / 0.12), transparent 50%),
-    #060608;
-  background-attachment: fixed;
-  color: #fff;
+  background: #0d0a08;
+  color: #f2e9da;
 
   > section {
     position: relative;
     z-index: 1;
   }
+}
+
+// 五幕之后的常规区块：实底，盖住固定的 3D 画布
+.solid {
+  position: relative;
+  z-index: 1;
+  background: #0d0a08;
 }

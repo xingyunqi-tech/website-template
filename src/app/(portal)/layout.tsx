@@ -16,7 +16,7 @@ export default async function PortalLayout({
     getFrontendConfig(),
     getPortalTitle('en-US'),
   ]);
-  const primaryColor = cfg.basic?.primaryColor || '#ff6b3d';
+  const primaryColor = cfg.basic?.primaryColor || '#ff7a1a';
 
   return (
     <>

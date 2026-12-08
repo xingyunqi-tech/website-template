@@ -1,5 +1,10 @@
 import type { Metadata } from 'next';
-import { Roboto, Roboto_Serif } from 'next/font/google';
+import {
+  IBM_Plex_Mono,
+  Noto_Sans_SC,
+  Roboto,
+  Space_Grotesk,
+} from 'next/font/google';
 import '@/styles/globals.css';
 import { env } from '@/env';
 import { pickI18nText } from '@/lib/i18n-text';
@@ -13,11 +18,26 @@ const roboto = Roboto({
   display: 'swap',
 });
 
-const robotoSerif = Roboto_Serif({
+// 标题用的西文展示字体；同时用于绘制集装箱侧面的品牌字样
+const display = Space_Grotesk({
   subsets: ['latin'],
-  weight: ['400'],
-  style: ['normal', 'italic'],
-  variable: '--font-roboto-serif',
+  weight: ['400', '500', '700'],
+  variable: '--font-display',
+  display: 'swap',
+});
+
+// 中文字体按字符分片按需加载，不做预加载
+const notoSansSC = Noto_Sans_SC({
+  weight: ['400', '500', '700', '900'],
+  variable: '--font-noto-sc',
+  display: 'swap',
+  preload: false,
+});
+
+const mono = IBM_Plex_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500'],
+  variable: '--font-mono',
   display: 'swap',
 });
 
@@ -62,7 +82,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html className={`${roboto.variable} ${robotoSerif.variable}`} lang="en">
+    <html
+      className={`${roboto.variable} ${display.variable} ${notoSansSC.variable} ${mono.variable}`}
+      lang="en"
+    >
       <body>
         <TRPCReactProvider>{children}</TRPCReactProvider>
       </body>

@@ -16,7 +16,7 @@ export function HomeLatestPosts({
   posts: PostRow[];
 }) {
   return (
-    <section className={`${shared.section} ${styles.wrap}`} data-chapter="3">
+    <section className={`${shared.section} ${styles.wrap}`}>
       <Reveal>
         <div className={styles.head} data-reveal>
           {title && <h2 className={shared.sectionTitle}>{title}</h2>}

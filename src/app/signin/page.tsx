@@ -18,7 +18,7 @@ export default async function SignInPage() {
     <SignInForm
       authMethod={authMethod}
       defaultPage={cfg.basic?.defaultPage}
-      primaryColor={cfg.basic?.primaryColor || '#ff6b3d'}
+      primaryColor={cfg.basic?.primaryColor || '#ff7a1a'}
       siteName={siteName}
     />
   );

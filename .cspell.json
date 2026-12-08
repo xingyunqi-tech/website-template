@@ -54,7 +54,11 @@
     "seo",
     "ftyp",
     "regclass",
-    "onnotice"
+    "onnotice",
+    "PMREM",
+    "PCF",
+    "metalness",
+    "XINGYUNQI"
   ],
   "patterns": [
     {

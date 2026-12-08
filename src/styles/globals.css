@@ -5,12 +5,16 @@
   --portal-content-pad-x: 24px;
   --portal-content-max: 1200px;
   --portal-hero-font-family:
-    var(--font-roboto-serif), "Roboto Serif", Georgia, serif;
+    var(--font-display), var(--font-noto-sc), "PingFang SC", "Microsoft YaHei",
+    sans-serif;
   --portal-hero-title-size: 48px;
   --portal-hero-title-line: 1.17;
   --portal-hero-subtitle-size: 20px;
   --portal-hero-subtitle-line: 1.5;
-  --portal-body-font-family: var(--font-roboto), "Roboto", sans-serif;
+  --portal-body-font-family:
+    var(--font-roboto), "Roboto", var(--font-noto-sc), "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+  --portal-mono-font-family: var(--font-mono), ui-monospace, Menlo, monospace;
 }
 
 body {

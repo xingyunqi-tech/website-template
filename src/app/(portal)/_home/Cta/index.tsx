@@ -13,7 +13,7 @@ export function HomeCta({
   if (!title && !description) return null;
 
   return (
-    <section className={styles.wrap} data-chapter="4">
+    <section className={styles.wrap}>
       <Reveal>
         <div className={styles.inner}>
           {title && (

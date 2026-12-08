@@ -10,7 +10,7 @@ export const frontendConfigSchema = {
         title: '系统标题',
         description: '显示在头部和浏览器标签页的系统名称，支持多语言配置',
         inputType: 'i18n',
-        defaultValue: { 'zh-CN': '管理系统', 'en-US': 'Management System' },
+        defaultValue: { 'zh-CN': '星芸启', 'en-US': 'XINGYUNQI' },
       },
       defaultPage: {
         type: 'string',
@@ -32,7 +32,7 @@ export const frontendConfigSchema = {
         description:
           '门户与后台主题色，注入到 CSS 变量 --portal-primary 与 antd colorPrimary',
         inputType: 'color',
-        defaultValue: '#ff6b3d',
+        defaultValue: '#ff7a1a',
       },
     },
   },
@@ -90,20 +90,21 @@ export const frontendConfigSchema = {
           eyebrow: {
             type: 'string',
             title: '标题上方小字',
-            defaultValue: 'Website Template',
+            defaultValue: '本地与跨境贸易 · Local & cross-border trade',
           },
           title: {
             type: 'string',
             title: '主标题',
-            defaultValue: 'Build a modern company website in days',
+            defaultValue: '通达全球',
             span: 24,
           },
           subtitle: {
             type: 'string',
             title: '副标题',
             inputType: 'textarea',
+            description: '第一行以大字显示，换行后为正文',
             defaultValue:
-              'A full-stack starter with a configurable portal, a content admin and lead capture built in.',
+              'Local roots. Global routes.\n从本地采购与分销，到跨境进出口、报关与物流，一个团队把货从产地送到买家手里。',
             span: 24,
           },
           backgroundImage: {
@@ -118,7 +119,7 @@ export const frontendConfigSchema = {
           primaryText: {
             type: 'string',
             title: '主按钮文字',
-            defaultValue: 'Contact us',
+            defaultValue: '获取报价',
           },
           primaryHref: {
             type: 'string',
@@ -129,12 +130,173 @@ export const frontendConfigSchema = {
             type: 'string',
             title: '次按钮文字',
             description: '留空则不显示',
-            defaultValue: 'Read our posts',
+            defaultValue: '查看动态',
           },
           secondaryHref: {
             type: 'string',
             title: '次按钮链接',
             defaultValue: '/posts',
+          },
+        },
+      },
+      story: {
+        type: 'object',
+        title: '滚动四幕',
+        description: '首屏之后随滚动依次出现，与 3D 集装箱的镜头一一对应',
+        properties: {
+          enabled: { type: 'boolean', title: '启用', defaultValue: true },
+          box: {
+            type: 'object',
+            title: '第 1 幕 · 侧面',
+            properties: {
+              kicker: {
+                type: 'string',
+                title: '小标题',
+                defaultValue: '01 — Not just a box',
+              },
+              title: {
+                type: 'string',
+                title: '标题',
+                inputType: 'textarea',
+                defaultValue: '不只是\n一个箱子。',
+                span: 24,
+              },
+              text: {
+                type: 'string',
+                title: '说明',
+                inputType: 'textarea',
+                defaultValue:
+                  '它背后是一条完整的链路：找货、验货、报关、运输、交付。',
+                span: 24,
+              },
+            },
+          },
+          open: {
+            type: 'object',
+            title: '第 2 幕 · 开箱',
+            properties: {
+              kicker: {
+                type: 'string',
+                title: '小标题',
+                defaultValue: '02 — Sourcing 采购代理',
+              },
+              title: {
+                type: 'string',
+                title: '标题',
+                inputType: 'textarea',
+                defaultValue: '打开，是你的货。',
+                span: 24,
+              },
+              text: {
+                type: 'string',
+                title: '说明',
+                inputType: 'textarea',
+                defaultValue:
+                  '按需找厂、验货、议价与跟单，装箱前每一件都对得上。',
+                span: 24,
+              },
+              linkText: {
+                type: 'string',
+                title: '按钮文字',
+                description: '留空则不显示',
+                defaultValue: '',
+              },
+              linkHref: {
+                type: 'string',
+                title: '按钮链接',
+                inputType: 'link',
+                defaultValue: '/',
+              },
+            },
+          },
+          stack: {
+            type: 'object',
+            title: '第 3 幕 · 堆叠',
+            properties: {
+              kicker: {
+                type: 'string',
+                title: '小标题',
+                defaultValue: '03 — Local & cross-border 本地与跨境',
+              },
+              title: {
+                type: 'string',
+                title: '标题',
+                inputType: 'textarea',
+                defaultValue: '一箱，\n到一整船。',
+                span: 24,
+              },
+              text: {
+                type: 'string',
+                title: '说明',
+                inputType: 'textarea',
+                defaultValue: '',
+                span: 24,
+              },
+              linkText: {
+                type: 'string',
+                title: '按钮文字',
+                description: '留空则不显示',
+                defaultValue: '',
+              },
+              linkHref: {
+                type: 'string',
+                title: '按钮链接',
+                inputType: 'link',
+                defaultValue: '/',
+              },
+            },
+          },
+          process: {
+            type: 'object',
+            title: '第 4 幕 · 图纸',
+            properties: {
+              kicker: {
+                type: 'string',
+                title: '小标题',
+                defaultValue: '04 — Process 方案',
+              },
+              title: {
+                type: 'string',
+                title: '标题',
+                inputType: 'textarea',
+                defaultValue: '一单货，\n四步走。',
+                span: 24,
+              },
+              steps: {
+                type: 'array',
+                title: '步骤',
+                items: {
+                  type: 'object',
+                  title: '步骤',
+                  properties: {
+                    title: { type: 'string', title: '名称', defaultValue: '' },
+                    label: {
+                      type: 'string',
+                      title: '英文标签',
+                      defaultValue: '',
+                    },
+                  },
+                },
+                defaultValue: [
+                  { title: '需求沟通', label: 'Brief' },
+                  { title: '寻源报价', label: 'Source' },
+                  { title: '通关运输', label: 'Ship' },
+                  { title: '交付结算', label: 'Deliver' },
+                ],
+              },
+              linkText: {
+                type: 'string',
+                title: '按钮文字',
+                description: '留空则不显示',
+                defaultValue: '',
+              },
+              linkHref: {
+                type: 'string',
+                title: '按钮链接',
+                inputType: 'link',
+                defaultValue: '/',
+              },
+            },
           },
         },
       },
@@ -146,12 +308,12 @@ export const frontendConfigSchema = {
           title: {
             type: 'string',
             title: '区块标题',
-            defaultValue: 'What we offer',
+            defaultValue: '我们做什么',
           },
           subtitle: {
             type: 'string',
             title: '区块副标题',
-            defaultValue: 'Everything you need to launch and grow.',
+            defaultValue: 'What we do',
           },
           items: {
             type: 'array',
@@ -182,21 +344,23 @@ export const frontendConfigSchema = {
             defaultValue: [
               {
                 icon: '',
-                title: 'Configurable portal',
-                description:
-                  'Edit navigation, home sections, SEO and footer from the admin without touching code.',
+                title: '本地贸易',
+                description: '本地货源采购、批发与分销。',
               },
               {
                 icon: '',
-                title: 'Content management',
-                description:
-                  'Publish posts with a rich text editor, cover images and scheduled dates.',
+                title: '跨境进出口',
+                description: '进口与出口代理，对接海外买家和供应商。',
               },
               {
                 icon: '',
-                title: 'Lead capture',
-                description:
-                  'Contact submissions are stored, rate limited and forwarded by email.',
+                title: '报关与物流',
+                description: '单证、清关、仓储与运输全程跟进。',
+              },
+              {
+                icon: '',
+                title: '采购代理',
+                description: '按需找厂、验货、议价与跟单。',
               },
             ],
           },
@@ -206,7 +370,8 @@ export const frontendConfigSchema = {
         type: 'object',
         title: '数据亮点',
         properties: {
-          enabled: { type: 'boolean', title: '启用', defaultValue: true },
+          // 默认关闭：指标须填真实数据后再启用
+          enabled: { type: 'boolean', title: '启用', defaultValue: false },
           items: {
             type: 'array',
             title: '指标',
@@ -218,12 +383,7 @@ export const frontendConfigSchema = {
                 label: { type: 'string', title: '说明', defaultValue: '' },
               },
             },
-            defaultValue: [
-              { value: '10+', label: 'Years of experience' },
-              { value: '500+', label: 'Clients served' },
-              { value: '30', label: 'Countries' },
-              { value: '99%', label: 'Satisfaction' },
-            ],
+            defaultValue: [],
           },
         },
       },
@@ -235,7 +395,7 @@ export const frontendConfigSchema = {
           title: {
             type: 'string',
             title: '区块标题',
-            defaultValue: 'Latest posts',
+            defaultValue: '新闻动态',
           },
           count: {
             type: 'number',
@@ -254,21 +414,20 @@ export const frontendConfigSchema = {
           title: {
             type: 'string',
             title: '标题',
-            defaultValue: "Let's build something together",
+            defaultValue: '开始合作',
             span: 24,
           },
           description: {
             type: 'string',
             title: '描述',
             inputType: 'textarea',
-            defaultValue:
-              'Tell us about your project and we will get back to you within one business day.',
+            defaultValue: '告诉我们你的需求，我们会尽快回复。',
             span: 24,
           },
           buttonText: {
             type: 'string',
             title: '按钮文字',
-            defaultValue: 'Contact us',
+            defaultValue: '获取报价',
           },
           buttonHref: {
             type: 'string',
@@ -289,7 +448,7 @@ export const frontendConfigSchema = {
         title: '默认标题',
         description: '当页面没有自己的 title 时使用，支持多语言',
         inputType: 'i18n',
-        defaultValue: { 'zh-CN': '网站', 'en-US': 'Website' },
+        defaultValue: { 'zh-CN': '星芸启', 'en-US': 'XINGYUNQI' },
       },
       defaultDescription: {
         type: 'string',
@@ -297,8 +456,9 @@ export const frontendConfigSchema = {
         description: 'meta description / OpenGraph description',
         inputType: 'i18n',
         defaultValue: {
-          'zh-CN': '网站描述',
-          'en-US': 'Website description',
+          'zh-CN': '星芸启：本地与跨境贸易，采购、进出口、报关与物流。',
+          'en-US':
+            'XINGYUNQI — local and cross-border trade: sourcing, import, export, customs and logistics.',
         },
         span: 24,
       },

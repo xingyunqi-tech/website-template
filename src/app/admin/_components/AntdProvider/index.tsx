@@ -11,7 +11,7 @@ export function AdminAntdProvider({ children }: { children: React.ReactNode }) {
     () => ({
       token: {
         borderRadius: 8,
-        colorPrimary: cfg.basic?.primaryColor || '#ff6b3d',
+        colorPrimary: cfg.basic?.primaryColor || '#ff7a1a',
       },
     }),
     [cfg.basic?.primaryColor],

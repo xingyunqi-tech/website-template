@@ -1,20 +1,12 @@
 @use "../../../../styles/mixin.scss" as *;
 
 .section {
-  display: flex;
   box-sizing: border-box;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 140vh;
-
-  > div {
-    max-width: 52%;
-  }
 }
 
 .list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
   gap: 20px;
 }
 
@@ -70,7 +62,7 @@
   }
 
   &:hover {
-    transform: translateX(10px);
+    transform: translateY(-6px);
 
     &::after {
       opacity: 1;

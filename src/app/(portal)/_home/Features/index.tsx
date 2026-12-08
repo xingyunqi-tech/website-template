@@ -10,7 +10,7 @@ export function HomeFeatures({ title, subtitle, items = [] }: FeaturesConfig) {
   if (visible.length === 0) return null;
 
   return (
-    <section className={`${shared.section} ${styles.section}`} data-chapter="1">
+    <section className={`${shared.section} ${styles.section}`}>
       <Reveal>
         {(title || subtitle) && (
           <div className={shared.sectionHead} data-reveal>
