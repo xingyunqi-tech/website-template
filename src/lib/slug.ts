@@ -9,8 +9,11 @@ export const RESERVED_PAGE_SLUGS = new Set([
   'admin',
   'api',
   'assets',
+  'business',
+  'cases',
   'contact',
   'posts',
+  'process',
   'signin',
   'uploads',
 ]);

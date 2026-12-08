@@ -8,6 +8,12 @@ export const zh = {
   home: {
     viewAll: '查看全部',
   },
+  pages: {
+    ask: '咨询这项业务',
+    casesEmpty: '案例整理中，敬请期待。',
+    viewCase: '查看案例',
+    imagePlaceholder: '配图',
+  },
   posts: {
     title: '新闻动态',
     subtitle: '公司、行业与政策动态。',

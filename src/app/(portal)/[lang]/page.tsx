@@ -78,10 +78,13 @@ async function Home({ params }: { params: LangParams }) {
           open={withLocalHrefs(story.open, lang)}
           process={withLocalHrefs(story.process, lang)}
           stack={withLocalHrefs(story.stack, lang)}
+          steps={cfg.process?.steps}
         />
       )}
       <div className={styles.solid}>
-        {home?.features?.enabled && <HomeFeatures {...home.features} />}
+        {home?.features?.enabled && (
+          <HomeFeatures {...home.features} items={cfg.business?.items} />
+        )}
         {home?.stats?.enabled && <HomeStats items={home.stats.items ?? []} />}
         {postsCfg?.enabled && latestPosts.length > 0 && (
           <HomeLatestPosts

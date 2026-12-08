@@ -5,7 +5,17 @@ import type { FeaturesConfig } from '../types';
 import styles from './index.module.scss';
 import { Spotlight } from './Spotlight';
 
-export function HomeFeatures({ title, subtitle, items = [] }: FeaturesConfig) {
+interface FeatureItem {
+  title: string;
+  description: string;
+  icon?: string;
+}
+
+export function HomeFeatures({
+  title,
+  subtitle,
+  items = [],
+}: FeaturesConfig & { items?: FeatureItem[] }) {
   const visible = items.filter((item) => item.title || item.description);
   if (visible.length === 0) return null;
 

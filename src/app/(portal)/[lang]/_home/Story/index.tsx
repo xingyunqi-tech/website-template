@@ -5,8 +5,14 @@ import type { StoryConfig } from '../types';
 import styles from './index.module.scss';
 
 /** 首屏之后的四幕：侧面、开箱、堆叠、图纸，与 3D 场景的第 1–4 幕一一对应 */
-export function HomeStory({ box, open, stack, process }: StoryConfig) {
-  const steps = (process?.steps ?? []).filter((s) => s.title);
+export function HomeStory({
+  box,
+  open,
+  stack,
+  process,
+  steps: allSteps = [],
+}: StoryConfig & { steps?: { title: string }[] }) {
+  const steps = allSteps.filter((s) => s.title);
 
   return (
     <>

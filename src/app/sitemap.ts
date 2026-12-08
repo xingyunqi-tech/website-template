@@ -28,6 +28,9 @@ function localized(
 
 const STATIC_PATHS = [
   { path: '', priority: 1.0 },
+  { path: '/process', priority: 0.8 },
+  { path: '/business', priority: 0.8 },
+  { path: '/cases', priority: 0.8 },
   { path: '/posts', priority: 0.8 },
   { path: '/contact', priority: 0.5 },
 ];

@@ -1,0 +1,47 @@
+@use "../../../../../styles/mixin.scss" as *;
+
+.hero {
+  padding: fluid(147px, 200px) fluid(80px, 120px) fluid(56px, 80px);
+}
+
+.kicker {
+  color: var(--portal-primary);
+  font-family: var(--portal-mono-font-family);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin-top: 16px;
+  color: #f2e9da;
+  font-family: var(--portal-hero-font-family);
+  font-size: clamp(48px, 9vw, 150px);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.02;
+  white-space: pre-line;
+  word-break: keep-all;
+}
+
+// 西文字符更窄但词更长，标题缩小一档
+:global([data-script="latin"]) .title {
+  font-size: clamp(40px, 7vw, 116px);
+}
+
+.subtitle {
+  max-width: 640px;
+  margin-top: 20px;
+  color: #c9bfb0;
+  font-family: var(--portal-hero-font-family);
+  font-size: clamp(20px, 2.2vw, 30px);
+  line-height: 1.35;
+  white-space: pre-line;
+}
+
+@media (max-width: 760px) {
+  .hero {
+    padding: 128px 24px 48px;
+  }
+}

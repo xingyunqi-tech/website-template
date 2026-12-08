@@ -37,9 +37,15 @@ async function seed() {
         slug: 'insights',
         sortOrder: 1,
       },
+      {
+        name: '案例',
+        translations: { 'en-US': { name: 'Cases' } },
+        slug: 'cases',
+        sortOrder: 2,
+      },
     ])
     .returning({ id: schema.postCategories.id });
-  console.log('  ✓ 2 个分类');
+  console.log('  ✓ 3 个分类');
 
   console.log('📝 导入文章...');
   await db.insert(schema.posts).values(
@@ -62,7 +68,25 @@ async function seed() {
       isPublished: i < 10,
     })),
   );
-  console.log('  ✓ 12 篇文章（10 篇已发布）');
+  // 案例页（/cases）展示「案例」分类下的文章
+  await db.insert(schema.posts).values(
+    Array.from({ length: 5 }, (_, i) => ({
+      slug: `sample-case-${i + 1}`,
+      categoryId: categories[2]?.id ?? null,
+      title: `示例案例 ${i + 1}`,
+      summary: '这里写品类、路线与一句话成果。',
+      translations: {
+        'en-US': {
+          title: `Sample Case ${i + 1}`,
+          summary: 'Product, route and a one-line result go here.',
+        },
+      },
+      publishedAt: new Date(Date.UTC(2026, 3, 1 + i * 5)),
+      content: `<p>这是示例案例 ${i + 1} 的正文。</p>`,
+      isPublished: true,
+    })),
+  );
+  console.log('  ✓ 12 篇文章（10 篇已发布）、5 篇案例');
 
   console.log('📄 导入单页...');
   await db.delete(schema.pages);

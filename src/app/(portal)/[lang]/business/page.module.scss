@@ -1,0 +1,52 @@
+.block {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 64px 0;
+  border-top: 1px solid #3a3028;
+  gap: 32px 56px;
+}
+
+.text {
+  display: flex;
+  flex: 1 1 420px;
+  flex-direction: column;
+  min-width: 0;
+  gap: 16px;
+}
+
+.no {
+  color: var(--portal-primary);
+}
+
+.title {
+  font-family: var(--portal-hero-font-family);
+  font-size: clamp(40px, 6vw, 88px);
+  font-weight: 900;
+  line-height: 1.05;
+}
+
+.description {
+  max-width: 480px;
+  color: #c9bfb0;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.media {
+  display: flex;
+  flex: 1 1 360px;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 320px;
+  overflow: hidden;
+  border: 1px dashed #8a7b6a;
+  background: #1e1610;
+  color: #a89f92;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}

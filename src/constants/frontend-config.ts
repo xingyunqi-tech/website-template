@@ -64,6 +64,15 @@ export const frontendConfigSchema = {
         },
         defaultValue: [
           { label: { 'zh-CN': '首页', 'en-US': 'Home' }, href: '/' },
+          {
+            label: { 'zh-CN': '方案', 'en-US': 'Process' },
+            href: '/process',
+          },
+          {
+            label: { 'zh-CN': '业务', 'en-US': 'Business' },
+            href: '/business',
+          },
+          { label: { 'zh-CN': '案例', 'en-US': 'Cases' }, href: '/cases' },
           { label: { 'zh-CN': '动态', 'en-US': 'News' }, href: '/posts' },
           { label: { 'zh-CN': '联系', 'en-US': 'Contact' }, href: '/contact' },
         ],
@@ -320,6 +329,7 @@ export const frontendConfigSchema = {
           process: {
             type: 'object',
             title: '第 4 幕 · 图纸',
+            description: '步骤取自「方案页」的流程步骤',
             properties: {
               kicker: {
                 type: 'string',
@@ -338,28 +348,6 @@ export const frontendConfigSchema = {
                   'en-US': 'One shipment,\nfour steps.',
                 },
                 span: 24,
-              },
-              steps: {
-                type: 'array',
-                title: '步骤',
-                items: {
-                  type: 'object',
-                  title: '步骤',
-                  properties: {
-                    title: {
-                      type: 'string',
-                      title: '名称',
-                      inputType: 'i18n',
-                      defaultValue: { 'zh-CN': '', 'en-US': '' },
-                    },
-                  },
-                },
-                defaultValue: [
-                  { title: { 'zh-CN': '需求沟通', 'en-US': 'Brief' } },
-                  { title: { 'zh-CN': '寻源报价', 'en-US': 'Source' } },
-                  { title: { 'zh-CN': '通关运输', 'en-US': 'Ship' } },
-                  { title: { 'zh-CN': '交付结算', 'en-US': 'Deliver' } },
-                ],
               },
               linkText: {
                 type: 'string',
@@ -380,7 +368,8 @@ export const frontendConfigSchema = {
       },
       features: {
         type: 'object',
-        title: '核心卖点',
+        title: '业务概览',
+        description: '卡片内容取自「业务页」的业务列表',
         properties: {
           enabled: { type: 'boolean', title: '启用', defaultValue: true },
           title: {
@@ -397,79 +386,6 @@ export const frontendConfigSchema = {
               'zh-CN': '四项业务，一个团队。',
               'en-US': 'Four lines of business, one team.',
             },
-          },
-          items: {
-            type: 'array',
-            title: '卖点',
-            items: {
-              type: 'object',
-              title: '卖点',
-              properties: {
-                icon: {
-                  type: 'string',
-                  title: '图标',
-                  description: '留空显示序号',
-                  inputType: 'image',
-                  uploadModule: 'portal',
-                  defaultValue: '',
-                  span: 24,
-                },
-                title: {
-                  type: 'string',
-                  title: '标题',
-                  inputType: 'i18n',
-                  defaultValue: { 'zh-CN': '', 'en-US': '' },
-                },
-                description: {
-                  type: 'string',
-                  title: '描述',
-                  inputType: 'i18n',
-                  rows: 3,
-                  defaultValue: { 'zh-CN': '', 'en-US': '' },
-                  span: 24,
-                },
-              },
-            },
-            defaultValue: [
-              {
-                icon: '',
-                title: { 'zh-CN': '本地贸易', 'en-US': 'Local trade' },
-                description: {
-                  'zh-CN': '本地货源采购、批发与分销。',
-                  'en-US': 'Local sourcing, wholesale and distribution.',
-                },
-              },
-              {
-                icon: '',
-                title: { 'zh-CN': '跨境进出口', 'en-US': 'Cross-border trade' },
-                description: {
-                  'zh-CN': '进口与出口代理，对接海外买家和供应商。',
-                  'en-US':
-                    'Import and export agency, connecting overseas buyers and suppliers.',
-                },
-              },
-              {
-                icon: '',
-                title: {
-                  'zh-CN': '报关与物流',
-                  'en-US': 'Customs & logistics',
-                },
-                description: {
-                  'zh-CN': '单证、清关、仓储与运输全程跟进。',
-                  'en-US':
-                    'Documents, clearance, warehousing and transport, followed end to end.',
-                },
-              },
-              {
-                icon: '',
-                title: { 'zh-CN': '采购代理', 'en-US': 'Sourcing agent' },
-                description: {
-                  'zh-CN': '按需找厂、验货、议价与跟单。',
-                  'en-US':
-                    'Factory search, inspection, negotiation and order follow-up.',
-                },
-              },
-            ],
           },
         },
       },
@@ -556,6 +472,329 @@ export const frontendConfigSchema = {
             defaultValue: '/contact',
           },
         },
+      },
+    },
+  },
+  process: {
+    type: 'object',
+    title: '方案页',
+    description: '/process：流程步骤与按场景的方案',
+    properties: {
+      kicker: {
+        type: 'string',
+        title: '小标题',
+        inputType: 'i18n',
+        defaultValue: { 'zh-CN': '方案', 'en-US': 'Process' },
+      },
+      title: {
+        type: 'string',
+        title: '标题',
+        inputType: 'i18n',
+        rows: 2,
+        span: 24,
+        defaultValue: {
+          'zh-CN': '一单货，\n四步走。',
+          'en-US': 'One shipment,\nfour steps.',
+        },
+      },
+      subtitle: {
+        type: 'string',
+        title: '副标题',
+        inputType: 'i18n',
+        rows: 2,
+        span: 24,
+        defaultValue: {
+          'zh-CN': '从需求到交付，每一步都有人跟。',
+          'en-US': 'From brief to delivery, someone follows every step.',
+        },
+      },
+      steps: {
+        type: 'array',
+        title: '流程步骤',
+        description: '首页第 4 幕也使用这里的步骤名称',
+        items: {
+          type: 'object',
+          title: '步骤',
+          properties: {
+            title: {
+              type: 'string',
+              title: '名称',
+              inputType: 'i18n',
+              defaultValue: { 'zh-CN': '', 'en-US': '' },
+            },
+            description: {
+              type: 'string',
+              title: '说明',
+              inputType: 'i18n',
+              rows: 2,
+              span: 24,
+              defaultValue: { 'zh-CN': '', 'en-US': '' },
+            },
+            points: {
+              type: 'string',
+              title: '要点',
+              inputType: 'i18n',
+              rows: 3,
+              description: '每行一条',
+              span: 24,
+              defaultValue: { 'zh-CN': '', 'en-US': '' },
+            },
+          },
+        },
+        defaultValue: [
+          {
+            title: { 'zh-CN': '需求沟通', 'en-US': 'Brief' },
+            description: {
+              'zh-CN': '明确品类、数量、预算与交期。',
+              'en-US': 'Agree on product, volume, budget and timeline.',
+            },
+            points: {
+              'zh-CN': '品类与规格\n数量与预算\n交期与目的地',
+              'en-US':
+                'Product and specs\nVolume and budget\nTimeline and destination',
+            },
+          },
+          {
+            title: { 'zh-CN': '寻源报价', 'en-US': 'Source' },
+            description: {
+              'zh-CN': '匹配供应商，比价并确认样品。',
+              'en-US': 'Match suppliers, compare quotes and confirm samples.',
+            },
+            points: {
+              'zh-CN': '供应商筛选\n报价对比\n打样确认',
+              'en-US': 'Supplier shortlist\nQuote comparison\nSample approval',
+            },
+          },
+          {
+            title: { 'zh-CN': '通关运输', 'en-US': 'Ship' },
+            description: {
+              'zh-CN': '单证、报关、订舱与在途跟踪。',
+              'en-US': 'Documents, customs, booking and in-transit tracking.',
+            },
+            points: {
+              'zh-CN': '单证准备\n报关清关\n订舱与跟踪',
+              'en-US': 'Documents\nCustoms clearance\nBooking and tracking',
+            },
+          },
+          {
+            title: { 'zh-CN': '交付结算', 'en-US': 'Deliver' },
+            description: {
+              'zh-CN': '到货验收、结算与售后支持。',
+              'en-US': 'Receiving, settlement and after-sales support.',
+            },
+            points: {
+              'zh-CN': '到货验收\n结算对账\n售后跟进',
+              'en-US':
+                'Receiving inspection\nSettlement\nAfter-sales follow-up',
+            },
+          },
+        ],
+      },
+      solutionsTitle: {
+        type: 'string',
+        title: '方案段标题',
+        inputType: 'i18n',
+        defaultValue: {
+          'zh-CN': '按场景定方案',
+          'en-US': 'Solutions by scenario',
+        },
+      },
+      solutions: {
+        type: 'array',
+        title: '方案',
+        description: '留空则不显示这一段',
+        items: {
+          type: 'object',
+          title: '方案',
+          properties: {
+            name: {
+              type: 'string',
+              title: '名称',
+              inputType: 'i18n',
+              defaultValue: { 'zh-CN': '', 'en-US': '' },
+            },
+            audience: {
+              type: 'string',
+              title: '适用客户',
+              inputType: 'i18n',
+              defaultValue: { 'zh-CN': '', 'en-US': '' },
+            },
+            description: {
+              type: 'string',
+              title: '说明',
+              inputType: 'i18n',
+              rows: 2,
+              span: 24,
+              defaultValue: { 'zh-CN': '', 'en-US': '' },
+            },
+          },
+        },
+        defaultValue: [],
+      },
+    },
+  },
+  business: {
+    type: 'object',
+    title: '业务页',
+    description: '/business：各项业务的说明',
+    properties: {
+      kicker: {
+        type: 'string',
+        title: '小标题',
+        inputType: 'i18n',
+        defaultValue: { 'zh-CN': '业务', 'en-US': 'Business' },
+      },
+      title: {
+        type: 'string',
+        title: '标题',
+        inputType: 'i18n',
+        span: 24,
+        defaultValue: { 'zh-CN': '我们做什么', 'en-US': 'What we do' },
+      },
+      subtitle: {
+        type: 'string',
+        title: '副标题',
+        inputType: 'i18n',
+        rows: 2,
+        span: 24,
+        defaultValue: {
+          'zh-CN': '四项业务，一个团队。',
+          'en-US': 'Four lines of business, one team.',
+        },
+      },
+      items: {
+        type: 'array',
+        title: '业务',
+        description: '首页「业务概览」也使用这里的名称与说明',
+        items: {
+          type: 'object',
+          title: '业务',
+          properties: {
+            title: {
+              type: 'string',
+              title: '名称',
+              inputType: 'i18n',
+              defaultValue: { 'zh-CN': '', 'en-US': '' },
+            },
+            description: {
+              type: 'string',
+              title: '说明',
+              inputType: 'i18n',
+              rows: 2,
+              span: 24,
+              defaultValue: { 'zh-CN': '', 'en-US': '' },
+            },
+            points: {
+              type: 'string',
+              title: '要点',
+              inputType: 'i18n',
+              rows: 3,
+              description: '每行一条',
+              span: 24,
+              defaultValue: { 'zh-CN': '', 'en-US': '' },
+            },
+            image: {
+              type: 'string',
+              title: '配图',
+              inputType: 'image',
+              uploadModule: 'portal',
+              defaultValue: '',
+              span: 24,
+            },
+          },
+        },
+        defaultValue: [
+          {
+            title: { 'zh-CN': '本地贸易', 'en-US': 'Local trade' },
+            description: {
+              'zh-CN': '本地货源采购、批发与分销。',
+              'en-US': 'Local sourcing, wholesale and distribution.',
+            },
+            points: {
+              'zh-CN': '货源采购\n批发供货\n本地分销',
+              'en-US': 'Sourcing\nWholesale supply\nLocal distribution',
+            },
+            image: '',
+          },
+          {
+            title: { 'zh-CN': '跨境进出口', 'en-US': 'Cross-border trade' },
+            description: {
+              'zh-CN': '进口与出口代理，对接海外买家和供应商。',
+              'en-US':
+                'Import and export agency, connecting overseas buyers and suppliers.',
+            },
+            points: {
+              'zh-CN': '出口代理\n进口代理\n海外买家对接',
+              'en-US': 'Export agency\nImport agency\nOverseas buyer matching',
+            },
+            image: '',
+          },
+          {
+            title: { 'zh-CN': '报关与物流', 'en-US': 'Customs & logistics' },
+            description: {
+              'zh-CN': '单证、清关、仓储与运输全程跟进。',
+              'en-US':
+                'Documents, clearance, warehousing and transport, followed end to end.',
+            },
+            points: {
+              'zh-CN': '单证与报关\n仓储\n海运 / 空运 / 陆运',
+              'en-US':
+                'Documents and customs\nWarehousing\nSea / air / land freight',
+            },
+            image: '',
+          },
+          {
+            title: { 'zh-CN': '采购代理', 'en-US': 'Sourcing agent' },
+            description: {
+              'zh-CN': '按需找厂、验货、议价与跟单。',
+              'en-US':
+                'Factory search, inspection, negotiation and order follow-up.',
+            },
+            points: {
+              'zh-CN': '找厂与比价\n验货\n跟单',
+              'en-US': 'Factory search and quotes\nInspection\nOrder follow-up',
+            },
+            image: '',
+          },
+        ],
+      },
+    },
+  },
+  cases: {
+    type: 'object',
+    title: '案例页',
+    description: '/cases：展示指定分类下的文章',
+    properties: {
+      kicker: {
+        type: 'string',
+        title: '小标题',
+        inputType: 'i18n',
+        defaultValue: { 'zh-CN': '案例', 'en-US': 'Cases' },
+      },
+      title: {
+        type: 'string',
+        title: '标题',
+        inputType: 'i18n',
+        rows: 2,
+        span: 24,
+        defaultValue: {
+          'zh-CN': '货到了，\n才算数。',
+          'en-US': 'Delivered is\nwhat counts.',
+        },
+      },
+      subtitle: {
+        type: 'string',
+        title: '副标题',
+        inputType: 'i18n',
+        rows: 2,
+        span: 24,
+        defaultValue: { 'zh-CN': '', 'en-US': '' },
+      },
+      category: {
+        type: 'string',
+        title: '文章分类别名',
+        description: '该分类下已发布的文章会作为案例展示',
+        defaultValue: 'cases',
       },
     },
   },

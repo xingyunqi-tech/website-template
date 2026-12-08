@@ -35,6 +35,9 @@ const sectionId = (key: string) => `setting-${key}`;
 
 const BUILTIN_LINKS: LinkOption[] = [
   { label: '首页', value: '/' },
+  { label: '方案', value: '/process' },
+  { label: '业务', value: '/business' },
+  { label: '案例', value: '/cases' },
   { label: '文章列表', value: '/posts' },
   { label: '联系我们', value: '/contact' },
 ];

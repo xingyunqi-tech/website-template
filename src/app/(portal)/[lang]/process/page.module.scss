@@ -1,0 +1,93 @@
+@use "../../../../styles/mixin.scss" as *;
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.step {
+  display: flex;
+  flex: 1 1 240px;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0 28px 40px 0;
+  border-top: 1px dashed var(--portal-primary);
+  gap: 12px;
+
+  // 路径上的锚点：最后一步用圆点表示终点
+  &::before {
+    width: 11px;
+    height: 11px;
+    margin-top: -6px;
+    background: var(--portal-primary);
+    content: "";
+  }
+
+  &:last-child::before {
+    border-radius: 50%;
+    background: #f2e9da;
+  }
+}
+
+.no {
+  font-family: var(--portal-hero-font-family);
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.stepTitle {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.stepText {
+  color: #c9d6cf;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.solutions {
+  padding-top: fluid(93px, 140px);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 36px 0;
+  border-top: 1px solid #3a3028;
+  gap: 12px 40px;
+
+  &:last-child {
+    border-bottom: 1px solid #3a3028;
+  }
+}
+
+.rowNo {
+  flex: 0 0 64px;
+  color: var(--portal-primary);
+}
+
+.rowTitle {
+  flex: 1 1 320px;
+  min-width: 0;
+  font-family: var(--portal-hero-font-family);
+  font-size: clamp(28px, 4vw, 56px);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.rowMeta {
+  flex: 0 1 200px;
+  color: #a89f92;
+}
+
+.rowText {
+  flex: 0 1 340px;
+  min-width: 0;
+  color: #c9bfb0;
+  font-size: 15px;
+  line-height: 1.6;
+}

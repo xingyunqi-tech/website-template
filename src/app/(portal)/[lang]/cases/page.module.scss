@@ -1,0 +1,68 @@
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  align-items: end;
+  gap: 56px 24px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  color: #f2e9da;
+  gap: 12px;
+}
+
+.cover {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 320px;
+  overflow: hidden;
+  transition: border-color 0.2s ease;
+  border: 1px dashed #8a7b6a;
+  background: #1e1610;
+  color: #a89f92;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+// 高低错落：每三张里第一张高、第二张矮
+.cell:nth-child(3n + 1) .cover {
+  height: 420px;
+}
+
+.cell:nth-child(3n + 2) .cover {
+  height: 280px;
+}
+
+.card:hover .cover {
+  border-color: var(--portal-primary);
+}
+
+.date,
+.more {
+  color: var(--portal-primary);
+}
+
+.title {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.excerpt {
+  color: #a89f92;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.empty {
+  padding: 48px 0;
+  border-top: 1px solid #3a3028;
+  color: #a89f92;
+  font-size: 20px;
+}

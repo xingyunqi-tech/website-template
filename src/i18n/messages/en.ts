@@ -9,6 +9,12 @@ export const en: Messages = {
   home: {
     viewAll: 'View all',
   },
+  pages: {
+    ask: 'Ask about this',
+    casesEmpty: 'Case studies are on the way.',
+    viewCase: 'View case',
+    imagePlaceholder: 'Image',
+  },
   posts: {
     title: 'News',
     subtitle: 'Company, industry and policy updates.',

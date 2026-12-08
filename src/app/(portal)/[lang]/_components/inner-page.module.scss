@@ -1,0 +1,83 @@
+@use "../../../../styles/mixin.scss" as *;
+
+// 方案 / 业务 / 案例三个内页共用的深色页面骨架
+.page {
+  background:
+    radial-gradient(
+      70% 50% at 0% 0%,
+      color-mix(in srgb, var(--portal-primary) 26%, transparent),
+      transparent 70%
+    ),
+    #0d0a08;
+  color: #f2e9da;
+}
+
+.blueprint {
+  background-color: #13241e;
+  background-image:
+    linear-gradient(rgb(242 233 218 / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(242 233 218 / 0.07) 1px, transparent 1px);
+  background-size: 40px 40px;
+  color: #f2e9da;
+}
+
+.section {
+  padding: 0 fluid(80px, 120px) fluid(93px, 140px);
+}
+
+.sectionTitle {
+  margin-bottom: 40px;
+  font-family: var(--portal-hero-font-family);
+  font-size: clamp(32px, 4.4vw, 64px);
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.mono {
+  font-family: var(--portal-mono-font-family);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.points {
+  display: flex;
+  flex-direction: column;
+  color: #c9bfb0;
+  font-size: 15px;
+  line-height: 1.6;
+  gap: 6px;
+
+  li::before {
+    color: var(--portal-primary);
+    content: "— ";
+  }
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 28px;
+  border: 1px solid rgb(242 233 218 / 0.35);
+  border-radius: 999px;
+  color: #f2e9da;
+  font-size: 16px;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+  gap: 10px;
+
+  &:hover {
+    border-color: var(--portal-primary);
+    background: var(--portal-primary);
+    color: #0d0a08;
+  }
+}
+
+@media (max-width: 760px) {
+  .section {
+    padding: 0 24px 72px;
+  }
+}
