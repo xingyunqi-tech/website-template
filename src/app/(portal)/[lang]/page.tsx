@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { type Lang, localizeHref } from '@/i18n/config';
+import { Suspense } from 'react';
+import { type Lang, type LocaleKey, localizeHref } from '@/i18n/config';
 import { getMessages } from '@/i18n/messages';
 import { pageAlternates } from '@/i18n/metadata';
 import { type LangParams, resolveLang } from '@/i18n/params';
@@ -25,6 +26,8 @@ export async function generateMetadata({
   return { alternates: pageAlternates('/', lang) };
 }
 
+const BRAND_LOCALE: LocaleKey = 'en-US';
+
 /** 把配置里的站内链接换成当前语言的地址 */
 function withLocalHrefs<T extends object>(block: T, lang: Lang): T {
   const next = { ...block } as Record<string, unknown>;
@@ -36,7 +39,15 @@ function withLocalHrefs<T extends object>(block: T, lang: Lang): T {
   return next as T;
 }
 
-export default async function HomePage({ params }: { params: LangParams }) {
+export default function HomePage({ params }: { params: LangParams }) {
+  return (
+    <Suspense>
+      <Home params={params} />
+    </Suspense>
+  );
+}
+
+async function Home({ params }: { params: LangParams }) {
   const lang = await resolveLang(params);
   const [cfg, rawCfg] = await Promise.all([
     getPortalConfig(lang),
@@ -45,8 +56,12 @@ export default async function HomePage({ params }: { params: LangParams }) {
   const home = cfg.home;
   const postsCfg = home?.latestPosts;
   const messages = getMessages(lang);
-  // 印在集装箱侧面的品牌字样：始终取英文站名
-  const brand = pickI18nText(rawCfg.basic?.systemTitle, 'en-US', 'XINGYUNQI');
+  // 印在集装箱侧面的品牌字样：箱体贴图只画西文，固定取英文站名
+  const brand = pickI18nText(
+    rawCfg.basic?.systemTitle,
+    BRAND_LOCALE,
+    'XINGYUNQI',
+  );
   const story = home?.story;
 
   const latestPosts = postsCfg?.enabled

@@ -1,6 +1,7 @@
 import 'server-only';
 import { TRPCError } from '@trpc/server';
 import { cacheLife, cacheTag } from 'next/cache';
+import { DEFAULT_LANG, type Lang } from '@/i18n/config';
 import { api } from '@/lib/trpc/server';
 import { POST_CATEGORIES_TAG, POSTS_TAG } from '@/server/services/cache-tags';
 
@@ -36,11 +37,12 @@ export async function getPostsPage(
   page: number,
   pageSize: number,
   category?: string,
+  lang: Lang = DEFAULT_LANG,
 ) {
   'use cache';
   cacheTag(POSTS_TAG, POST_CATEGORIES_TAG);
   cacheLife('minutes');
-  return api.posts.paged({ page, pageSize, category });
+  return api.posts.paged({ page, pageSize, category, lang });
 }
 
 export async function getPostCategories() {
@@ -74,9 +76,9 @@ export async function getPublishedPost(slug: string) {
   }
 }
 
-export async function getAdjacentPosts(id: number) {
+export async function getAdjacentPosts(id: number, lang: Lang = DEFAULT_LANG) {
   'use cache';
   cacheTag(POSTS_TAG);
   cacheLife('minutes');
-  return api.posts.adjacent({ id });
+  return api.posts.adjacent({ id, lang });
 }

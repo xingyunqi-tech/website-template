@@ -1,6 +1,10 @@
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import {
+  contentTranslationsSchema,
+  pruneTranslations,
+} from '@/lib/content-translations';
 import { RESERVED_PAGE_SLUGS, slugSchema } from '@/lib/slug';
 import { pages } from '@/server/db/schema';
 import {
@@ -18,6 +22,7 @@ const pageWriteSchema = z.object({
   }),
   summary: z.string().max(512).nullish(),
   content: z.string().max(200_000).nullish(),
+  translations: contentTranslationsSchema.nullish(),
   isPublished: z.boolean().optional(),
 });
 
@@ -72,7 +77,10 @@ export const pagesRouter = createTRPCRouter({
     .mutation(async ({ input, ctx }) => {
       const [row] = await ctx.db
         .insert(pages)
-        .values(input)
+        .values({
+          ...input,
+          translations: pruneTranslations(input.translations),
+        })
         .returning({ id: pages.id })
         .catch(rethrowUniqueConflict(SLUG_CONFLICT_MESSAGE));
       expireCacheTags(PAGES_TAG);
@@ -82,7 +90,11 @@ export const pagesRouter = createTRPCRouter({
   adminUpdate: adminProcedure
     .input(z.object({ id: z.number().int() }).merge(pageWriteSchema))
     .mutation(async ({ input, ctx }) => {
-      const { id, ...data } = input;
+      const { id, translations, ...rest } = input;
+      const data = {
+        ...rest,
+        translations: pruneTranslations(translations),
+      };
       const result = await ctx.db
         .update(pages)
         .set(data)

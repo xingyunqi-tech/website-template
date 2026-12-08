@@ -2,7 +2,12 @@ import 'server-only';
 import { eq } from 'drizzle-orm';
 import { cacheLife, cacheTag } from 'next/cache';
 import { cache } from 'react';
-import { type Lang, LOCALE_OF } from '@/i18n/config';
+import {
+  DEFAULT_LOCALE,
+  type Lang,
+  LOCALE_OF,
+  type LocaleKey,
+} from '@/i18n/config';
 import {
   type FrontendConfig,
   type LocalizedFrontendConfig,
@@ -49,7 +54,7 @@ export const getFrontendConfig = cache(
     mergeConfig(await readStoredFrontendConfig()),
 );
 
-// 门户页面用：多语言字段已按当前语言取值，缺失时回退中文
+// 门户页面用：多语言字段已按当前语言取值，缺失时回退默认语言
 export const getPortalConfig = cache(
   async (lang: Lang): Promise<LocalizedFrontendConfig> =>
     localizeConfig(await getFrontendConfig(), LOCALE_OF[lang]),
@@ -57,7 +62,7 @@ export const getPortalConfig = cache(
 
 // 后台站点名（admin 顶栏、登录页 logo）。优先 basic.systemTitle，回退到 fallback。
 export async function getSiteName(
-  lang: 'zh-CN' | 'en-US' = 'zh-CN',
+  lang: LocaleKey = DEFAULT_LOCALE,
 ): Promise<string> {
   const cfg = await getFrontendConfig();
   return pickI18nText(cfg.basic?.systemTitle, lang, SITE_NAME_FALLBACK);
@@ -65,7 +70,7 @@ export async function getSiteName(
 
 // 门户 SEO 标题。优先 seo.defaultTitle，缺失时回退 basic.systemTitle、再回退 fallback。
 export async function getPortalTitle(
-  lang: 'zh-CN' | 'en-US' = 'en-US',
+  lang: LocaleKey = DEFAULT_LOCALE,
 ): Promise<string> {
   const cfg = await getFrontendConfig();
   return pickI18nText(

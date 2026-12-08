@@ -37,7 +37,7 @@ import {
   useState,
 } from 'react';
 import { ImageUploader } from '@/components/antd/ImageUploader';
-import { LOCALES, type LocaleKey } from '@/constants/locale';
+import { LANGUAGES, LOCALES, type LocaleKey } from '@/i18n/config';
 import {
   extractDefaults,
   type IObjectSchema,
@@ -48,10 +48,9 @@ import dayjs from '@/lib/dayjs';
 
 // ==================== 常量 ====================
 
-const localeLabels: Record<LocaleKey, string> = {
-  'zh-CN': '中文',
-  'en-US': 'English',
-};
+const localeLabels = Object.fromEntries(
+  LANGUAGES.map((l) => [l.locale, l.label]),
+) as Record<LocaleKey, string>;
 
 export interface LinkOption {
   label: string;

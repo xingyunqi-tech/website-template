@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { PostCardGrid } from '@/components/PostCard';
 import { type Lang, localizeHref } from '@/i18n/config';
+import { localizeContent } from '@/lib/localize-content';
 import { postExcerpt } from '@/lib/post-excerpt';
 import type { posts } from '@/server/db/schema';
 import { Reveal } from '../Reveal';
@@ -32,14 +33,17 @@ export function HomeLatestPosts({
         <div data-reveal>
           <PostCardGrid
             lang={lang}
-            posts={items.map((p) => ({
-              id: p.id,
-              slug: p.slug,
-              title: p.title,
-              publishedAt: p.publishedAt,
-              coverImage: p.coverImage,
-              excerpt: postExcerpt(p, 120),
-            }))}
+            posts={items.map((stored) => {
+              const p = localizeContent(stored, lang);
+              return {
+                id: p.id,
+                slug: p.slug,
+                title: p.title,
+                publishedAt: p.publishedAt,
+                coverImage: p.coverImage,
+                excerpt: postExcerpt(p, 120),
+              };
+            })}
             tone="dark"
           />
         </div>

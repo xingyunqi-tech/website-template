@@ -1,10 +1,9 @@
 import type { Metadata } from 'next';
-import type { CSSProperties } from 'react';
+import { type CSSProperties, Suspense } from 'react';
 // reset 仅在 portal 子树生效，避免影响 admin 子树的 AntD 组件默认样式
 import '@/styles/reset.css';
 import { DEFAULT_PORTAL_LOGO } from '@/constants/portal';
-import { HTML_LANG, LANGS, LOCALE_OF, localizeHref } from '@/i18n/config';
-import { getMessages } from '@/i18n/messages';
+import { LANGS, languageOf, localizeHref } from '@/i18n/config';
 import { type LangParams, resolveLang } from '@/i18n/params';
 import { pickI18nText } from '@/lib/i18n-text';
 import { InAppHistoryTracker } from '@/lib/in-app-history';
@@ -27,27 +26,46 @@ export async function generateMetadata({
   params: LangParams;
 }): Promise<Metadata> {
   const lang = await resolveLang(params);
-  const locale = LOCALE_OF[lang];
+  const { locale } = languageOf(lang);
   const [siteName, cfg] = await Promise.all([
     getPortalTitle(locale),
     getFrontendConfig(),
   ]);
   const description =
     pickI18nText(cfg.seo?.defaultDescription, locale, '') || undefined;
+  const ogImage = cfg.seo?.ogImage || cfg.basic?.logoImage || '';
   return {
     // absolute：不再套根布局的标题模板，避免出现「站名 | 站名」
     title: { absolute: siteName, template: `%s | ${siteName}` },
     description,
+    // openGraph 会整块覆盖根布局的同名字段，分享图要在这里带上
     openGraph: {
       type: 'website',
       siteName,
       locale: locale.replace('-', '_'),
       description,
+      images: ogImage ? [{ url: ogImage }] : undefined,
     },
   };
 }
 
-export default async function PortalLayout({
+// App Shell 在同一路由的所有链接间共用，不能依赖具体网址；
+// 语言来自路由参数，因此读取放在 Suspense 内
+export default function PortalLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: LangParams;
+}) {
+  return (
+    <Suspense>
+      <PortalFrame params={params}>{children}</PortalFrame>
+    </Suspense>
+  );
+}
+
+async function PortalFrame({
   children,
   params,
 }: {
@@ -55,20 +73,22 @@ export default async function PortalLayout({
   params: LangParams;
 }) {
   const lang = await resolveLang(params);
+  const language = languageOf(lang);
   const [cfg, siteName] = await Promise.all([
     getPortalConfig(lang),
-    getPortalTitle(LOCALE_OF[lang]),
+    getPortalTitle(language.locale),
   ]);
   const primaryColor = cfg.basic?.primaryColor || '#ff7a1a';
-  const messages = getMessages(lang);
 
   return (
     <>
       <InAppHistoryTracker />
-      {/* 根布局的 <html lang> 固定为中文，英文页在这一层声明语言 */}
+      {/* 根布局的 <html lang> 固定为默认语言，其他语言在这一层声明；
+          data-script 供样式按文字体系调整标题字号 */}
       <div
         className="portal-root"
-        lang={HTML_LANG[lang]}
+        data-script={language.script}
+        lang={language.htmlLang}
         style={
           {
             '--portal-primary': primaryColor,
@@ -84,8 +104,6 @@ export default async function PortalLayout({
             .map((l) => ({ label: l.label, href: localizeHref(l.href, lang) }))}
           logo={cfg.basic?.logoImage || DEFAULT_PORTAL_LOGO}
           siteName={siteName}
-          switchLabel={messages.nav.switchLabel}
-          switchText={messages.nav.switchTo}
           transparentOnHome={cfg.home?.hero?.enabled ?? false}
         />
         <main>{children}</main>

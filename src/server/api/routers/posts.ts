@@ -1,6 +1,12 @@
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, getTableColumns, sql } from 'drizzle-orm';
 import { z } from 'zod';
+import { DEFAULT_LANG, LANGS } from '@/i18n/config';
+import {
+  contentTranslationsSchema,
+  pruneTranslations,
+} from '@/lib/content-translations';
+import { localizeContent } from '@/lib/localize-content';
 import { mediaUrlSchema } from '@/lib/media-url';
 import { postExcerpt } from '@/lib/post-excerpt';
 import { generateSlug, slugSchema } from '@/lib/slug';
@@ -16,6 +22,8 @@ import { expireCacheTags, POSTS_TAG } from '@/server/services/cache-tags';
 import { deleteFileIfChanged } from '@/server/services/storage';
 import { adminProcedure, createTRPCRouter, publicProcedure } from '../trpc';
 
+const langSchema = z.enum(LANGS).default(DEFAULT_LANG);
+
 const postWriteSchema = z.object({
   title: z.string().min(1).max(512),
   slug: slugSchema.or(z.literal('')).optional(),
@@ -23,6 +31,7 @@ const postWriteSchema = z.object({
   publishedAt: z.date(),
   content: z.string().max(200_000).nullish(),
   summary: z.string().max(512).nullish(),
+  translations: contentTranslationsSchema.nullish(),
   coverImage: mediaUrlSchema.nullable().optional(),
   isPublished: z.boolean().optional(),
 });
@@ -62,6 +71,7 @@ export const postsRouter = createTRPCRouter({
         page: z.number().int().min(1).max(10_000).default(1),
         pageSize: z.number().int().min(1).max(50).default(9),
         category: slugSchema.optional(),
+        lang: langSchema,
       }),
     )
     .query(async ({ input, ctx }) => {
@@ -87,6 +97,7 @@ export const postsRouter = createTRPCRouter({
             coverImage: posts.coverImage,
             summary: posts.summary,
             content: posts.content,
+            translations: posts.translations,
           })
           .from(posts)
           .where(published)
@@ -95,18 +106,39 @@ export const postsRouter = createTRPCRouter({
           .offset((page - 1) * pageSize),
         ctx.db.$count(posts, published),
       ]);
-      const items = rows.map(({ content, summary, ...rest }) => ({
-        ...rest,
-        excerpt: postExcerpt({ summary, content }),
-      }));
+      const items = rows.map((row) => {
+        const { content, summary, translations, ...rest } = localizeContent(
+          row,
+          input.lang,
+        );
+        return { ...rest, excerpt: postExcerpt({ summary, content }) };
+      });
       return { items, total, page, pageSize };
     }),
 
   adjacent: publicProcedure
-    .input(z.object({ id: z.number().int().positive().max(2_147_483_647) }))
+    .input(
+      z.object({
+        id: z.number().int().positive().max(2_147_483_647),
+        lang: langSchema,
+      }),
+    )
     .query(async ({ input, ctx }) => {
       const published = eq(posts.isPublished, true);
-      const cols = { id: posts.id, slug: posts.slug, title: posts.title };
+      const cols = {
+        id: posts.id,
+        slug: posts.slug,
+        title: posts.title,
+        translations: posts.translations,
+      };
+      const pick = (row: typeof prev) =>
+        row
+          ? {
+              id: row.id,
+              slug: row.slug,
+              title: localizeContent(row, input.lang).title,
+            }
+          : null;
       const current = sql`((select ${posts.publishedAt} from ${posts} where ${posts.id} = ${input.id}), ${input.id})`;
       const key = sql`(${posts.publishedAt}, ${posts.id})`;
       const [[prev], [next]] = await Promise.all([
@@ -123,7 +155,7 @@ export const postsRouter = createTRPCRouter({
           .orderBy(posts.publishedAt, posts.id)
           .limit(1),
       ]);
-      return { prev: prev ?? null, next: next ?? null };
+      return { prev: pick(prev), next: pick(next) };
     }),
 
   getBySlug: publicProcedure
@@ -184,7 +216,11 @@ export const postsRouter = createTRPCRouter({
       const insert = (slug: string) =>
         ctx.db
           .insert(posts)
-          .values({ ...input, slug })
+          .values({
+            ...input,
+            translations: pruneTranslations(input.translations),
+            slug,
+          })
           .returning({ id: posts.id });
       const insertWithGeneratedSlug = async () => {
         const generated = generateSlug(input.title);
@@ -209,8 +245,12 @@ export const postsRouter = createTRPCRouter({
   adminUpdate: adminProcedure
     .input(z.object({ id: z.number().int() }).merge(postWriteSchema))
     .mutation(async ({ input, ctx }) => {
-      const { id, slug, ...rest } = input;
-      const data = slug ? { ...rest, slug } : rest;
+      const { id, slug, translations, ...rest } = input;
+      const fields = {
+        ...rest,
+        translations: pruneTranslations(translations),
+      };
+      const data = slug ? { ...fields, slug } : fields;
       const [before] = await ctx.db
         .select({ coverImage: posts.coverImage })
         .from(posts)

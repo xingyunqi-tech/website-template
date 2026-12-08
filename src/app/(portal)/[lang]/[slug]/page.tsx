@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import SafeHtml from '@/components/SafeHtml';
-import { isLang, localizeHref } from '@/i18n/config';
+import { DEFAULT_LANG, isLang, localizeHref } from '@/i18n/config';
 import { pageAlternates } from '@/i18n/metadata';
+import { localizeContent } from '@/lib/localize-content';
 import { postExcerpt } from '@/lib/post-excerpt';
 import { isValidSlug } from '@/lib/slug';
 import { getPublishedPage } from '@/server/services/portal-pages';
@@ -26,9 +27,10 @@ export async function generateMetadata({
   params: PageParams;
 }): Promise<Metadata> {
   const { lang: rawLang, slug } = await params;
-  const lang = isLang(rawLang) ? rawLang : 'zh';
-  const row = await getPageRow(slug);
-  if (!row) return {};
+  const lang = isLang(rawLang) ? rawLang : DEFAULT_LANG;
+  const stored = await getPageRow(slug);
+  if (!stored) return {};
+  const row = localizeContent(stored, lang);
   return {
     title: row.title,
     description: postExcerpt(row) || undefined,
@@ -48,8 +50,9 @@ async function SinglePageContent({ params }: { params: PageParams }) {
   const { lang, slug } = await params;
   if (!isLang(lang)) notFound();
   const preview = isValidSlug(slug) && (await isAdminPreview());
-  const row = preview ? await getPreviewPage(slug) : await getPageRow(slug);
-  if (!row) notFound();
+  const stored = preview ? await getPreviewPage(slug) : await getPageRow(slug);
+  if (!stored) notFound();
+  const row = localizeContent(stored, lang);
   return (
     <article className={styles.article}>
       <h1 className={styles.title}>{row.title}</h1>

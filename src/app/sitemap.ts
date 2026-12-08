@@ -1,26 +1,27 @@
 import type { MetadataRoute } from 'next';
 import { cacheLife, cacheTag } from 'next/cache';
 import { env } from '@/env';
-import { alternateHrefs, HTML_LANG, LANGS } from '@/i18n/config';
+import { alternateHrefs, HTML_LANG, LANGS, type Lang } from '@/i18n/config';
 import { PAGES_TAG, POSTS_TAG } from '@/server/services/cache-tags';
 import { getPublishedPageSlugs } from '@/server/services/portal-pages';
 import { getPublishedPostSlugs } from '@/server/services/portal-posts';
 
 const BASE_URL = env.BETTER_AUTH_URL ?? 'http://localhost:3000';
 
-/** 一个页面在两种语言下各出一条，并互相标注对应版本 */
+/** 一个页面在每种语言下各出一条，并互相标注对应版本 */
 function localized(
   path: string,
   rest: Omit<MetadataRoute.Sitemap[number], 'url' | 'alternates'>,
 ): MetadataRoute.Sitemap {
   const hrefs = alternateHrefs(path || '/');
-  const languages = {
-    [HTML_LANG.zh]: `${BASE_URL}${hrefs.zh === '/' ? '' : hrefs.zh}`,
-    [HTML_LANG.en]: `${BASE_URL}${hrefs.en}`,
-  };
+  const absolute = (lang: Lang) =>
+    `${BASE_URL}${hrefs[lang] === '/' ? '' : hrefs[lang]}`;
+  const languages = Object.fromEntries(
+    LANGS.map((lang) => [HTML_LANG[lang], absolute(lang)]),
+  );
   return LANGS.map((lang) => ({
     ...rest,
-    url: languages[HTML_LANG[lang]] ?? BASE_URL,
+    url: absolute(lang),
     alternates: { languages },
   }));
 }

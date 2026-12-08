@@ -25,8 +25,18 @@ async function seed() {
   const categories = await db
     .insert(schema.postCategories)
     .values([
-      { name: 'News', slug: 'news', sortOrder: 0 },
-      { name: 'Insights', slug: 'insights', sortOrder: 1 },
+      {
+        name: '公司动态',
+        translations: { 'en-US': { name: 'News' } },
+        slug: 'news',
+        sortOrder: 0,
+      },
+      {
+        name: '行业观察',
+        translations: { 'en-US': { name: 'Insights' } },
+        slug: 'insights',
+        sortOrder: 1,
+      },
     ])
     .returning({ id: schema.postCategories.id });
   console.log('  ✓ 2 个分类');
@@ -36,9 +46,19 @@ async function seed() {
     Array.from({ length: 12 }, (_, i) => ({
       slug: `sample-post-${i + 1}`,
       categoryId: categories[i % 2]?.id ?? null,
-      title: `Sample Post ${i + 1}`,
+      title: `示例文章 ${i + 1}`,
+      // 奇数篇带英文版，偶数篇留空以演示英文站回退默认语言
+      translations:
+        i % 2 === 0
+          ? {
+              'en-US': {
+                title: `Sample Post ${i + 1}`,
+                content: `<p>This is the content of sample post ${i + 1}.</p>`,
+              },
+            }
+          : null,
       publishedAt: new Date(Date.UTC(2026, 0, 1 + i * 7)),
-      content: `<p>This is the content of sample post ${i + 1}.</p>`,
+      content: `<p>这是示例文章 ${i + 1} 的正文。</p>`,
       isPublished: i < 10,
     })),
   );
@@ -48,8 +68,14 @@ async function seed() {
   await db.delete(schema.pages);
   await db.insert(schema.pages).values({
     slug: 'about-us',
-    title: 'About Us',
-    content: '<p>This is a sample about page.</p>',
+    title: '关于我们',
+    content: '<p>这是示例的关于页面。</p>',
+    translations: {
+      'en-US': {
+        title: 'About Us',
+        content: '<p>This is a sample about page.</p>',
+      },
+    },
     isPublished: true,
   });
   console.log('  ✓ 1 个单页（/about-us）');

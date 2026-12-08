@@ -1,9 +1,5 @@
 /** 中文语言包；键结构即 Messages 类型，其他语言须保持一致 */
 export const zh = {
-  nav: {
-    switchTo: 'EN',
-    switchLabel: 'Switch to English',
-  },
   footer: {
     explore: '导航',
     contact: '联系',

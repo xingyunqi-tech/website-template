@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import { getMessages } from '@/i18n/messages';
 import { pageAlternates } from '@/i18n/metadata';
 import { type LangParams, resolveLang } from '@/i18n/params';
@@ -18,7 +19,15 @@ export async function generateMetadata({
   };
 }
 
-export default async function ContactPage({ params }: { params: LangParams }) {
+export default function ContactPage({ params }: { params: LangParams }) {
+  return (
+    <Suspense>
+      <Contact params={params} />
+    </Suspense>
+  );
+}
+
+async function Contact({ params }: { params: LangParams }) {
   const lang = await resolveLang(params);
   const t = getMessages(lang).contact;
   return (

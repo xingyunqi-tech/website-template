@@ -7,6 +7,7 @@ import {
 } from 'next/font/google';
 import '@/styles/globals.css';
 import { env } from '@/env';
+import { DEFAULT_LANGUAGE } from '@/i18n/config';
 import { pickI18nText } from '@/lib/i18n-text';
 import { TRPCReactProvider } from '@/lib/trpc/react';
 import { getFrontendConfig, getPortalTitle } from '@/server/services/config';
@@ -46,11 +47,11 @@ const FALLBACK_DESCRIPTION = 'Website description';
 
 export async function generateMetadata(): Promise<Metadata> {
   const [siteName, cfg] = await Promise.all([
-    getPortalTitle('en-US'),
+    getPortalTitle(DEFAULT_LANGUAGE.locale),
     getFrontendConfig(),
   ]);
   const description =
-    pickI18nText(cfg.seo?.defaultDescription, 'en-US', '') ||
+    pickI18nText(cfg.seo?.defaultDescription, DEFAULT_LANGUAGE.locale, '') ||
     FALLBACK_DESCRIPTION;
   const keywords = Array.isArray(cfg.seo?.keywords) ? cfg.seo.keywords : [];
   const ogImage = cfg.seo?.ogImage || cfg.basic?.logoImage || '';
@@ -65,7 +66,7 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       type: 'website',
       siteName,
-      locale: 'en_US',
+      locale: DEFAULT_LANGUAGE.locale.replace('-', '_'),
       description,
       images: ogImage ? [{ url: ogImage }] : undefined,
     },
@@ -84,7 +85,7 @@ export default function RootLayout({
   return (
     <html
       className={`${roboto.variable} ${display.variable} ${notoSansSC.variable} ${mono.variable}`}
-      lang="zh-CN"
+      lang={DEFAULT_LANGUAGE.htmlLang}
     >
       <body>
         <TRPCReactProvider>{children}</TRPCReactProvider>

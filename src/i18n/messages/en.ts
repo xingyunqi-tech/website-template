@@ -1,10 +1,6 @@
 import type { Messages } from './zh';
 
 export const en: Messages = {
-  nav: {
-    switchTo: '中',
-    switchLabel: '切换到中文',
-  },
   footer: {
     explore: 'Explore',
     contact: 'Contact',

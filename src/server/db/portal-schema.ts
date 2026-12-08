@@ -1,5 +1,9 @@
 import { index, integer, serial, uniqueIndex } from 'drizzle-orm/pg-core';
 import type { LeadSource, LeadStatus } from '@/constants/leads';
+import type {
+  ContentTranslations,
+  NameTranslations,
+} from '@/lib/content-translations';
 import { createTable } from './table-creator';
 
 // 线索表，source 区分表单来源
@@ -48,6 +52,8 @@ export const postCategories = createTable(
   (d) => ({
     id: serial('id').primaryKey(),
     name: d.varchar({ length: 64 }).notNull(),
+    // 其他语言的名称，按 locale 分组；name 是默认语言
+    translations: d.jsonb().$type<NameTranslations>(),
     slug: d.varchar({ length: 200 }).notNull(),
     sortOrder: integer('sort_order').notNull().default(0),
     createdAt: d
@@ -71,6 +77,8 @@ export const posts = createTable(
     publishedAt: d.timestamp('published_at', { withTimezone: true }).notNull(),
     content: d.text(), // 富文本 HTML
     summary: d.varchar({ length: 512 }),
+    // 其他语言的标题 / 摘要 / 正文，按 locale 分组；上面三列是默认语言
+    translations: d.jsonb().$type<ContentTranslations>(),
     coverImage: d.text('cover_image'),
     isPublished: d.boolean('is_published').notNull().default(false),
     createdAt: d
@@ -98,6 +106,7 @@ export const pages = createTable(
     title: d.varchar({ length: 512 }).notNull(),
     summary: d.varchar({ length: 512 }),
     content: d.text(),
+    translations: d.jsonb().$type<ContentTranslations>(),
     isPublished: d.boolean('is_published').notNull().default(false),
     createdAt: d
       .timestamp('created_at', { withTimezone: true })

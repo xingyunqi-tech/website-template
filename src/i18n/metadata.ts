@@ -1,5 +1,11 @@
 import type { Metadata } from 'next';
-import { alternateHrefs, HTML_LANG, type Lang } from './config';
+import {
+  alternateHrefs,
+  DEFAULT_LANG,
+  HTML_LANG,
+  LANGS,
+  type Lang,
+} from './config';
 
 /**
  * 页面的 canonical 与各语言对应地址（hreflang）。
@@ -13,9 +19,8 @@ export function pageAlternates(
   return {
     canonical: hrefs[lang],
     languages: {
-      [HTML_LANG.zh]: hrefs.zh,
-      [HTML_LANG.en]: hrefs.en,
-      'x-default': hrefs.zh,
+      ...Object.fromEntries(LANGS.map((l) => [HTML_LANG[l], hrefs[l]])),
+      'x-default': hrefs[DEFAULT_LANG],
     },
   };
 }

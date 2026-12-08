@@ -13,6 +13,8 @@ import {
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useState } from 'react';
+import { TRANSLATION_LANGUAGES } from '@/i18n/config';
+import type { NameTranslations } from '@/lib/content-translations';
 import { slugify, validateSlugField } from '@/lib/slug';
 import { type TrpcErrorLike, trpcErrorMessage } from '@/lib/trpc/error-message';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc/react';
@@ -21,6 +23,7 @@ type CategoryItem = RouterOutputs['postCategories']['list'][number];
 
 interface CategoryForm {
   name: string;
+  translations?: NameTranslations | null;
   slug: string;
   sortOrder: number;
 }
@@ -168,6 +171,16 @@ export default function AdminPostCategoriesPage() {
           <Form.Item label="名称" name="name" rules={[{ required: true }]}>
             <Input maxLength={64} />
           </Form.Item>
+          {TRANSLATION_LANGUAGES.map((l) => (
+            <Form.Item
+              extra={`/${l.code} 下显示；留空时回退默认语言的名称`}
+              key={l.locale}
+              label={`名称（${l.label}）`}
+              name={['translations', l.locale, 'name']}
+            >
+              <Input lang={l.htmlLang} maxLength={64} />
+            </Form.Item>
+          ))}
           <Form.Item
             extra="用于列表筛选地址 /posts?category=<别名>"
             label="URL 别名"

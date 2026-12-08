@@ -5,7 +5,14 @@ import { App, Button, Form, Input, Modal, Space, Spin, Table, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useEffect, useState } from 'react';
 import { EllipsisCell } from '@/components/antd/EllipsisCell';
+import {
+  collectTranslations,
+  initialBodies,
+  type TranslatedBodies,
+  TranslationFields,
+} from '@/components/antd/TranslationFields';
 import { RichTextEditor } from '@/components/RichTextEditor';
+import type { ContentTranslations } from '@/lib/content-translations';
 import dayjs from '@/lib/dayjs';
 import { slugify, validateSlugField } from '@/lib/slug';
 import { type TrpcErrorLike, trpcErrorMessage } from '@/lib/trpc/error-message';
@@ -25,6 +32,7 @@ interface PageForm {
   title: string;
   slug: string;
   summary?: string;
+  translations?: ContentTranslations;
 }
 
 export default function AdminPagesPage() {
@@ -223,6 +231,9 @@ function PageEditor({
   const { message } = App.useApp();
   const [form] = Form.useForm<PageForm>();
   const [content, setContent] = useState(initial?.content ?? '');
+  const [bodies, setBodies] = useState<TranslatedBodies>(() =>
+    initialBodies(initial?.translations),
+  );
 
   const onError = (err: TrpcErrorLike) =>
     message.error(trpcErrorMessage(err, '操作失败', PAGE_FIELD_LABELS));
@@ -239,6 +250,7 @@ function PageEditor({
       slug: vals.slug.trim(),
       summary: vals.summary?.trim() || null,
       content,
+      translations: collectTranslations(vals.translations, bodies),
     };
     if (initial) {
       update.mutate({ id: initial.id, ...payload });
@@ -256,6 +268,7 @@ function PageEditor({
               title: initial.title,
               slug: initial.slug,
               summary: initial.summary ?? undefined,
+              translations: initial.translations ?? undefined,
             }
           : undefined
       }
@@ -297,6 +310,15 @@ function PageEditor({
           onUploadError={(msg) => message.error(msg)}
         />
       </Form.Item>
+      <TranslationFields
+        bodies={bodies}
+        editorKey={initial?.id ?? 'new'}
+        onBodyChange={(locale, html) =>
+          setBodies((prev) => ({ ...prev, [locale]: html }))
+        }
+        onUploadError={(msg) => message.error(msg)}
+        summaryRows={2}
+      />
       <Form.Item>
         <Button
           block

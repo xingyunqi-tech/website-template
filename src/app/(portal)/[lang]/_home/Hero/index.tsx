@@ -7,6 +7,7 @@ import styles from './index.module.scss';
 export function HomeHero({
   eyebrow,
   title,
+  tagline,
   subtitle,
   backgroundImage,
   primaryText,
@@ -28,6 +29,7 @@ export function HomeHero({
         {title && <h1 className={styles.title}>{title}</h1>}
       </div>
       <div className={styles.copy}>
+        {tagline && <p className={styles.tagline}>{tagline}</p>}
         {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
         <div className={styles.actions}>
           {primaryText && primaryHref && (

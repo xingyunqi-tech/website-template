@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import { isLang, localizeHref } from '@/i18n/config';
+import { DEFAULT_LANG, isLang, localizeHref } from '@/i18n/config';
 import { getMessages } from '@/i18n/messages';
 import { pageAlternates } from '@/i18n/metadata';
+import { localizeContent } from '@/lib/localize-content';
 import { postExcerpt } from '@/lib/post-excerpt';
 import { isValidSlug } from '@/lib/slug';
 import {
@@ -29,9 +30,10 @@ export async function generateMetadata({
   params: PostParams;
 }): Promise<Metadata> {
   const { lang: rawLang, slug } = await params;
-  const lang = isLang(rawLang) ? rawLang : 'zh';
-  const row = await getPostRow(slug);
-  if (!row) return { title: getMessages(lang).posts.title };
+  const lang = isLang(rawLang) ? rawLang : DEFAULT_LANG;
+  const stored = await getPostRow(slug);
+  if (!stored) return { title: getMessages(lang).posts.title };
+  const row = localizeContent(stored, lang);
 
   const description = postExcerpt(row) || undefined;
   return {
@@ -61,9 +63,10 @@ async function PostDetail({ params }: { params: PostParams }) {
   if (!isLang(rawLang)) notFound();
   const lang = rawLang;
   const preview = isValidSlug(slug) && (await isAdminPreview());
-  const row = preview ? await getPreviewPost(slug) : await getPostRow(slug);
-  if (!row) notFound();
-  const adjacent = await getAdjacentPosts(row.id);
+  const stored = preview ? await getPreviewPost(slug) : await getPostRow(slug);
+  if (!stored) notFound();
+  const row = localizeContent(stored, lang);
+  const adjacent = await getAdjacentPosts(row.id, lang);
   return (
     <>
       <PostDetailView adjacent={adjacent} lang={lang} post={row} />

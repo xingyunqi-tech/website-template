@@ -63,10 +63,26 @@ test.describe('门户', () => {
     ).toHaveAttribute('href', '/en/posts');
     await page
       .getByRole('banner')
-      .getByRole('link', { name: '切换到中文' })
+      .getByRole('link', { name: '中文', exact: true })
       .click();
     await expect(page).toHaveURL(/\/contact$/);
     await expect(page.locator('.portal-root')).toHaveAttribute('lang', 'zh-CN');
+  });
+
+  test('切换语言保留筛选参数，非法地址的 404 也跟随语言', async ({ page }) => {
+    await page.goto('/posts?page=1');
+    await page
+      .getByRole('banner')
+      .getByRole('link', { name: 'English', exact: true })
+      .click();
+    await expect(page).toHaveURL(/\/en\/posts\?page=1$/);
+
+    const res = await page.goto('/en/posts?page=abc');
+    expect(res?.status()).toBe(404);
+    await expect(page.getByText('Page not found')).toBeVisible();
+    await expect(
+      page.getByRole('link', { name: 'Back to home' }),
+    ).toHaveAttribute('href', '/en');
   });
 
   test('带默认语言前缀的地址重定向到不带前缀的规范地址', async ({ page }) => {

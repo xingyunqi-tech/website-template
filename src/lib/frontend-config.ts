@@ -1,5 +1,5 @@
 import { frontendConfigSchema } from '@/constants/frontend-config';
-import type { LocaleKey } from '@/constants/locale';
+import type { LocaleKey } from '@/i18n/config';
 import {
   buildSchemaZod,
   deepMerge,

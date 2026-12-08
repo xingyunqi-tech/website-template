@@ -12,8 +12,8 @@
   word-break: keep-all;
 }
 
-// 英文字符更窄但词更长，标题缩小一档
-:lang(en) .title {
+// 西文字符更窄但词更长，标题缩小一档
+:global([data-script="latin"]) .title {
   font-size: clamp(36px, 6vw, 96px);
 }
 

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { DEFAULT_PORTAL_LOGO } from '@/constants/portal';
-import { type Lang, LOCALE_OF, localizeHref } from '@/i18n/config';
+import { type Lang, languageOf, localizeHref } from '@/i18n/config';
 import { getMessages } from '@/i18n/messages';
 import { getPortalConfig, getPortalTitle } from '@/server/services/config';
 import styles from './index.module.scss';
@@ -25,7 +25,7 @@ function buildSocialLinks(
 export async function PortalFooter({ lang }: { lang: Lang }) {
   const [cfg, siteName] = await Promise.all([
     getPortalConfig(lang),
-    getPortalTitle(LOCALE_OF[lang]),
+    getPortalTitle(languageOf(lang).locale),
   ]);
   const t = getMessages(lang).footer;
   const footer = cfg.footer ?? {};

@@ -17,7 +17,14 @@ import type { ColumnsType } from 'antd/es/table';
 import { useState } from 'react';
 import { EllipsisCell } from '@/components/antd/EllipsisCell';
 import { ImageUploader } from '@/components/antd/ImageUploader';
+import {
+  collectTranslations,
+  initialBodies,
+  type TranslatedBodies,
+  TranslationFields,
+} from '@/components/antd/TranslationFields';
 import { RichTextEditor } from '@/components/RichTextEditor';
+import type { ContentTranslations } from '@/lib/content-translations';
 import dayjs, { type Dayjs } from '@/lib/dayjs';
 import { validateSlugField } from '@/lib/slug';
 import { type TrpcErrorLike, trpcErrorMessage } from '@/lib/trpc/error-message';
@@ -43,6 +50,7 @@ export default function AdminPostsView() {
   const [openingId, setOpeningId] = useState<number | null>(null);
   const [coverImage, setCoverImage] = useState<string>('');
   const [content, setContent] = useState('');
+  const [bodies, setBodies] = useState<TranslatedBodies>({});
   const [page, setPage] = useState(1);
   const pageSize = 20;
   const [form] = Form.useForm();
@@ -103,6 +111,7 @@ export default function AdminPostsView() {
     setEditing(null);
     setCoverImage('');
     setContent('');
+    setBodies(initialBodies(null));
     setModalOpen(true);
   };
 
@@ -117,6 +126,7 @@ export default function AdminPostsView() {
       setEditing(detail);
       setCoverImage(detail.coverImage ?? '');
       setContent(detail.content ?? '');
+      setBodies(initialBodies(detail.translations));
       setModalOpen(true);
     } catch (err) {
       message.error(trpcErrorMessage(err as TrpcErrorLike, '读取文章失败'));
@@ -133,6 +143,10 @@ export default function AdminPostsView() {
       slug: (vals.slug as string | undefined)?.trim() ?? '',
       categoryId: (vals.categoryId as number | undefined) ?? null,
       summary: (vals.summary as string | undefined)?.trim() || null,
+      translations: collectTranslations(
+        vals.translations as ContentTranslations | undefined,
+        bodies,
+      ),
       coverImage: coverImage || null,
     };
     if (editing) {
@@ -368,6 +382,14 @@ export default function AdminPostsView() {
               onUploadError={(msg) => message.error(msg)}
             />
           </Form.Item>
+          <TranslationFields
+            bodies={bodies}
+            editorKey={editing?.id ?? 'new'}
+            onBodyChange={(locale, html) =>
+              setBodies((prev) => ({ ...prev, [locale]: html }))
+            }
+            onUploadError={(msg) => message.error(msg)}
+          />
           <Form.Item>
             <Button
               block

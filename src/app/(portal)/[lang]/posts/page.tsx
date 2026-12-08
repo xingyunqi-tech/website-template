@@ -8,6 +8,7 @@ import { type Lang, localizeHref } from '@/i18n/config';
 import { getMessages } from '@/i18n/messages';
 import { pageAlternates } from '@/i18n/metadata';
 import { type LangParams, resolveLang } from '@/i18n/params';
+import { localizeName } from '@/lib/localize-content';
 import { parseCategoryParam, parsePageParam } from '@/lib/portal-params';
 import {
   getPostCategories,
@@ -49,7 +50,18 @@ export async function generateMetadata({
   };
 }
 
-export default async function PostsPage({
+export default function PostsPage(props: {
+  params: LangParams;
+  searchParams: PostsSearchParams;
+}) {
+  return (
+    <Suspense>
+      <Posts {...props} />
+    </Suspense>
+  );
+}
+
+async function Posts({
   params,
   searchParams,
 }: {
@@ -103,7 +115,7 @@ async function PostsResults({
               href={localizeHref(postsPath(c.slug), lang)}
               key={c.id}
             >
-              {c.name}
+              {localizeName(c, lang)}
             </Link>
           ))}
         </nav>
@@ -125,7 +137,7 @@ async function PostsGrid({
   lang: Lang;
 }) {
   const messages = getMessages(lang);
-  const { items, total } = await getPostsPage(page, PAGE_SIZE, category);
+  const { items, total } = await getPostsPage(page, PAGE_SIZE, category, lang);
   const totalPages = Math.ceil(total / PAGE_SIZE);
   if (page > 1 && page > totalPages) notFound();
 

@@ -109,18 +109,28 @@ export const frontendConfigSchema = {
             defaultValue: { 'zh-CN': '通达全球', 'en-US': 'Go global' },
             span: 24,
           },
+          tagline: {
+            type: 'string',
+            title: '标语',
+            description: '主标题下方的一行大字，留空则不显示',
+            inputType: 'i18n',
+            defaultValue: {
+              'zh-CN': 'Local roots. Global routes.',
+              'en-US': 'Local roots. Global routes.',
+            },
+            span: 24,
+          },
           subtitle: {
             type: 'string',
             title: '副标题',
 
-            description: '第一行以大字显示，换行后为正文',
             inputType: 'i18n',
             rows: 3,
             defaultValue: {
               'zh-CN':
-                'Local roots. Global routes.\n从本地采购与分销，到跨境进出口、报关与物流，一个团队把货从产地送到买家手里。',
+                '从本地采购与分销，到跨境进出口、报关与物流，一个团队把货从产地送到买家手里。',
               'en-US':
-                'Local roots. Global routes.\nFrom local sourcing and distribution to cross-border import, export, customs and logistics — one team moves your goods from origin to buyer.',
+                'From local sourcing and distribution to cross-border import, export, customs and logistics — one team moves your goods from origin to buyer.',
             },
             span: 24,
           },
