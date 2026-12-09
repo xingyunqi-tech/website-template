@@ -10,8 +10,8 @@ import {
   otpSendLimiter,
 } from '@/server/services/rate-limiter';
 
-// 不分语言的顶层路由：后台、登录页与 Next 内部地址
-const NON_PORTAL = /^\/(admin|signin|_not-found)(\/|$)/;
+// 不分语言的顶层路由：后台、登录页、非法地址的 404 页与 Next 内部地址
+const NON_PORTAL = /^\/(admin|signin|invalid-url|_not-found)(\/|$)/;
 
 // /admin/* 未携带 session cookie 时直接跳转登录；会话有效性与管理员身份由 admin layout 校验
 const adminPatterns = [/^\/admin(\/|$)/];
@@ -110,7 +110,7 @@ function portalResponse(request: NextRequest) {
   // 校验时先去掉语言前缀
   const bare = new URL(`${path}${search}`, request.url);
   if (isMalformedPortalUrl(bare)) {
-    return NextResponse.rewrite(new URL('/_not-found/404', request.url));
+    return NextResponse.rewrite(new URL('/invalid-url', request.url));
   }
 
   if (isLang(first)) return NextResponse.next();
