@@ -30,7 +30,6 @@ const display = Space_Grotesk({
 
 // 中文字体按字符分片按需加载，不做预加载
 const notoSansSC = Noto_Sans_SC({
-  weight: ['400', '500', '700', '900'],
   variable: '--font-noto-sc',
   display: 'swap',
   preload: false,
