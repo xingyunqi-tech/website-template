@@ -31,7 +31,9 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 # app 与 nginx 镜像分别构建，需使用同一 buildId 才能对上 /_next/static 路径
 ARG BUILD_ID=""
-RUN pnpm build
+# 构建缓存（含已下载的 Google 字体）按架构保留在构建机上
+ARG TARGETARCH
+RUN --mount=type=cache,id=next-cache-${TARGETARCH},target=/app/.next/cache pnpm build
 
 # Compile migrate / seed scripts for production (no tsx in runner)
 RUN pnpm exec esbuild scripts/migrate.ts \
