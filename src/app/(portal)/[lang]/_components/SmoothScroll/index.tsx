@@ -60,6 +60,8 @@ export function SmoothScroll() {
       if (e.ctrlKey || e.metaKey || e.defaultPrevented) return;
       if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
       if (insideScrollable(e.target, e.deltaY)) return;
+      if (getComputedStyle(document.documentElement).overflowY === 'hidden')
+        return;
       e.preventDefault();
       const unit =
         e.deltaMode === 1

@@ -8,6 +8,8 @@ export const en: Messages = {
   },
   chrome: {
     scrollHint: 'Scroll to continue',
+    openMenu: 'Open menu',
+    closeMenu: 'Close menu',
   },
   home: {
     viewAll: 'View all',

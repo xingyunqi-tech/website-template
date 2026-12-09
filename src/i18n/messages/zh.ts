@@ -7,6 +7,8 @@ export const zh = {
   },
   chrome: {
     scrollHint: '继续滚动',
+    openMenu: '打开菜单',
+    closeMenu: '关闭菜单',
   },
   home: {
     viewAll: '查看全部',

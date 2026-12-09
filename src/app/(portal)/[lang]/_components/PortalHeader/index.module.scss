@@ -116,3 +116,147 @@
     background: rgb(255 255 255 / 0.08);
   }
 }
+
+.toggle {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .header {
+    height: 64px;
+    padding: 0 20px;
+
+    &.open {
+      border-bottom-color: rgb(255 255 255 / 0.12);
+      background: var(--portal-bg-deep);
+      backdrop-filter: none;
+    }
+  }
+
+  .logo {
+    height: 32px;
+  }
+
+  .toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -10px;
+    color: #fff;
+  }
+
+  .bars {
+    position: relative;
+    width: 24px;
+    height: 12px;
+
+    &::before,
+    &::after {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      transition:
+        transform 0.3s ease,
+        top 0.3s ease;
+      border-radius: 1px;
+      background: currentcolor;
+      content: "";
+    }
+
+    &::before {
+      top: 0;
+    }
+
+    &::after {
+      top: 10px;
+    }
+  }
+
+  .open .bars {
+    &::before {
+      top: 5px;
+      transform: rotate(45deg);
+    }
+
+    &::after {
+      top: 5px;
+      transform: rotate(-45deg);
+    }
+  }
+
+  .menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    box-sizing: border-box;
+    flex-direction: column;
+    align-items: stretch;
+    height: calc(100vh - 64px);
+    padding: 12px 20px calc(24px + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    transform: translateY(-8px);
+    transition:
+      opacity 0.25s ease,
+      transform 0.25s ease,
+      visibility 0s 0.25s;
+    background: var(--portal-bg-deep);
+    opacity: 0;
+    visibility: hidden;
+    gap: 0;
+    overscroll-behavior: contain;
+
+    @supports (height: 100dvh) {
+      height: calc(100dvh - 64px);
+    }
+  }
+
+  .open .menu {
+    transform: none;
+    transition:
+      opacity 0.25s ease,
+      transform 0.25s ease;
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .link {
+    padding: 18px 0;
+    border-bottom: 1px solid var(--portal-line);
+    font-family: var(--portal-hero-font-family);
+    font-size: 26px;
+
+    &::after {
+      display: none;
+    }
+
+    &.active {
+      color: var(--portal-primary);
+    }
+  }
+
+  .lang {
+    align-self: flex-start;
+    order: 1;
+    margin-top: 24px;
+  }
+
+  .cta {
+    order: 2;
+    margin-top: auto;
+    padding: 20px;
+    font-size: 18px;
+    text-align: center;
+  }
+}
+
+@media (max-width: 960px) and (prefers-reduced-motion: reduce) {
+  .menu,
+  .bars::before,
+  .bars::after {
+    transition: none;
+  }
+}
