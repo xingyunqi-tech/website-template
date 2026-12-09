@@ -428,7 +428,8 @@ export function createContainerScene({
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
-      renderStatic();
+      // 改尺寸会清空画布，当帧补画
+      render(0);
     },
     setRunning(next) {
       if (!animate || next === running) return;
