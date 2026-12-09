@@ -15,6 +15,9 @@ interface Carton {
   tone: number;
 }
 
+/** 窄屏只画一半数量，并降低画布分辨率 */
+const NARROW_QUERY = '(max-width: 760px)';
+
 /** 指针多近开始推开纸箱（像素） */
 const REACH = 150;
 
@@ -93,7 +96,9 @@ export function FloatingCartons({
     const g = canvas?.getContext('2d');
     if (!canvas || !g) return;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const ratio = Math.min(window.devicePixelRatio, 2);
+    const narrow = window.matchMedia(NARROW_QUERY).matches;
+    const ratio = Math.min(window.devicePixelRatio, narrow ? 1.5 : 2);
+    const total = narrow ? Math.ceil(count / 2) : count;
     const pointer = { x: -9999, y: -9999 };
     let width = 0;
     let height = 0;
@@ -102,7 +107,7 @@ export function FloatingCartons({
     let visible = false;
 
     const seed = () => {
-      cartons = Array.from({ length: count }, () => {
+      cartons = Array.from({ length: total }, () => {
         const bx = (Math.random() - 0.5) * 0.24;
         const by = (Math.random() - 0.5) * 0.16;
         return {

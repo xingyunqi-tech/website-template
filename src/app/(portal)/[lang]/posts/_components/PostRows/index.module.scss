@@ -17,10 +17,16 @@
   color: var(--portal-text);
   gap: 20px 40px;
 
-  &:hover,
   &:focus-visible {
     border-color: color-mix(in srgb, var(--portal-primary) 65%, transparent);
     background: rgb(var(--portal-surface-rgb) / 0.95);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: color-mix(in srgb, var(--portal-primary) 65%, transparent);
+      background: rgb(var(--portal-surface-rgb) / 0.95);
+    }
   }
 }
 
@@ -68,14 +74,24 @@
   white-space: nowrap;
 }
 
-.row:hover .excerpt,
 .row:focus-visible .excerpt {
   color: var(--portal-text-2);
 }
 
-.row:hover .title,
+@media (hover: hover) {
+  .row:hover .excerpt {
+    color: var(--portal-text-2);
+  }
+}
+
 .row:focus-visible .title {
   color: var(--portal-primary);
+}
+
+@media (hover: hover) {
+  .row:hover .title {
+    color: var(--portal-primary);
+  }
 }
 
 .arrow {
@@ -94,12 +110,20 @@
   font-size: 18px;
 }
 
-.row:hover .arrow,
 .row:focus-visible .arrow {
   transform: rotate(-45deg);
   border-color: var(--portal-primary);
   background: var(--portal-primary);
   color: var(--portal-bg);
+}
+
+@media (hover: hover) {
+  .row:hover .arrow {
+    transform: rotate(-45deg);
+    border-color: var(--portal-primary);
+    background: var(--portal-primary);
+    color: var(--portal-bg);
+  }
 }
 
 // 头条：第一行更高、标题更大，摘要常显

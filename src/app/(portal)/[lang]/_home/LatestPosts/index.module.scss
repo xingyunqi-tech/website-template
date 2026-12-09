@@ -28,9 +28,11 @@
     border-color 0.2s ease,
     color 0.2s ease;
 
-  &:hover {
-    border-color: var(--portal-primary);
-    color: var(--portal-primary);
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--portal-primary);
+      color: var(--portal-primary);
+    }
   }
 }
 

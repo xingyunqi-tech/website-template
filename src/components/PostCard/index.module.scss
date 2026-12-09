@@ -17,9 +17,11 @@
   background: rgb(var(--portal-surface-rgb) / 0.6);
   backdrop-filter: blur(14px) saturate(140%);
 
-  &:hover {
-    transform: translateY(-8px);
-    border-color: color-mix(in srgb, var(--portal-primary) 60%, transparent);
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-8px);
+      border-color: color-mix(in srgb, var(--portal-primary) 60%, transparent);
+    }
   }
 }
 
@@ -86,12 +88,16 @@
   line-height: 1.6;
 }
 
-.card:hover .cover img {
-  transform: scale(1.05);
+@media (hover: hover) {
+  .card:hover .cover img {
+    transform: scale(1.05);
+  }
 }
 
-.card:hover .title {
-  color: var(--portal-primary);
+@media (hover: hover) {
+  .card:hover .title {
+    color: var(--portal-primary);
+  }
 }
 
 @media (max-width: 760px) {

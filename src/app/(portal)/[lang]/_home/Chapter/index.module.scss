@@ -15,7 +15,11 @@
   box-sizing: border-box;
   flex-direction: column;
   height: 100vh;
-  padding: 120px fluid(80px, 120px) 88px;
+  padding: 120px var(--portal-pad-x) 88px;
+
+  @supports (height: 100svh) {
+    height: 100svh;
+  }
 }
 
 .content {
@@ -28,7 +32,19 @@
 
 @media (max-width: 760px) {
   .chapter {
-    height: 150vh;
+    height: 110vh;
+
+    &:first-of-type {
+      height: 100vh;
+    }
+
+    @supports (height: 100svh) {
+      height: 110svh;
+
+      &:first-of-type {
+        height: 100svh;
+      }
+    }
   }
 
   .pin {

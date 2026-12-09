@@ -8,7 +8,7 @@
   position: relative;
   min-height: 72vh;
   overflow: hidden;
-  padding: fluid(93px, 140px) fluid(80px, 120px);
+  padding: fluid(93px, 140px) var(--portal-pad-x);
 }
 
 .inner {

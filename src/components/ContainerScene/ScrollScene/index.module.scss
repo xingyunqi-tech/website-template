@@ -70,9 +70,9 @@
 .hud {
   display: flex;
   position: absolute;
-  right: fluid(80px, 120px);
+  right: var(--portal-pad-x);
   bottom: 28px;
-  left: fluid(80px, 120px);
+  left: var(--portal-pad-x);
   align-items: center;
   color: var(--portal-text-2);
   font-family: var(--portal-mono-font-family);

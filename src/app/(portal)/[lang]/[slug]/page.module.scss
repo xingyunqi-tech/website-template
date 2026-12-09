@@ -16,7 +16,7 @@
   // 浅底上的橙色加深一档，保证文字对比度
   --portal-primary: #b8480a;
 
-  padding: 0 fluid(80px, 120px) fluid(93px, 140px);
+  padding: 0 var(--portal-pad-x) fluid(93px, 140px);
   background: var(--portal-bg);
   color: var(--portal-text);
 }

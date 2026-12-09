@@ -26,8 +26,10 @@
   color: var(--pagination-muted, #979ba5);
   transition: color 0.15s ease;
 
-  &:hover {
-    color: var(--pagination-strong, #000);
+  @media (hover: hover) {
+    &:hover {
+      color: var(--pagination-strong, #000);
+    }
   }
 
   &.disabled {
@@ -65,8 +67,10 @@
   cursor: pointer;
   transition: color 0.15s ease;
 
-  &:hover {
-    color: var(--pagination-strong, #000);
+  @media (hover: hover) {
+    &:hover {
+      color: var(--pagination-strong, #000);
+    }
   }
 }
 

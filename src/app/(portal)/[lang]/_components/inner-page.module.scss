@@ -32,7 +32,7 @@
 }
 
 .section {
-  padding: 0 fluid(80px, 120px) fluid(93px, 140px);
+  padding: 0 var(--portal-pad-x) fluid(93px, 140px);
 }
 
 .sectionTitle {
@@ -79,10 +79,12 @@
     color 0.2s ease;
   gap: 10px;
 
-  &:hover {
-    border-color: var(--portal-primary);
-    background: var(--portal-primary);
-    color: var(--portal-bg);
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--portal-primary);
+      background: var(--portal-primary);
+      color: var(--portal-bg);
+    }
   }
 }
 

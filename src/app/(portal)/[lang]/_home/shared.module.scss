@@ -1,7 +1,7 @@
 @use "../../../../styles/mixin.scss" as *;
 
 .section {
-  padding: fluid(93px, 140px) fluid(80px, 120px);
+  padding: fluid(93px, 140px) var(--portal-pad-x);
 }
 
 .sectionHead {
@@ -70,10 +70,12 @@
   color: #fff;
   box-shadow: 0 0 0 0 color-mix(in srgb, var(--portal-primary) 60%, transparent);
 
-  &:hover {
-    filter: brightness(1.1);
-    box-shadow: 0 0 48px 0
-      color-mix(in srgb, var(--portal-primary) 60%, transparent);
+  @media (hover: hover) {
+    &:hover {
+      filter: brightness(1.1);
+      box-shadow: 0 0 48px 0
+        color-mix(in srgb, var(--portal-primary) 60%, transparent);
+    }
   }
 }
 
@@ -82,8 +84,10 @@
   color: #fff;
   backdrop-filter: blur(8px);
 
-  &:hover {
-    background: rgb(255 255 255 / 0.1);
+  @media (hover: hover) {
+    &:hover {
+      background: rgb(255 255 255 / 0.1);
+    }
   }
 }
 

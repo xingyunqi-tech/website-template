@@ -35,11 +35,16 @@
   }
 }
 
-:global(a):hover .letter,
 :global(a):focus-visible .letter,
-:global(button):hover .letter,
 :global(button):focus-visible .letter {
   transform: translateY(-100%);
+}
+
+@media (hover: hover) {
+  :global(a):hover .letter,
+  :global(button):hover .letter {
+    transform: translateY(-100%);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

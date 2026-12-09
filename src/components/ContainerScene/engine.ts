@@ -96,6 +96,8 @@ type State = [
 ];
 
 const PORTRAIT_DROP = 1.2;
+/** 窄屏降低渲染分辨率 */
+const NARROW_QUERY = '(max-width: 760px)';
 
 const toState = (key: SceneKey): State => [
   ...key.camera,
@@ -178,7 +180,12 @@ export function createContainerScene({
     alpha: true,
     powerPreference: 'high-performance',
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(
+    Math.min(
+      window.devicePixelRatio,
+      window.matchMedia(NARROW_QUERY).matches ? 1.5 : 2,
+    ),
+  );
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
   renderer.shadowMap.enabled = true;

@@ -1,7 +1,7 @@
 @use "../../../../../styles/mixin.scss" as *;
 
 .hero {
-  padding: fluid(147px, 200px) fluid(80px, 120px) fluid(56px, 80px);
+  padding: fluid(147px, 200px) var(--portal-pad-x) fluid(56px, 80px);
 }
 
 .hero.flush {

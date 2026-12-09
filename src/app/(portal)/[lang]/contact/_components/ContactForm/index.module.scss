@@ -87,8 +87,10 @@ textarea.input {
     cursor: not-allowed;
   }
 
-  &:hover:not(:disabled) {
-    filter: brightness(1.1);
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      filter: brightness(1.1);
+    }
   }
 }
 
@@ -135,8 +137,10 @@ textarea.input {
   font-weight: 600;
   cursor: pointer;
 
-  &:hover {
-    text-decoration: underline;
+  @media (hover: hover) {
+    &:hover {
+      text-decoration: underline;
+    }
   }
 }
 

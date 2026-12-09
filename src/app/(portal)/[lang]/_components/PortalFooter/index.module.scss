@@ -4,7 +4,7 @@
 .footer {
   position: relative;
   z-index: 2;
-  padding: 48px fluid(80px, 120px) 24px;
+  padding: 48px var(--portal-pad-x) 24px;
   background: var(--portal-bg-deep);
   color: #fff;
 }
@@ -87,8 +87,10 @@
   line-height: 1.5;
   transition: color 0.2s ease;
 
-  &:hover {
-    color: var(--portal-primary);
+  @media (hover: hover) {
+    &:hover {
+      color: var(--portal-primary);
+    }
   }
 }
 
@@ -120,5 +122,15 @@
 @media (max-width: 760px) {
   .footer {
     padding: 36px 24px 20px;
+  }
+
+  .list {
+    row-gap: 0;
+  }
+
+  .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
 }

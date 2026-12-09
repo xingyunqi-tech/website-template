@@ -8,6 +8,9 @@ const smoothstep = (from: number, to: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 
+/** 与样式里缩短区块的断点一致 */
+const SHORT_QUERY = '(max-width: 760px)';
+
 interface ChapterProps {
   /** 对应 3D 场景的第几幕 */
   index: number;
@@ -21,6 +24,7 @@ interface ChapterProps {
 /**
  * 首页的一幕：区块本身高于一屏，内容吸顶停留，
  * 随视口中线穿过区块的进度模糊淡入、淡出。
+ * 窄屏的区块只比一屏略高，改按吸顶前后的距离淡入、淡出。
  */
 export function Chapter({
   index,
@@ -35,16 +39,26 @@ export function Chapter({
   useEffect(() => {
     const section = sectionRef.current;
     const content = contentRef.current;
-    if (!section || !content) return;
+    const pin = content?.parentElement;
+    if (!section || !content || !pin) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
+    const short = window.matchMedia(SHORT_QUERY);
     let frame = 0;
     const apply = () => {
       const rect = section.getBoundingClientRect();
       const progress = (window.innerHeight / 2 - rect.top) / rect.height;
       let opacity = 1;
-      if (fadeIn) opacity *= smoothstep(0.1, 0.3, progress);
-      if (fadeOut) opacity *= 1 - smoothstep(0.72, 0.9, progress);
+      if (short.matches) {
+        const pinned = pin.clientHeight;
+        const before = rect.top / pinned;
+        const after = (pinned - rect.bottom) / pinned;
+        if (fadeIn) opacity *= 1 - smoothstep(0.02, 0.33, before);
+        if (fadeOut) opacity *= 1 - smoothstep(0.03, 0.33, after);
+      } else {
+        if (fadeIn) opacity *= smoothstep(0.1, 0.3, progress);
+        if (fadeOut) opacity *= 1 - smoothstep(0.72, 0.9, progress);
+      }
       const shift = (1 - opacity) * (progress < 0.5 ? 40 : -40);
       content.style.opacity = opacity.toFixed(3);
       content.style.filter =

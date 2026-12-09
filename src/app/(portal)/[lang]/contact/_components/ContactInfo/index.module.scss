@@ -31,6 +31,8 @@
   white-space: pre-line;
 }
 
-.link:hover {
-  color: var(--portal-primary);
+@media (hover: hover) {
+  .link:hover {
+    color: var(--portal-primary);
+  }
 }

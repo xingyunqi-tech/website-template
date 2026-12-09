@@ -68,9 +68,14 @@
     content: "";
   }
 
-  &:hover,
   &.active {
     color: #fff;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      color: #fff;
+    }
   }
 
   &.active::after {
@@ -89,8 +94,10 @@
   white-space: nowrap;
   transition: filter 0.2s ease;
 
-  &:hover {
-    filter: brightness(1.1);
+  @media (hover: hover) {
+    &:hover {
+      filter: brightness(1.1);
+    }
   }
 }
 
@@ -111,9 +118,11 @@
     background 0.2s ease,
     border-color 0.2s ease;
 
-  &:hover {
-    border-color: var(--portal-primary);
-    background: rgb(255 255 255 / 0.08);
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--portal-primary);
+      background: rgb(255 255 255 / 0.08);
+    }
   }
 }
 
@@ -134,6 +143,10 @@
   }
 
   .logo {
+    height: 44px;
+  }
+
+  .logoImg {
     height: 32px;
   }
 

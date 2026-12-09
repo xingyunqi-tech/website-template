@@ -103,10 +103,16 @@
     border-color 0.2s,
     color 0.2s;
 
-  &:hover,
   &[aria-current="page"] {
     border-color: var(--portal-primary);
     color: var(--portal-primary);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--portal-primary);
+      color: var(--portal-primary);
+    }
   }
 }
 

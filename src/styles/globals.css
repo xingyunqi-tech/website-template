@@ -41,12 +41,26 @@ body {
   --portal-blueprint: #0d2542;
   /* 背景里的冷色光晕；橙色只留给箱体、按钮和强调 */
   --portal-glow: #2a62d6;
+  /* 区块左右边距：宽屏 80–120px，平板 40px，手机 24px */
+  --portal-pad-x: clamp(5rem, 6.25vw, 7.5rem);
 
   display: flex;
   flex-direction: column;
   min-height: 100vh;
   background: var(--portal-bg);
   color: var(--portal-text);
+}
+
+@media (max-width: 960px) {
+  .portal-root {
+    --portal-pad-x: 40px;
+  }
+}
+
+@media (max-width: 760px) {
+  .portal-root {
+    --portal-pad-x: 24px;
+  }
 }
 
 .portal-root > main {

@@ -43,6 +43,7 @@ const KEYFRAMES: SceneKey[] = [
     door: 0,
     stack: 0,
     wire: 1,
+    portraitDrop: -0.4,
   },
 ];
 

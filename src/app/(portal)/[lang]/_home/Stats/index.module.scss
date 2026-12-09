@@ -6,7 +6,7 @@
   flex-direction: column;
   justify-content: flex-end;
   min-height: 130vh;
-  padding: fluid(67px, 100px) fluid(80px, 120px) fluid(93px, 140px);
+  padding: fluid(67px, 100px) var(--portal-pad-x) fluid(93px, 140px);
 }
 
 .list {

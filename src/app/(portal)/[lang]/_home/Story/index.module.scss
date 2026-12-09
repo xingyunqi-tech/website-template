@@ -109,6 +109,23 @@
   .left {
     justify-content: flex-start;
     max-width: 100%;
+
+    .title + * {
+      margin-top: auto;
+    }
+  }
+
+  .foot {
+    gap: 20px;
+  }
+
+  .step {
+    padding-top: 12px;
+    font-size: 16px;
+  }
+
+  .stepNo {
+    font-size: 30px;
   }
 
   .split {

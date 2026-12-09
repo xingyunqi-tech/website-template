@@ -200,8 +200,10 @@ $frame-pad: 14px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 
-  &:hover {
-    color: var(--portal-text);
+  @media (hover: hover) {
+    &:hover {
+      color: var(--portal-text);
+    }
   }
 }
 
@@ -248,5 +250,14 @@ $frame-pad: 14px;
 
   .caption {
     padding-top: 20px;
+  }
+}
+
+@media (max-width: 760px) {
+  .more {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 0;
   }
 }

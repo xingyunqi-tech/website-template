@@ -6,7 +6,7 @@
   flex-direction: column;
   justify-content: center;
   min-height: 100vh;
-  padding: 120px fluid(80px, 120px) 88px;
+  padding: 120px var(--portal-pad-x) 88px;
 }
 
 // 一项业务占一整屏：上方是横贯的业务名，左下是说明，右侧留给 3D 画面
@@ -19,7 +19,7 @@
   justify-content: space-between;
   width: 100vw;
   height: 100vh;
-  padding: 128px fluid(80px, 120px) 96px;
+  padding: 128px var(--portal-pad-x) 96px;
 }
 
 .giant {
@@ -59,7 +59,7 @@
 .media {
   position: absolute;
   top: 38vh;
-  right: fluid(80px, 120px);
+  right: var(--portal-pad-x);
   bottom: 96px;
   width: 40vw;
   overflow: hidden;

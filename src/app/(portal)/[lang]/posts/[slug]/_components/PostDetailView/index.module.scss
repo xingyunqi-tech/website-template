@@ -16,8 +16,10 @@
   color: var(--portal-text-3);
   font-size: 18px;
 
-  &:hover {
-    color: var(--portal-primary);
+  @media (hover: hover) {
+    &:hover {
+      color: var(--portal-primary);
+    }
   }
 }
 
@@ -95,6 +97,8 @@
   transition: color 0.2s ease;
 }
 
-.adjacentItem:hover .adjacentTitle {
-  color: var(--portal-primary);
+@media (hover: hover) {
+  .adjacentItem:hover .adjacentTitle {
+    color: var(--portal-primary);
+  }
 }

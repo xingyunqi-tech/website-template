@@ -1,7 +1,7 @@
 @use "../../../../styles/mixin.scss" as *;
 
 .empty {
-  margin: 0 fluid(80px, 120px) fluid(93px, 140px);
+  margin: 0 var(--portal-pad-x) fluid(93px, 140px);
   padding: 48px 0;
   border-top: 1px solid var(--portal-line);
   color: var(--portal-text-3);

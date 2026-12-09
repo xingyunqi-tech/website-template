@@ -61,11 +61,13 @@
     opacity: 0;
   }
 
-  &:hover {
-    transform: translateY(-6px);
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-6px);
 
-    &::after {
-      opacity: 1;
+      &::after {
+        opacity: 1;
+      }
     }
   }
 }
