@@ -35,6 +35,9 @@ ARG BUILD_ID=""
 ARG TARGETARCH
 RUN --mount=type=cache,id=next-cache-${TARGETARCH},target=/app/.next/cache pnpm build
 
+# standalone 里的依赖移出，在 runner 中单独成层
+RUN mv .next/standalone/node_modules /app/standalone-deps
+
 # Compile migrate / seed scripts for production (no tsx in runner)
 RUN pnpm exec esbuild scripts/migrate.ts \
     --bundle --platform=node --format=esm \
@@ -86,13 +89,16 @@ ENV NEXT_TELEMETRY_DISABLED=1
 RUN addgroup --system --gid 1001 nodejs && \
     adduser --system --uid 1001 nextjs
 
+# 依赖层排在最前：依赖未变时命中构建缓存，该层不会重新推送与拉取
+COPY --from=builder --chown=nextjs:nodejs /app/standalone-deps ./node_modules
+
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 
 # 预创建 uploads 目录：命名卷首次挂载时沿用该目录属主，nextjs 用户才能写入
 RUN mkdir -p /app/public/uploads && chown nextjs:nodejs /app/public/uploads
 
+# /_next/static 由 nginx 镜像提供，这里不带
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
-COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=builder --chown=nextjs:nodejs /app/node_modules/postgres ./node_modules/postgres
 COPY --from=builder --chown=nextjs:nodejs /app/drizzle ./drizzle
 COPY --from=builder --chown=nextjs:nodejs /app/migrate.mjs ./migrate.mjs
