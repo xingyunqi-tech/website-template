@@ -41,6 +41,8 @@ export interface SceneKey {
   stack: number;
   /** 线框化 0–1，同时驱动图纸背景 */
   wire: number;
+  /** 竖屏时视线上抬的高度：越大箱体在画面里越靠下，默认 1.2 */
+  portraitDrop?: number;
 }
 
 export interface ContainerSceneOptions {
@@ -90,7 +92,10 @@ type State = [
   number,
   number,
   number,
+  number,
 ];
+
+const PORTRAIT_DROP = 1.2;
 
 const toState = (key: SceneKey): State => [
   ...key.camera,
@@ -99,6 +104,7 @@ const toState = (key: SceneKey): State => [
   key.door,
   key.stack,
   key.wire,
+  key.portraitDrop ?? PORTRAIT_DROP,
 ];
 
 const mix = (a: State, b: State, t: number) =>
@@ -324,7 +330,7 @@ export function createContainerScene({
     const portrait = camera.aspect < 1;
     if (portrait) {
       want[3] = 0;
-      want[4] = Math.max(want[4], 1.6) + 1.2;
+      want[4] = Math.max(want[4], 1.6) + want[10];
     }
     const k = animate ? 1 - Math.exp(-dt * 4.5) : 1;
     current = mix(current, want, k);

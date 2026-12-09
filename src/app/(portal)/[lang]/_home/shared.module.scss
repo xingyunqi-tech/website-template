@@ -86,3 +86,28 @@
     background: rgb(255 255 255 / 0.1);
   }
 }
+
+@media (max-width: 760px) {
+  .section {
+    padding: 72px 24px;
+  }
+
+  .sectionHead {
+    margin-bottom: 40px;
+  }
+
+  .sectionTitle {
+    font-size: 32px;
+  }
+
+  .sectionSubtitle {
+    margin-top: 14px;
+    font-size: 17px;
+  }
+
+  .btnPrimary,
+  .btnGhost {
+    padding: 16px 24px;
+    font-size: 17px;
+  }
+}

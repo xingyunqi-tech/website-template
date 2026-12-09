@@ -10,6 +10,7 @@ const KEYFRAMES: SceneKey[] = [
     door: 0,
     stack: 0,
     wire: 0,
+    portraitDrop: -1,
   },
   {
     camera: [0.4, 2.3, 13.5],

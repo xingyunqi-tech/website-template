@@ -65,3 +65,22 @@
   inset: 0;
   opacity: 0.75;
 }
+
+@media (max-width: 760px) {
+  .wrap {
+    padding: 72px 24px;
+  }
+
+  .title {
+    font-size: 40px;
+  }
+
+  .description {
+    margin-top: 20px;
+    font-size: 17px;
+  }
+
+  .action {
+    margin-top: 36px;
+  }
+}
