@@ -417,7 +417,7 @@ function SignInFormInner({
           <LogoMark size={32} />
           {siteName}
         </Link>
-        <div>
+        <div className={styles.pitch}>
           <p className={styles.eyebrow}>Admin Console</p>
           <h2 className={styles.headline}>管理内容、线索与门户配置</h2>
           <p className={styles.intro}>

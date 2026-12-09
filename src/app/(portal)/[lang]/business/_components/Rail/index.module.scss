@@ -16,6 +16,10 @@
   top: 0;
   height: 100vh;
   overflow: hidden;
+
+  @supports (height: 100svh) {
+    height: 100svh;
+  }
 }
 
 .strip {

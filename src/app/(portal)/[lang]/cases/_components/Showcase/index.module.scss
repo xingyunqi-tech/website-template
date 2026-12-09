@@ -16,6 +16,10 @@ $frame-pad: 14px;
   top: 0;
   height: 100vh;
   overflow: hidden;
+
+  @supports (height: 100svh) {
+    height: 100svh;
+  }
 }
 
 // 固定在正中的画框，卡片从它里面滑过

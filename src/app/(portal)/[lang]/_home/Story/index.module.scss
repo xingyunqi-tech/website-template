@@ -132,3 +132,9 @@
     align-content: space-between;
   }
 }
+
+@media (max-width: 760px) and (max-height: 700px) {
+  .title {
+    font-size: 36px;
+  }
+}
