@@ -4,9 +4,11 @@ import { Suspense } from 'react';
 import { DEFAULT_LANG, isLang, localizeHref } from '@/i18n/config';
 import { getMessages } from '@/i18n/messages';
 import { pageAlternates } from '@/i18n/metadata';
+import { shareImages } from '@/lib/frontend-config';
 import { localizeContent } from '@/lib/localize-content';
 import { postExcerpt } from '@/lib/post-excerpt';
 import { isValidSlug } from '@/lib/slug';
+import { getFrontendConfig } from '@/server/services/config';
 import {
   getAdjacentPosts,
   getCasesCategoryId,
@@ -46,7 +48,9 @@ export async function generateMetadata({
       description,
       type: 'article',
       publishedTime: row.publishedAt.toISOString(),
-      images: row.coverImage ? [{ url: row.coverImage }] : undefined,
+      images: row.coverImage
+        ? [{ url: row.coverImage }]
+        : shareImages(await getFrontendConfig()),
     },
   };
 }

@@ -8,6 +8,7 @@ import {
 import '@/styles/globals.css';
 import { env } from '@/env';
 import { DEFAULT_LANGUAGE } from '@/i18n/config';
+import { shareImages } from '@/lib/frontend-config';
 import { pickI18nText } from '@/lib/i18n-text';
 import { TRPCReactProvider } from '@/lib/trpc/react';
 import { getFrontendConfig, getPortalTitle } from '@/server/services/config';
@@ -54,7 +55,7 @@ export async function generateMetadata(): Promise<Metadata> {
     pickI18nText(cfg.seo?.defaultDescription, DEFAULT_LANGUAGE.locale, '') ||
     FALLBACK_DESCRIPTION;
   const keywords = Array.isArray(cfg.seo?.keywords) ? cfg.seo.keywords : [];
-  const ogImage = cfg.seo?.ogImage || cfg.basic?.logoImage || '';
+  const images = shareImages(cfg);
   return {
     metadataBase: new URL(SITE_URL),
     title: {
@@ -67,12 +68,11 @@ export async function generateMetadata(): Promise<Metadata> {
       type: 'website',
       siteName,
       locale: DEFAULT_LANGUAGE.locale.replace('-', '_'),
-      description,
-      images: ogImage ? [{ url: ogImage }] : undefined,
+      images,
     },
     twitter: {
       card: 'summary_large_image',
-      images: ogImage ? [ogImage] : undefined,
+      images,
     },
   };
 }

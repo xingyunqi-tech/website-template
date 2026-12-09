@@ -1,4 +1,5 @@
 import { frontendConfigSchema } from '@/constants/frontend-config';
+import { DEFAULT_OG_IMAGE } from '@/constants/portal';
 import type { LocaleKey } from '@/i18n/config';
 import {
   buildSchemaZod,
@@ -23,6 +24,12 @@ export function mergeConfig(
       customConfig,
     ) as Partial<FrontendConfig>,
   );
+}
+
+/** 分享图：优先 SEO 配置的 OG Image，其次 Logo，都未配置时用默认图 */
+export function shareImages(config: FrontendConfig) {
+  const url = config.seo?.ogImage || config.basic?.logoImage;
+  return [url ? { url } : DEFAULT_OG_IMAGE];
 }
 
 export const frontendConfigZod =
