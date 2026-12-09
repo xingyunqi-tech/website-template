@@ -62,9 +62,8 @@ test.describe('门户内容缓存', () => {
 
       await page.goto('/admin/posts');
       const row = page.getByRole('row').filter({ hasText: title });
-      await row.getByRole('button', { name: /下\s*线/ }).click();
-      await page.getByRole('button', { name: /确\s*定|OK/ }).click();
-      await expect(row.getByText('草稿')).toBeVisible();
+      await row.getByRole('switch', { name: '下线' }).click();
+      await expect(row.getByRole('switch', { name: '上线' })).toBeVisible();
 
       await page.goto(`/posts/${slug}`);
       await expect(

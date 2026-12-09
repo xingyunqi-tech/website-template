@@ -66,7 +66,9 @@ test.describe('门户', () => {
       .getByRole('link', { name: '中文', exact: true })
       .click();
     await expect(page).toHaveURL(/\/contact$/);
-    await expect(page.locator('.portal-root')).toHaveAttribute('lang', 'zh-CN');
+    await expect(
+      page.locator('.portal-root').filter({ visible: true }),
+    ).toHaveAttribute('lang', 'zh-CN');
   });
 
   test('切换语言保留筛选参数，非法地址的 404 也跟随语言', async ({ page }) => {
