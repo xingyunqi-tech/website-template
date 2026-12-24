@@ -2,7 +2,7 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq, ilike, or } from 'drizzle-orm';
 import { after } from 'next/server';
 import { z } from 'zod';
-import { LEAD_STATUSES } from '@/constants/leads';
+import { LEAD_FIELD_MAX, LEAD_STATUSES } from '@/constants/leads';
 import type { db as Db } from '@/server/db';
 import { leads } from '@/server/db/schema';
 import { escapeLikePattern } from '@/server/db/utils';
@@ -44,13 +44,13 @@ async function sendLeadAndRecordStatus(
 }
 
 const contactSubmitSchema = z.object({
-  firstName: z.string().min(1).max(128),
-  lastName: z.string().min(1).max(128),
-  email: z.email().max(512),
-  company: z.string().max(256).optional(),
-  jobTitle: z.string().max(256).optional(),
-  phone: z.string().max(64).optional(),
-  message: z.string().min(1).max(5000),
+  firstName: z.string().min(1).max(LEAD_FIELD_MAX.firstName),
+  lastName: z.string().min(1).max(LEAD_FIELD_MAX.lastName),
+  email: z.email().max(LEAD_FIELD_MAX.email),
+  company: z.string().max(LEAD_FIELD_MAX.company).optional(),
+  jobTitle: z.string().max(LEAD_FIELD_MAX.jobTitle).optional(),
+  phone: z.string().max(LEAD_FIELD_MAX.phone).optional(),
+  message: z.string().min(1).max(LEAD_FIELD_MAX.message),
   website: z.string().max(256).optional(),
   elapsedMs: z.number().int().nonnegative().optional(),
 });

@@ -24,6 +24,17 @@ export const LEAD_STATUS_BADGE_COLORS: Record<LeadStatus, string> = {
   closed: 'default',
 };
 
+// 联系表单各字段的最大长度，表单与接口校验共用
+export const LEAD_FIELD_MAX = {
+  firstName: 128,
+  lastName: 128,
+  email: 512,
+  phone: 64,
+  company: 256,
+  jobTitle: 256,
+  message: 5000,
+};
+
 // 把 enum 数组转成 antd Select options
 export function toSelectOptions<T extends string>(
   values: readonly T[],

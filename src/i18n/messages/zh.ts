@@ -58,6 +58,7 @@ export const zh = {
     submit: '提交',
     submitting: '提交中…',
     failed: '提交失败，请稍后再试。',
+    tooMany: '提交过于频繁，请稍后再试。',
     successTitle: '已收到',
     successText: '感谢联系，我们会尽快回复。',
     again: '再提交一条',

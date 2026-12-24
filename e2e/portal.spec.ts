@@ -101,4 +101,45 @@ test.describe('门户', () => {
     await page.getByRole('button', { name: /提交/ }).click();
     await expect(page.getByText('请输入有效的邮箱地址。')).toBeVisible();
   });
+
+  test('服务端拒绝邮箱时，在邮箱字段下按页面语言提示', async ({ page }) => {
+    await page.goto('/en/contact');
+    await page.locator('#contact-firstName').fill('Ada');
+    await page.locator('#contact-lastName').fill('Lovelace');
+    await page.locator('#contact-email').fill('a@b.c');
+    await page.locator('#contact-message').fill('Hello');
+    await page.getByRole('button', { name: /Send message/ }).click();
+    await expect(
+      page.getByText('Please enter a valid email address.'),
+    ).toBeVisible();
+    await expect(page.locator('form')).not.toContainText('invalid_format');
+  });
+
+  test('提交过于频繁时按页面语言提示', async ({ page }) => {
+    await page.route('**/api/trpc/leads.submitContact*', (route) =>
+      route.fulfill({
+        status: 429,
+        json: [
+          {
+            error: {
+              json: {
+                message: '请求过于频繁，请 30 秒后重试',
+                code: -32029,
+                data: { code: 'TOO_MANY_REQUESTS', httpStatus: 429 },
+              },
+            },
+          },
+        ],
+      }),
+    );
+    await page.goto('/en/contact');
+    await page.locator('#contact-firstName').fill('Ada');
+    await page.locator('#contact-lastName').fill('Lovelace');
+    await page.locator('#contact-email').fill('ada@example.com');
+    await page.locator('#contact-message').fill('Hello');
+    await page.getByRole('button', { name: /Send message/ }).click();
+    await expect(
+      page.getByText('Too many submissions. Please try again later.'),
+    ).toBeVisible();
+  });
 });

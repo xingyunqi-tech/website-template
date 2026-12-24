@@ -2,6 +2,7 @@
 
 import { useMutation } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
+import { LEAD_FIELD_MAX } from '@/constants/leads';
 import type { Messages } from '@/i18n/messages';
 import { useTRPC } from '@/lib/trpc/react';
 import { LEAD_RESET_EVENT, LEAD_SENT_EVENT } from '../ContactScene';
@@ -33,6 +34,16 @@ const INITIAL_FORM: FormData = {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+type SubmitError = {
+  data?: {
+    httpStatus?: number;
+    zodError?: { fieldErrors: { email?: string[] } } | null;
+  } | null;
+};
+
+const isEmailRejected = (err: SubmitError) =>
+  !!err.data?.zodError?.fieldErrors.email;
+
 export function ContactForm({
   messages: t,
 }: {
@@ -56,6 +67,9 @@ export function ContactForm({
         window.dispatchEvent(new Event(LEAD_SENT_EVENT));
         setForm(INITIAL_FORM);
         setErrors({});
+      },
+      onError: (err) => {
+        if (isEmailRejected(err)) setErrors({ email: t.invalidEmail });
       },
     }),
   );
@@ -147,6 +161,7 @@ export function ContactForm({
                 aria-invalid={!!error}
                 className={`${styles.input} ${error ? styles.invalid : ''}`}
                 id={id}
+                maxLength={LEAD_FIELD_MAX[field.key]}
                 onChange={(e) => handleChange(field.key)(e.target.value)}
                 rows={5}
                 value={form[field.key]}
@@ -156,6 +171,7 @@ export function ContactForm({
                 aria-invalid={!!error}
                 className={`${styles.input} ${error ? styles.invalid : ''}`}
                 id={id}
+                maxLength={LEAD_FIELD_MAX[field.key]}
                 onChange={(e) => handleChange(field.key)(e.target.value)}
                 type={field.type}
                 value={form[field.key]}
@@ -175,9 +191,9 @@ export function ContactForm({
           {!submit.isPending && <span aria-hidden>→</span>}
         </button>
       </div>
-      {submit.isError && (
+      {submit.isError && !isEmailRejected(submit.error) && (
         <p className={`${styles.full} ${styles.error}`}>
-          {submit.error?.message || t.failed}
+          {submit.error.data?.httpStatus === 429 ? t.tooMany : t.failed}
         </p>
       )}
     </form>

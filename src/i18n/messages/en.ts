@@ -59,6 +59,7 @@ export const en: Messages = {
     submit: 'Send message',
     submitting: 'Sending…',
     failed: 'Something went wrong. Please try again.',
+    tooMany: 'Too many submissions. Please try again later.',
     successTitle: 'Message sent',
     successText: 'Thank you for reaching out. We will get back to you shortly.',
     again: 'Send another message',
