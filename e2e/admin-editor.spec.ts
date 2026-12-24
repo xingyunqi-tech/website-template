@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 import { email, password, signIn, trpcMutation } from './helpers';
 
 const PNG = Buffer.from(
@@ -276,6 +276,17 @@ test.describe('门户设置', () => {
   const save = (page: Page) =>
     page.getByRole('button', { name: '保存配置' }).click();
 
+  /** 水合完成前选择文件不会触发上传，重试到开始上传为止 */
+  const startUpload = (page: Page, item: Locator) =>
+    expect(async () => {
+      await item
+        .locator('input[type=file]')
+        .setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: PNG });
+      await expect(page.getByRole('button', { name: '上传中…' })).toBeVisible({
+        timeout: 1_000,
+      });
+    }).toPass();
+
   test.beforeEach(async ({ page }) => {
     await signIn(page);
     original = (await read(page)).value;
@@ -307,6 +318,80 @@ test.describe('门户设置', () => {
       defaultTitle: { 'zh-CN': '我的标题' },
       ogImage: '/uploads/portal/other.png',
     });
+  });
+
+  test('图片上传期间修改同一区块，上传完成后修改仍在', async ({ page }) => {
+    let finishUpload = () => {};
+    const uploaded = new Promise<void>((resolve) => {
+      finishUpload = resolve;
+    });
+    await page.route('**/api/upload*', async (route) => {
+      await uploaded;
+      await route.fulfill({ json: { url: '/uploads/portal/e2e.png' } });
+    });
+    await page.goto('/admin/setting');
+    const section = page.locator('#setting-business');
+    const items = section.locator('.ant-card .ant-card');
+    const first = items.first();
+    const second = items.nth(1);
+
+    await startUpload(page, first);
+    await first.getByRole('textbox').first().fill('第一项标题');
+    await second.getByRole('textbox').first().fill('第二项标题');
+    const remove = first.getByRole('button', { name: 'delete' }).first();
+    await expect(remove).toBeDisabled();
+    await expect(page.getByRole('radio', { name: '代码模式' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: '恢复默认' })).toBeDisabled();
+
+    finishUpload();
+    await expect(first.getByAltText('preview')).toHaveAttribute(
+      'src',
+      '/uploads/portal/e2e.png',
+    );
+    await expect(first.getByRole('textbox').first()).toHaveValue('第一项标题');
+    await expect(second.getByRole('textbox').first()).toHaveValue('第二项标题');
+    await expect(remove).toBeEnabled();
+  });
+
+  test('图片上传期间其他管理员保存，上传完成后再合并', async ({ page }) => {
+    let finishUpload = () => {};
+    const uploaded = new Promise<void>((resolve) => {
+      finishUpload = resolve;
+    });
+    await page.route('**/api/upload*', async (route) => {
+      await uploaded;
+      await route.fulfill({ json: { url: '/uploads/portal/e2e.png' } });
+    });
+    await page.clock.install();
+    await page.goto('/admin/setting');
+    const merged = page.getByText('其他管理员更新了配置，已合并到你的草稿');
+    const item = page
+      .locator('#setting-business')
+      .locator('.ant-card .ant-card')
+      .first();
+    await startUpload(page, item);
+    await titleInput(page).fill('我的标题');
+    await saveSeo(page, { ogImage: '/uploads/portal/other.png' });
+
+    // 数据过期后切回页面，触发重新读取
+    const reloaded = page.waitForResponse((res) =>
+      res.url().includes('page.getFrontendConfig'),
+    );
+    await page.clock.fastForward(60_000);
+    await page.evaluate(() =>
+      window.dispatchEvent(new Event('visibilitychange')),
+    );
+    await reloaded;
+    await page.clock.runFor(1_000);
+    await expect(merged).toHaveCount(0);
+
+    finishUpload();
+    await expect(merged).toBeVisible();
+    await expect(item.getByAltText('preview')).toHaveAttribute(
+      'src',
+      '/uploads/portal/e2e.png',
+    );
+    await expect(titleInput(page)).toHaveValue('我的标题');
   });
 
   test('再次合并后仍提示之前冲突的区块', async ({ page }) => {

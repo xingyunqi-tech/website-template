@@ -113,8 +113,9 @@ export default function AdminSettingPage() {
   );
 
   const rebaseDraft = useEffectEvent(() => {
-    // JSON 有语法错误时，编辑器里的文本还没进入 draft，等改好再合并
-    if (jsonError || latest.version === base.version) return;
+    // JSON 有语法错误时，编辑器里的文本还没进入 draft，等改好再合并；
+    // 上传结果按下标写回列表项，上传期间不合并，避免列表顺序变化
+    if (jsonError || uploading || latest.version === base.version) return;
     const { value, conflicts } = mergeDraft(base.config, draft, latest.config);
     if (isDirty) {
       const sections = conflicts.map(([key]) => sectionTitle(key));
@@ -123,8 +124,8 @@ export default function AdminSettingPage() {
     setBase(latest);
     setDraft(value);
   });
-  // biome-ignore lint/correctness/useExhaustiveDependencies: 读到新版本或 JSON 恢复有效时触发
-  useEffect(() => rebaseDraft(), [latest, jsonError]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 读到新版本、JSON 恢复有效或上传结束时触发
+  useEffect(() => rebaseDraft(), [latest, jsonError, uploading]);
 
   /** 保存成功后以服务端返回的内容为基准；提交之后又改动的部分留在草稿里 */
   const acceptSaved = async (
@@ -248,12 +249,16 @@ export default function AdminSettingPage() {
         </Space>
         <Space>
           <Radio.Group
+            disabled={uploading}
             onChange={(e) => setEditMode(e.target.value as EditMode)}
             optionType="button"
             value={editMode}
           >
             <Tooltip title={visualDisabledTip}>
-              <Radio.Button disabled={!!visualDisabledTip} value="visual">
+              <Radio.Button
+                disabled={uploading || !!visualDisabledTip}
+                value="visual"
+              >
                 可视模式
               </Radio.Button>
             </Tooltip>
@@ -261,6 +266,7 @@ export default function AdminSettingPage() {
           </Radio.Group>
           <Button
             danger
+            disabled={uploading}
             loading={resetMutation.isPending}
             onClick={handleReset}
           >
@@ -337,10 +343,16 @@ export default function AdminSettingPage() {
                       }
                     >
                       <SchemaForm
-                        onChange={(v) =>
-                          setDraft((prev) => ({ ...prev, [key]: v }))
+                        onChange={(update) =>
+                          setDraft((prev) => ({
+                            ...prev,
+                            [key]: update(
+                              (prev[key] ?? {}) as Record<string, unknown>,
+                            ),
+                          }))
                         }
                         schema={section.properties}
+                        uploading={uploading}
                         value={(draft[key] ?? {}) as Record<string, unknown>}
                       />
                     </Card>
@@ -352,7 +364,9 @@ export default function AdminSettingPage() {
             <Card>
               <ConfigEditor
                 mode="code"
-                onChange={(v) => setDraft(v as FrontendConfig)}
+                onChange={(update) =>
+                  setDraft((prev) => update(prev) as FrontendConfig)
+                }
                 onValidityChange={setJsonError}
                 schema={frontendConfigSchema}
                 value={draft}

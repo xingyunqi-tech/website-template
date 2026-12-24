@@ -277,10 +277,12 @@ function SortableItem({
 /** 列表项的拖拽排序容器。项没有稳定的 id，用下标当标识 */
 function SortableList({
   count,
+  disabled,
   onMove,
   children,
 }: {
   count: number;
+  disabled?: boolean;
   onMove: (from: number, to: number) => void;
   children: ReactNode;
 }) {
@@ -302,29 +304,46 @@ function SortableList({
       onDragEnd={handleDragEnd}
       sensors={sensors}
     >
-      <SortableContext items={ids} strategy={verticalListSortingStrategy}>
+      <SortableContext
+        disabled={disabled}
+        items={ids}
+        strategy={verticalListSortingStrategy}
+      >
         {children}
       </SortableContext>
     </DndContext>
   );
 }
 
+/** 由最新的值算出新值；上传等异步操作完成时，渲染时的 value 可能已经过期 */
+type Update<T> = (prev: T) => T;
+export type ConfigUpdate = Update<Record<string, any>>;
+
 interface SchemaFieldsProps {
   schema: Record<string, JsonSchema>;
   value: Record<string, any>;
-  onChange: (value: Record<string, any>) => void;
+  onChange: (update: ConfigUpdate) => void;
   disabled?: boolean;
+  /** 上传结果按下标写回列表项，上传期间锁定列表的顺序和删除 */
+  uploading?: boolean;
 }
+
+const fieldDefault = (schema?: JsonSchema): any =>
+  schema && schema.type !== 'object' ? schema.defaultValue : undefined;
 
 function SchemaFields({
   schema,
   value,
   onChange,
   disabled,
+  uploading,
 }: SchemaFieldsProps) {
   const linkOptions = useContext(LinkOptionsContext);
-  const handleFieldChange = (key: string, fieldValue: any) => {
-    onChange({ ...value, [key]: fieldValue });
+  const handleFieldUpdate = (key: string, update: Update<any>) => {
+    onChange((prev) => ({
+      ...prev,
+      [key]: update(prev?.[key] ?? fieldDefault(schema[key])),
+    }));
   };
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: SchemaFields is a module-level function, always stable
@@ -332,8 +351,9 @@ function SchemaFields({
     (
       fieldSchema: JsonSchema,
       fieldValue: any,
-      onFieldChange: (v: any) => void,
+      onFieldUpdate: (update: Update<any>) => void,
     ) => {
+      const onFieldChange = (v: any) => onFieldUpdate(() => v);
       switch (fieldSchema.type) {
         case 'string': {
           if (fieldSchema.enumType && fieldSchema.inputType === 'radio') {
@@ -643,15 +663,14 @@ function SchemaFields({
                 : items.type === 'number'
                   ? (items.defaultValue ?? 0)
                   : '';
-            onFieldChange([...list, newItem]);
+            onFieldUpdate((prev) => [...(prev ?? []), newItem]);
           };
           const handleRemove = (idx: number) =>
-            onFieldChange(list.filter((_, i) => i !== idx));
-          const handleItemChange = (idx: number, v: any) => {
-            const next = [...list];
-            next[idx] = v;
-            onFieldChange(next);
-          };
+            onFieldUpdate((prev: any[]) => prev.filter((_, i) => i !== idx));
+          const handleItemUpdate = (idx: number, update: Update<any>) =>
+            onFieldUpdate((prev: any[]) =>
+              prev.map((item, i) => (i === idx ? update(item) : item)),
+            );
 
           if (items.type === 'number') {
             return (
@@ -662,7 +681,7 @@ function SchemaFields({
                       disabled={disabled}
                       max={items.max}
                       min={items.min}
-                      onChange={(v) => handleItemChange(idx, v ?? 0)}
+                      onChange={(v) => handleItemUpdate(idx, () => v ?? 0)}
                       step={items.step}
                       value={item}
                     />
@@ -693,8 +712,9 @@ function SchemaFields({
               <div>
                 <SortableList
                   count={list.length}
+                  disabled={uploading}
                   onMove={(from, to) =>
-                    onFieldChange(arrayMove(list, from, to))
+                    onFieldUpdate((prev) => arrayMove(prev, from, to))
                   }
                 >
                   {list.map((item, idx) => {
@@ -706,7 +726,7 @@ function SchemaFields({
                             extra={
                               <Button
                                 danger
-                                disabled={disabled}
+                                disabled={disabled || uploading}
                                 icon={<DeleteOutlined />}
                                 onClick={() => handleRemove(idx)}
                                 size="small"
@@ -736,8 +756,11 @@ function SchemaFields({
                           >
                             <SchemaFields
                               disabled={disabled}
-                              onChange={(v) => handleItemChange(idx, v)}
+                              onChange={(update) =>
+                                handleItemUpdate(idx, update)
+                              }
                               schema={items.properties}
+                              uploading={uploading}
                               value={item || {}}
                             />
                           </Card>
@@ -766,8 +789,9 @@ function SchemaFields({
           return (
             <SchemaFields
               disabled={disabled}
-              onChange={onFieldChange}
+              onChange={onFieldUpdate}
               schema={(fieldSchema as IObjectSchema).properties}
+              uploading={uploading}
               value={fieldValue || {}}
             />
           );
@@ -776,17 +800,13 @@ function SchemaFields({
           return <Input disabled value={String(fieldValue ?? '')} />;
       }
     },
-    [disabled, linkOptions],
+    [disabled, linkOptions, uploading],
   );
 
   return (
     <Row gutter={[16, 0]}>
       {Object.entries(schema).map(([key, fieldSchema]) => {
-        const fieldValue =
-          value[key] ??
-          (fieldSchema.type !== 'object'
-            ? fieldSchema.defaultValue
-            : undefined);
+        const fieldValue = value[key] ?? fieldDefault(fieldSchema);
         const isBlock =
           fieldSchema.type === 'object' ||
           (fieldSchema.type === 'array' && fieldSchema.items.type !== 'string');
@@ -810,8 +830,8 @@ function SchemaFields({
                     {fieldSchema.description}
                   </p>
                 )}
-                {renderField(fieldSchema, fieldValue, (v) =>
-                  handleFieldChange(key, v),
+                {renderField(fieldSchema, fieldValue, (update) =>
+                  handleFieldUpdate(key, update),
                 )}
               </Card>
             </Col>
@@ -825,8 +845,8 @@ function SchemaFields({
               style={{ marginBottom: 16 }}
               tooltip={fieldSchema.description}
             >
-              {renderField(fieldSchema, fieldValue, (v) =>
-                handleFieldChange(key, v),
+              {renderField(fieldSchema, fieldValue, (update) =>
+                handleFieldUpdate(key, update),
               )}
             </Form.Item>
           </Col>
@@ -841,18 +861,15 @@ export function SchemaForm({
   value,
   onChange,
   disabled,
-}: {
-  schema: Record<string, JsonSchema>;
-  value: Record<string, any>;
-  onChange: (value: Record<string, any>) => void;
-  disabled?: boolean;
-}) {
+  uploading,
+}: SchemaFieldsProps) {
   return (
     <Form layout="vertical" size="middle">
       <SchemaFields
         disabled={disabled}
         onChange={onChange}
         schema={schema}
+        uploading={uploading}
         value={value}
       />
     </Form>
@@ -866,7 +883,7 @@ export type EditMode = 'visual' | 'code';
 interface ConfigEditorProps {
   schema: Record<string, JsonSchema>;
   value: Record<string, any>;
-  onChange: (value: Record<string, any>) => void;
+  onChange: (update: ConfigUpdate) => void;
   /** 受控编辑模式 */
   mode: EditMode;
   /** JSON 错误提示通知父组件，用于禁用保存按钮 */
@@ -924,7 +941,7 @@ export default function ConfigEditor({
         setJsonError(null);
         onValidityChange?.(null);
         skipSyncRef.current = true;
-        onChange(parsed);
+        onChange(() => parsed);
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'JSON 格式错误';
         setJsonError(msg);
