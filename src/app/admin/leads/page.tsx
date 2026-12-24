@@ -99,15 +99,22 @@ export default function AdminLeadsView() {
   const handleExport = async () => {
     setExporting(true);
     try {
-      const rows = await exportMutation.mutateAsync({
-        search: search || undefined,
-        status,
-      });
+      const rows: Lead[] = [];
+      let cursor: number | undefined;
+      do {
+        const batch = await exportMutation.mutateAsync({
+          search: search || undefined,
+          status,
+          cursor,
+        });
+        rows.push(...(batch.items as Lead[]));
+        cursor = batch.nextCursor;
+      } while (cursor !== undefined);
       await exportToXlsx({
         filename: 'leads',
         sheetName: '用户咨询',
         columns: LEAD_EXPORT_COLUMNS,
-        rows: rows as Lead[],
+        rows,
       });
     } catch {
       message.error('导出失败');

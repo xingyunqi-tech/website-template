@@ -1,8 +1,12 @@
 import { TRPCError } from '@trpc/server';
-import { and, desc, eq, ilike, or } from 'drizzle-orm';
+import { and, desc, eq, ilike, lt, or } from 'drizzle-orm';
 import { after } from 'next/server';
 import { z } from 'zod';
-import { LEAD_FIELD_MAX, LEAD_STATUSES } from '@/constants/leads';
+import {
+  LEAD_EXPORT_BATCH,
+  LEAD_FIELD_MAX,
+  LEAD_STATUSES,
+} from '@/constants/leads';
 import type { db as Db } from '@/server/db';
 import { leads } from '@/server/db/schema';
 import { escapeLikePattern } from '@/server/db/utils';
@@ -144,23 +148,33 @@ export const leadsRouter = createTRPCRouter({
       return { items: rows, total: countRows, page, pageSize };
     }),
 
-  // CSV 导出（单次最多 1000 条；超量需配合分批接口或筛选缩量）
-  // 改为 mutation 以走 auditMiddleware 留痕（导出敏感数据必须可审计）
+  // 分批导出，按 nextCursor 取下一批；用 mutation 以经过 auditMiddleware 留痕
   adminExportAll: adminProcedure
     .input(
       z.object({
         search: z.string().max(256).optional(),
         status: z.enum(LEAD_STATUSES).optional(),
+        /** 上一批最后一条的 id */
+        cursor: z.number().int().optional(),
       }),
     )
     .mutation(async ({ input, ctx }) => {
-      const where = buildWhere(input);
-      return ctx.db
+      const items = await ctx.db
         .select()
         .from(leads)
-        .where(where)
-        .orderBy(desc(leads.createdAt))
-        .limit(1000);
+        .where(
+          and(
+            buildWhere(input),
+            input.cursor === undefined ? undefined : lt(leads.id, input.cursor),
+          ),
+        )
+        .orderBy(desc(leads.id))
+        .limit(LEAD_EXPORT_BATCH);
+      return {
+        items,
+        nextCursor:
+          items.length === LEAD_EXPORT_BATCH ? items.at(-1)?.id : undefined,
+      };
     }),
 
   adminGet: adminProcedure

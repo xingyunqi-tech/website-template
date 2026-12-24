@@ -37,6 +37,9 @@ export const LEAD_EMAIL_STATUS_BADGE_COLORS: Record<LeadEmailStatus, string> = {
   failed: 'red',
 };
 
+// 导出咨询时每批读取的条数
+export const LEAD_EXPORT_BATCH = 1000;
+
 // 联系表单各字段的最大长度，表单与接口校验共用
 export const LEAD_FIELD_MAX = {
   firstName: 128,
