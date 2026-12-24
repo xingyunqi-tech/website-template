@@ -34,6 +34,7 @@ import { useFrontendConfig } from '@/hooks/use-frontend-config';
 import { TRANSLATION_LANGUAGES } from '@/i18n/config';
 import type { ContentTranslations } from '@/lib/content-translations';
 import dayjs, { type Dayjs } from '@/lib/dayjs';
+import { formatSiteDate, withSiteDate } from '@/lib/site-date';
 import { validateSlugField } from '@/lib/slug';
 import { type TrpcErrorLike, trpcErrorMessage } from '@/lib/trpc/error-message';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc/react';
@@ -172,7 +173,10 @@ function AdminPostsView() {
   const handleSubmit = (vals: Record<string, unknown>) => {
     const payload = {
       ...vals,
-      publishedAt: (vals.publishedAt as Dayjs).toDate(),
+      publishedAt: withSiteDate(
+        editing?.publishedAt ?? new Date(),
+        (vals.publishedAt as Dayjs).format('YYYY-MM-DD'),
+      ),
       content,
       slug: (vals.slug as string | undefined)?.trim() ?? '',
       categoryId: (vals.categoryId as number | undefined) ?? null,
@@ -265,7 +269,7 @@ function AdminPostsView() {
       title: '发布日期',
       dataIndex: 'publishedAt',
       width: 120,
-      render: (v: Date) => dayjs(v).format('YYYY-MM-DD'),
+      render: (v: Date) => formatSiteDate(v),
     },
     {
       title: '上线',
@@ -423,10 +427,10 @@ function AdminPostsView() {
               ? {
                   ...editing,
                   categoryId: editing.categoryId ?? undefined,
-                  publishedAt: dayjs(editing.publishedAt),
+                  publishedAt: dayjs(formatSiteDate(editing.publishedAt)),
                 }
               : {
-                  publishedAt: dayjs(),
+                  publishedAt: dayjs(formatSiteDate(new Date())),
                   // 在案例入口里新建，默认归到案例分类
                   categoryId: casesView ? casesId : undefined,
                 }

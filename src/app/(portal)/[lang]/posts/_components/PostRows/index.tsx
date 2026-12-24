@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { PostCardData } from '@/components/PostCard';
 import { type Lang, localizeHref } from '@/i18n/config';
-import dayjs from '@/lib/dayjs';
+import { formatSiteDate } from '@/lib/site-date';
 import styles from './index.module.scss';
 
 /**
@@ -30,8 +30,8 @@ export function PostRows({
               <span className={styles.no}>
                 {String(idx + 1).padStart(2, '0')}
               </span>
-              <time dateTime={dayjs(post.publishedAt).toISOString()}>
-                {dayjs(post.publishedAt).format('YYYY-MM-DD')}
+              <time dateTime={post.publishedAt.toISOString()}>
+                {formatSiteDate(post.publishedAt)}
               </time>
             </span>
             <span className={styles.text}>

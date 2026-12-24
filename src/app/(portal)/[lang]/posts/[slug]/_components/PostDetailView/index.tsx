@@ -2,7 +2,7 @@ import Link from 'next/link';
 import SafeHtml from '@/components/SafeHtml';
 import { type Lang, localizeHref } from '@/i18n/config';
 import { getMessages } from '@/i18n/messages';
-import dayjs from '@/lib/dayjs';
+import { formatSiteDate } from '@/lib/site-date';
 import type { posts } from '@/server/db/schema';
 import { BackLink } from '../BackLink';
 import styles from './index.module.scss';
@@ -32,11 +32,8 @@ export default function PostDetailView({
         >
           {isCase ? t.backToCases : t.back}
         </BackLink>
-        <time
-          className={styles.date}
-          dateTime={dayjs(post.publishedAt).toISOString()}
-        >
-          {dayjs(post.publishedAt).format('YYYY-MM-DD')}
+        <time className={styles.date} dateTime={post.publishedAt.toISOString()}>
+          {formatSiteDate(post.publishedAt)}
         </time>
         <h1 className={styles.title}>{post.title}</h1>
         {post.summary && <p className={styles.summary}>{post.summary}</p>}

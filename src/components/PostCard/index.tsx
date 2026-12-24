@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { DEFAULT_LANG, type Lang, localizeHref } from '@/i18n/config';
-import dayjs from '@/lib/dayjs';
+import { formatSiteDate } from '@/lib/site-date';
 import styles from './index.module.scss';
 
 export interface PostCardData {
@@ -32,11 +32,8 @@ export function PostCard({
           <span aria-hidden className={styles.coverFallback} />
         )}
       </div>
-      <time
-        className={styles.date}
-        dateTime={dayjs(post.publishedAt).toISOString()}
-      >
-        {dayjs(post.publishedAt).format('YYYY-MM-DD')}
+      <time className={styles.date} dateTime={post.publishedAt.toISOString()}>
+        {formatSiteDate(post.publishedAt)}
       </time>
       <h3 className={styles.title}>{post.title}</h3>
       {post.excerpt && <p className={styles.excerpt}>{post.excerpt}</p>}

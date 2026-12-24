@@ -4,7 +4,7 @@ import { type Lang, localizeHref } from '@/i18n/config';
 import { getMessages } from '@/i18n/messages';
 import { pageAlternates } from '@/i18n/metadata';
 import { type LangParams, resolveLang } from '@/i18n/params';
-import dayjs from '@/lib/dayjs';
+import { formatSiteDate } from '@/lib/site-date';
 import { isValidSlug } from '@/lib/slug';
 import { getPortalConfig } from '@/server/services/config';
 import { getCasePosts } from '@/server/services/portal-posts';
@@ -80,7 +80,7 @@ async function CaseList({ category, lang }: { category: string; lang: Lang }) {
           title: item.title,
           tags: tagged ? parts.slice(0, 2) : [],
           text: tagged ? parts.slice(2).join(' · ') : item.excerpt,
-          date: dayjs(item.publishedAt).format('YYYY-MM-DD'),
+          date: formatSiteDate(item.publishedAt),
           cover: item.coverImage,
         };
       })}
