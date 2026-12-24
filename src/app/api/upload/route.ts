@@ -1,7 +1,7 @@
 import { nanoid } from 'nanoid';
 import { NextResponse } from 'next/server';
 
-import { auth } from '@/server/better-auth';
+import { renewSession } from '@/server/better-auth/server';
 import { isAdminEmail } from '@/server/services/admin-check';
 import { uploadLimiter } from '@/server/services/rate-limiter';
 import { uploadFile } from '@/server/services/storage';
@@ -83,9 +83,16 @@ function detectFileType(buffer: Buffer): DetectedFile | null {
 }
 
 export async function POST(request: Request) {
+  const resHeaders = new Headers();
+  const response = await handleUpload(request, resHeaders);
+  for (const [name, value] of resHeaders) response.headers.append(name, value);
+  return response;
+}
+
+async function handleUpload(request: Request, resHeaders: Headers) {
   try {
     // 仅 admin 可上传：先校验登录态，再校验邮箱白名单
-    const session = await auth.api.getSession({ headers: request.headers });
+    const session = await renewSession(request.headers, resHeaders);
     if (!session?.user) {
       return NextResponse.json({ error: '请先登录' }, { status: 401 });
     }

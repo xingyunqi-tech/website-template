@@ -11,7 +11,7 @@ import { initTRPC, TRPCError } from '@trpc/server';
 import superjson from 'superjson';
 import { type core, ZodError, z } from 'zod';
 
-import { auth } from '@/server/better-auth';
+import { renewSession } from '@/server/better-auth/server';
 import { db } from '@/server/db';
 import { adminAuditLog } from '@/server/db/schema';
 import { isAdminEmail } from '@/server/services/admin-check';
@@ -29,15 +29,16 @@ import { getClientIp } from '@/server/services/get-client-ip';
  *
  * @see https://trpc.io/docs/server/context
  */
-export const createTRPCContext = async (opts: { headers: Headers }) => {
-  const session = await auth.api.getSession({
-    headers: opts.headers,
-  });
-  return {
-    db,
-    session,
-    ...opts,
-  };
+export const createTRPCContext = async ({
+  headers,
+  resHeaders = new Headers(),
+}: {
+  headers: Headers;
+  /** HTTP 响应头，会话续期时写入 Set-Cookie */
+  resHeaders?: Headers;
+}) => {
+  const session = await renewSession(headers, resHeaders);
+  return { db, session, headers };
 };
 
 const enLocaleError = z.locales.en().localeError;
@@ -74,6 +75,23 @@ function toZhMessage(issue: core.$ZodIssue): string {
   return subPath ? `${subPath}：${message}` : message;
 }
 
+// 未捕获异常（如 DrizzleQueryError）的 message 含 SQL 与参数，只保留在服务端日志
+function publicMessage(error: TRPCError): string {
+  const isUnhandled =
+    error.code === 'INTERNAL_SERVER_ERROR' &&
+    error.cause !== undefined &&
+    !(error.cause instanceof TRPCError);
+  return isUnhandled ? 'Internal server error' : error.message;
+}
+
+// 审计日志里的失败原因；入参校验失败时逐行列出「字段：原因」
+function auditErrorMessage(error: TRPCError): string {
+  if (!(error.cause instanceof ZodError)) return publicMessage(error);
+  return error.cause.issues
+    .map((issue) => [...issue.path.slice(0, 1), toZhMessage(issue)].join('：'))
+    .join('\n');
+}
+
 /**
  * 2. INITIALIZATION
  *
@@ -84,14 +102,9 @@ function toZhMessage(issue: core.$ZodIssue): string {
 const t = initTRPC.context<typeof createTRPCContext>().create({
   transformer: superjson,
   errorFormatter({ shape, error }) {
-    // 未捕获异常（如 DrizzleQueryError）的 message 含 SQL 与参数，不返回给客户端
-    const isUnhandled =
-      error.code === 'INTERNAL_SERVER_ERROR' &&
-      error.cause !== undefined &&
-      !(error.cause instanceof TRPCError);
     return {
       ...shape,
-      message: isUnhandled ? 'Internal server error' : shape.message,
+      message: publicMessage(error),
       data: {
         ...shape.data,
         zodError:
@@ -143,7 +156,10 @@ export const publicProcedure = t.procedure;
  */
 export const protectedProcedure = t.procedure.use(({ ctx, next }) => {
   if (!ctx.session?.user) {
-    throw new TRPCError({ code: 'UNAUTHORIZED' });
+    throw new TRPCError({
+      code: 'UNAUTHORIZED',
+      message: '登录已过期，请在新标签页登录后重试',
+    });
   }
   return next({
     ctx: {
@@ -182,7 +198,7 @@ function sanitizeInput(input: unknown): unknown {
  *
  * 设计：写入采用 fire-and-forget（不 await），让业务响应不被 DB I/O 阻塞。
  * Standalone 长进程下，Node 事件循环会自然 flush 写入；如果未来迁移到 serverless
- * 需要响应后保活异步任务，请改用 next/server 的 after() 包裹 writeLog。
+ * 需要响应后保活异步任务，请改用 next/server 的 after() 执行写入。
  *
  * 日志清理（保留窗口）已从此中间件移除：原先每条 mutation 都额外查 systemConfig
  * 3 个 key，吞性能。改为按需在 getAuditLogStats / setAuditPurgeConfig 入口触发。
@@ -198,38 +214,22 @@ const auditMiddleware = t.middleware(
     const ip = rawIp === 'unknown' ? null : rawIp;
     const ua = ctx.headers.get('user-agent') ?? null;
 
-    const writeLog = (values: typeof adminAuditLog.$inferInsert) => {
-      void db
-        .insert(adminAuditLog)
-        .values(values)
-        .catch((err) => console.error('[AuditLog] 写入失败:', err));
-    };
-
-    try {
-      const result = await next({ ctx });
-      writeLog({
+    // 后续过程出错时 next() 返回 ok: false，不会抛出
+    const result = await next({ ctx });
+    void db
+      .insert(adminAuditLog)
+      .values({
         userId: sessionUser.id,
         userEmail: sessionUser.email,
         action: path,
         input: sanitizeInput(rawInput) as Record<string, unknown>,
-        result: 'success',
+        result: result.ok ? 'success' : 'error',
+        errorMessage: result.ok ? null : auditErrorMessage(result.error),
         ipAddress: ip,
         userAgent: ua,
-      });
-      return result;
-    } catch (error) {
-      writeLog({
-        userId: sessionUser.id,
-        userEmail: sessionUser.email,
-        action: path,
-        input: sanitizeInput(rawInput) as Record<string, unknown>,
-        result: 'error',
-        errorMessage: error instanceof Error ? error.message : 'Unknown error',
-        ipAddress: ip,
-        userAgent: ua,
-      });
-      throw error;
-    }
+      })
+      .catch((err) => console.error('[AuditLog] 写入失败:', err));
+    return result;
   },
 );
 
