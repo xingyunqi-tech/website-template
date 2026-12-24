@@ -86,6 +86,7 @@ jobs:
       AUTH_METHOD: email-password
       DISABLE_AUTH_RATE_LIMIT: "true"
       ALLOW_UNTRUSTED_CLIENT_IP: "true"
+      RATE_LIMIT_GLOBAL_IP: 5000/60000
       ADMIN_EMAILS: e2e-admin@test.local
       E2E_ADMIN_EMAIL: e2e-admin@test.local
       E2E_ADMIN_PASSWORD: E2e-Passw0rd!

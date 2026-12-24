@@ -107,6 +107,96 @@ test.describe('后台编辑器', () => {
   });
 });
 
+test.describe('文章列表', () => {
+  test.skip(!email || !password, '未配置 E2E_ADMIN_EMAIL / E2E_ADMIN_PASSWORD');
+
+  const PAGE_SIZE = 20;
+  let ids: number[] = [];
+  let createdCategory: number | undefined;
+  let stamp: string;
+
+  test.beforeEach(async ({ page }, info) => {
+    await signIn(page);
+    stamp = `${Date.now()}-${info.workerIndex}`;
+    ids = [];
+    for (let i = 0; i <= PAGE_SIZE; i++) {
+      ids.push(
+        await createPost(page, `列表 ${stamp} ${i}`, `list-${stamp}-${i}`),
+      );
+    }
+  });
+
+  test.afterEach(async ({ page }) => {
+    for (const id of ids) {
+      const res = await page.request.post('/api/trpc/posts.adminDelete', {
+        data: { json: { id } },
+      });
+      // 用例里已经删掉的返回 404
+      expect([200, 404]).toContain(res.status());
+    }
+    if (createdCategory !== undefined) {
+      await trpcMutation(page, 'postCategories.adminDelete', {
+        json: { id: createdCategory },
+      });
+      createdCategory = undefined;
+    }
+  });
+
+  test('删掉末页最后一条后显示前一页', async ({ page }) => {
+    await page.goto('/admin/posts');
+    await page.getByPlaceholder(/搜索/).fill(stamp);
+    await page.getByPlaceholder(/搜索/).press('Enter');
+    const rows = page.getByRole('row').filter({ hasText: stamp });
+    await expect(rows).toHaveCount(PAGE_SIZE);
+    await page.getByRole('listitem', { name: '2', exact: true }).click();
+    await expect(rows).toHaveCount(1);
+
+    await rows.getByRole('button', { name: /删\s*除/ }).click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: /删\s*除|确\s*定/ })
+      .click();
+    await expect(rows).toHaveCount(PAGE_SIZE);
+    const secondPage = page.getByRole('listitem', { name: '2', exact: true });
+    await expect(secondPage).toHaveCount(0);
+
+    // 内容再次超过一页时，第二页可以打开
+    ids.push(await createPost(page, `列表 ${stamp} 新`, `list-${stamp}-new`));
+    await rows.first().getByRole('switch').click();
+    await secondPage.click();
+    await expect(rows).toHaveCount(1);
+  });
+
+  test('在第二页切换到案例时，从第一页开始', async ({ page }) => {
+    // 案例视图依赖 cases 分类；数据库里没有时由用例创建并清理
+    const res = await page.request.get('/api/trpc/postCategories.list');
+    const body = (await res.json()) as {
+      result: { data: { json: { slug: string }[] } };
+    };
+    if (!body.result.data.json.some((c) => c.slug === 'cases')) {
+      const { id } = await trpcMutation<{ id: number }>(
+        page,
+        'postCategories.adminCreate',
+        { json: { name: '案例', slug: 'cases', sortOrder: 0 } },
+      );
+      createdCategory = id;
+    }
+    await page.goto('/admin/posts');
+    await page.getByRole('listitem', { name: '2', exact: true }).click();
+    await expect(
+      page.getByRole('listitem', { name: '2', exact: true }),
+    ).toHaveClass(/ant-pagination-item-active/);
+    const request = page.waitForRequest(
+      (req) =>
+        req.url().includes('posts.adminList') &&
+        decodeURIComponent(req.url()).includes('"categoryId"'),
+    );
+    await page.getByRole('menuitem', { name: '案例' }).click();
+    await expect(page).toHaveURL(/view=cases/);
+    expect(decodeURIComponent((await request).url())).toContain('"page":1');
+  });
+});
+
 test.describe('文章分类', () => {
   test.skip(!email || !password, '未配置 E2E_ADMIN_EMAIL / E2E_ADMIN_PASSWORD');
 

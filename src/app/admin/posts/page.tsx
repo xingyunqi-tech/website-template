@@ -15,7 +15,7 @@ import {
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useSearchParams } from 'next/navigation';
-import { Suspense, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { EllipsisCell } from '@/components/antd/EllipsisCell';
 import { isTranslated } from '@/components/antd/TranslationFields';
 import { useFrontendConfig } from '@/hooks/use-frontend-config';
@@ -35,17 +35,24 @@ const PAGE_SIZE = 20;
 export default function AdminPostsPage() {
   return (
     <Suspense>
-      <AdminPostsView />
+      <AdminPostsSwitch />
     </Suspense>
   );
 }
 
-function AdminPostsView() {
+// /admin/posts?view=cases：只管理「案例」分类下的文章。
+// 两个视图的页码和筛选条件互相独立，用 key 隔开
+function AdminPostsSwitch() {
+  const casesView = useSearchParams().get('view') === 'cases';
+  return (
+    <AdminPostsView casesView={casesView} key={casesView ? 'cases' : 'posts'} />
+  );
+}
+
+function AdminPostsView({ casesView }: { casesView: boolean }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { message, modal } = App.useApp();
-  // /admin/posts?view=cases：只管理「案例」分类下的文章
-  const casesView = useSearchParams().get('view') === 'cases';
   const noun = casesView ? '案例' : '文章';
   const casesSlug = useFrontendConfig().cases?.category;
 
@@ -66,7 +73,7 @@ function AdminPostsView() {
   );
   const casesId = categories?.find((c) => c.slug === casesSlug)?.id;
 
-  const { data, isLoading, refetch } = useQuery({
+  const { data, isLoading, isFetching } = useQuery({
     ...trpc.posts.adminList.queryOptions({
       page,
       pageSize: PAGE_SIZE,
@@ -80,11 +87,22 @@ function AdminPostsView() {
     enabled: !casesView || casesId !== undefined,
   });
 
+  // 当前页超出范围时（例如删掉了末页最后一条）回到最后一页；缓存里的总数可能过期，等读取完再判断
+  const lastPage = Math.max(1, Math.ceil((data?.total ?? 0) / PAGE_SIZE));
+  const outOfRange = !!data && !isFetching && page > lastPage;
+  useEffect(() => {
+    if (outOfRange) setPage(lastPage);
+  }, [outOfRange, lastPage]);
+
+  /** 内容变化会影响每一页，让列表的所有缓存失效 */
+  const refreshLists = () =>
+    void queryClient.invalidateQueries(trpc.posts.adminList.pathFilter());
+
   const del = useMutation(
     trpc.posts.adminDelete.mutationOptions({
       onSuccess: () => {
         message.success('已删除');
-        void refetch();
+        refreshLists();
       },
       onError: () => message.error('删除失败'),
     }),
@@ -93,7 +111,7 @@ function AdminPostsView() {
     trpc.posts.adminTogglePublish.mutationOptions({
       onSuccess: (_, vars) => {
         message.success(vars.isPublished ? '已上线' : '已下线');
-        void refetch();
+        refreshLists();
       },
       onError: () => message.error('操作失败'),
     }),
@@ -336,7 +354,7 @@ function AdminPostsView() {
           key={editor.session}
           noun={noun}
           onClosed={() => setEditor(null)}
-          onSaved={() => void refetch()}
+          onSaved={refreshLists}
         />
       )}
     </PageBody>
