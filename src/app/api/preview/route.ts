@@ -1,7 +1,8 @@
 import { draftMode } from 'next/headers';
+import { redirect } from 'next/navigation';
 import { NextResponse } from 'next/server';
 import { isValidSlug } from '@/lib/slug';
-import { auth } from '@/server/better-auth';
+import { getSession } from '@/server/better-auth/server';
 import { isAdminEmail } from '@/server/services/admin-check';
 
 const PREVIEW_PATHS = {
@@ -10,18 +11,18 @@ const PREVIEW_PATHS = {
 } as const;
 
 export async function GET(request: Request) {
-  const session = await auth.api.getSession({ headers: request.headers });
+  const session = await getSession();
   if (!session?.user || !isAdminEmail(session.user.email)) {
     return NextResponse.json({ error: '无权限' }, { status: 403 });
   }
 
-  const url = new URL(request.url);
-  const type = url.searchParams.get('type');
-  const slug = url.searchParams.get('slug') ?? '';
+  const { searchParams } = new URL(request.url);
+  const type = searchParams.get('type');
+  const slug = searchParams.get('slug') ?? '';
   if ((type !== 'post' && type !== 'page') || !isValidSlug(slug)) {
     return NextResponse.json({ error: '参数错误' }, { status: 400 });
   }
 
   (await draftMode()).enable();
-  return NextResponse.redirect(new URL(PREVIEW_PATHS[type](slug), url));
+  redirect(PREVIEW_PATHS[type](slug));
 }
