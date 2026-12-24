@@ -91,9 +91,7 @@ export const leadsRouter = createTRPCRouter({
     .mutation(async ({ input: raw, ctx }) => {
       const { website, elapsedMs, ...input } = raw;
       const ip = getClientIp(ctx.headers);
-      const { allowed, retryAfterMs } = await contactLimiter.check(
-        `lead:${ip}`,
-      );
+      const { allowed, retryAfterMs } = await contactLimiter.check(ip);
       if (!allowed) {
         throw new TRPCError({
           code: 'TOO_MANY_REQUESTS',

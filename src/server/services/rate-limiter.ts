@@ -152,17 +152,24 @@ async function getBackend(): Promise<LimiterBackend> {
 }
 
 export class RateLimiter {
+  private readonly name: string;
   private readonly maxRequests: number;
   private readonly windowMs: number;
 
-  constructor(maxRequests: number, windowMs: number) {
+  /** name 区分不同用途的限流器，同一个 key 在各限流器中独立计数 */
+  constructor(name: string, maxRequests: number, windowMs: number) {
+    this.name = name;
     this.maxRequests = maxRequests;
     this.windowMs = windowMs;
   }
 
   async check(key: string): Promise<RateLimitResult> {
     const backend = await getBackend();
-    return backend.check(key, this.maxRequests, this.windowMs);
+    return backend.check(
+      `${this.name}:${key}`,
+      this.maxRequests,
+      this.windowMs,
+    );
   }
 }
 
@@ -189,21 +196,33 @@ export function parseRateLimit(
 }
 
 function rl(
+  name: string,
   envValue: string | undefined,
   defaultMax: number,
   defaultWindowMs: number,
 ) {
   return new RateLimiter(
+    name,
     ...parseRateLimit(envValue, defaultMax, defaultWindowMs),
   );
 }
 
-export const uploadLimiter = rl(env.RATE_LIMIT_UPLOAD, 30, 60_000);
-export const contactLimiter = rl(env.RATE_LIMIT_CONTACT, 3, 60_000);
-export const globalIpLimiter = rl(env.RATE_LIMIT_GLOBAL_IP, 60, 60_000);
+export const uploadLimiter = rl('upload', env.RATE_LIMIT_UPLOAD, 30, 60_000);
+export const contactLimiter = rl('contact', env.RATE_LIMIT_CONTACT, 3, 60_000);
+export const globalIpLimiter = rl(
+  'global',
+  env.RATE_LIMIT_GLOBAL_IP,
+  60,
+  60_000,
+);
 // 登录/验证端点限流：仅覆盖登录与验证尝试，验证本身另有 better-auth allowedAttempts 兜底，
 // 阈值可宽松，避免共享 NAT 出口 IP 时误伤正常用户。
-export const authIpLimiter = rl(env.RATE_LIMIT_AUTH_IP, 20, 60_000);
+export const authIpLimiter = rl('auth', env.RATE_LIMIT_AUTH_IP, 20, 60_000);
 // 验证码发送限流：仅覆盖 send-verification-otp 这类有成本（邮件）的端点，与验证端点分离，
 // 防止「发送 1 次 + 验证 1 次」就占满登录额度。
-export const otpSendLimiter = rl(env.RATE_LIMIT_OTP_SEND, 10, 60_000);
+export const otpSendLimiter = rl(
+  'otp-send',
+  env.RATE_LIMIT_OTP_SEND,
+  10,
+  60_000,
+);
