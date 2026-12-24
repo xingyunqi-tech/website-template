@@ -119,6 +119,8 @@ pnpm dev
 
 限流与审计依赖客户端 IP。应用须经受信代理（nginx / CDN）转发并设置 `TRUST_PROXY_HEADERS=true`（docker-compose 部署默认如此）；生产环境为 `false` 时启动报错，确需直连运行时设置 `ALLOW_UNTRUSTED_CLIENT_IP=true`，此时所有请求共用一个限流计数。
 
+Nginx 容器前还有宿主机 nginx 或云负载均衡时，需设置 `TRUSTED_PROXY_CIDR`，否则所有访客会被识别为同一个 IP。
+
 ### 认证方式
 
 通过 `AUTH_METHOD` 切换：

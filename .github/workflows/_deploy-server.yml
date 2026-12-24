@@ -94,7 +94,7 @@ jobs:
           port: ${{ secrets.PORT || 22 }}
           username: ${{ secrets.USER }}
           key: ${{ secrets.SSH_KEY }}
-          source: "deploy/manage.sh,deploy/docker-compose.yml,deploy/docker-compose.https.yml,deploy/nginx.conf,deploy/nginx.https.conf,deploy/.env.example"
+          source: "deploy/manage.sh,deploy/docker-compose.yml,deploy/docker-compose.https.yml,deploy/nginx.conf.template,deploy/nginx.https.conf,deploy/.env.example"
           target: ${{ secrets.DEPLOY_PATH }}
           strip_components: 1
           overwrite: true

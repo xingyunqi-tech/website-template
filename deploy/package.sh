@@ -13,7 +13,7 @@
 #   ├── website-app_<hash>.tar      # Next.js 应用镜像
 #   ├── website-nginx_<hash>.tar    # Nginx 镜像
 #   ├── docker-compose.yml           # compose 编排文件
-#   ├── nginx.conf                   # nginx 配置
+#   ├── nginx.conf.template          # nginx 配置模板
 #   └── .env.example                 # 环境变量模板
 
 set -euo pipefail
@@ -88,7 +88,7 @@ prepare_deployment_files() {
 
     # 复制部署所需的配置文件
     cp deploy/docker-compose.yml deploy_package/
-    cp deploy/nginx.conf deploy_package/
+    cp deploy/nginx.conf.template deploy_package/
     cp .env.example deploy_package/
     cp deploy/manage.sh deploy_package/
 

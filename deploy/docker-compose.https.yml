@@ -8,7 +8,7 @@
 #
 # 注意 compose 合并语义：ports / volumes 都是数组，默认按 append 合并 —
 # 所以这里追加 443 端口与 nginx.https.conf 挂载，主 compose 里的 80 端口和
-# nginx.conf 仍然生效，HTTP/HTTPS 双入口共存。
+# nginx.conf.template 仍然生效，HTTP/HTTPS 双入口共存。
 
 services:
   website-nginx:

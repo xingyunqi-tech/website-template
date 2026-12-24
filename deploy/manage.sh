@@ -187,7 +187,7 @@ update_deploy() {
         is_first_deploy=true
     fi
     [ -f "docker-compose.yml" ] && cp docker-compose.yml docker-compose.yml.bak
-    [ -f "nginx.conf" ] && cp nginx.conf nginx.conf.bak
+    [ -f "nginx.conf.template" ] && cp nginx.conf.template nginx.conf.template.bak
 
     # 从包中更新文件（不覆盖 .env）
     cp "$pkg_dir/build_info.sh" build_info.sh
@@ -197,9 +197,9 @@ update_deploy() {
         cp "$pkg_dir/docker-compose.yml" docker-compose.yml
         log_info "已更新 docker-compose.yml"
     fi
-    if [ -f "$pkg_dir/nginx.conf" ]; then
-        cp "$pkg_dir/nginx.conf" nginx.conf
-        log_info "已更新 nginx.conf"
+    if [ -f "$pkg_dir/nginx.conf.template" ]; then
+        cp "$pkg_dir/nginx.conf.template" nginx.conf.template
+        log_info "已更新 nginx.conf.template"
     fi
     if [ -f "$pkg_dir/manage.sh" ]; then
         cp "$pkg_dir/manage.sh" manage.sh
@@ -234,7 +234,7 @@ update_deploy() {
     log_info "等待服务就绪（10s）..."
     sleep 10
     if [ "$up_ok" = true ] && health_check 3; then
-        rm -f build_info.sh.bak docker-compose.yml.bak nginx.conf.bak
+        rm -f build_info.sh.bak docker-compose.yml.bak nginx.conf.template.bak
         log_info "=========================================="
         log_info "更新成功！当前版本: ${COMMIT_HASH:-${APP_IMAGE##*:}}"
         log_info "=========================================="
@@ -244,7 +244,7 @@ update_deploy() {
         log_error "健康检查失败！"
         dump_failure_logs
         if [ "$is_first_deploy" = true ]; then
-            rm -f docker-compose.yml.bak nginx.conf.bak
+            rm -f docker-compose.yml.bak nginx.conf.template.bak
             log_error "首次部署失败，请检查 .env 配置和容器日志："
             log_blue "  $0 logs"
             exit 1
@@ -253,7 +253,7 @@ update_deploy() {
         log_error "正在回滚到上一版本..."
         mv build_info.sh.bak build_info.sh
         [ -f "docker-compose.yml.bak" ] && mv docker-compose.yml.bak docker-compose.yml
-        [ -f "nginx.conf.bak" ] && mv nginx.conf.bak nginx.conf
+        [ -f "nginx.conf.template.bak" ] && mv nginx.conf.template.bak nginx.conf.template
         set -a; source build_info.sh; set +a
         if docker compose up -d --force-recreate; then
             log_error "已回滚到上一版本，请检查新版本问题"
