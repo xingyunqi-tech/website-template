@@ -48,7 +48,10 @@ export const auth = betterAuth({
   baseURL: env.BETTER_AUTH_URL,
   trustedOrigins: env.BETTER_AUTH_URL ? [env.BETTER_AUTH_URL] : [],
   // 密码账号由 scripts/seed-admin.ts 创建；disableSignUp 禁用注册端点，外部无法自行注册。
-  emailAndPassword: { enabled: true, disableSignUp: true },
+  emailAndPassword: {
+    enabled: method === 'email-password',
+    disableSignUp: true,
+  },
   session: {
     expiresIn: 60 * 60, // 1 小时过期
     updateAge: 5 * 60, // 活跃用户每 5 分钟自动续期
