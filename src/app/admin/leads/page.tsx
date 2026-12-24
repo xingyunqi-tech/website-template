@@ -17,9 +17,12 @@ import type { ColumnsType } from 'antd/es/table';
 import { useState } from 'react';
 import { EllipsisCell } from '@/components/antd/EllipsisCell';
 import {
+  LEAD_EMAIL_STATUS_BADGE_COLORS,
+  LEAD_EMAIL_STATUS_LABELS,
   LEAD_STATUS_BADGE_COLORS,
   LEAD_STATUS_LABELS,
   LEAD_STATUSES,
+  type LeadEmailStatus,
   type LeadStatus,
   toSelectOptions,
 } from '@/constants/leads';
@@ -145,6 +148,17 @@ export default function AdminLeadsView() {
         <Badge
           color={LEAD_STATUS_BADGE_COLORS[v as LeadStatus]}
           text={LEAD_STATUS_LABELS[v as LeadStatus] ?? v}
+        />
+      ),
+    },
+    {
+      title: '通知邮件',
+      dataIndex: 'emailSendStatus',
+      width: 110,
+      render: (v: LeadEmailStatus) => (
+        <Badge
+          color={LEAD_EMAIL_STATUS_BADGE_COLORS[v]}
+          text={LEAD_EMAIL_STATUS_LABELS[v]}
         />
       ),
     },
@@ -278,6 +292,17 @@ export default function AdminLeadsView() {
             )}
             <Descriptions.Item label="提交时间">
               {dayjs(selected.createdAt).format('YYYY-MM-DD HH:mm:ss')}
+            </Descriptions.Item>
+            <Descriptions.Item label="通知邮件">
+              <Badge
+                color={LEAD_EMAIL_STATUS_BADGE_COLORS[selected.emailSendStatus]}
+                text={LEAD_EMAIL_STATUS_LABELS[selected.emailSendStatus]}
+              />
+              {selected.emailSendStatus === 'failed' && selected.emailError && (
+                <div style={{ marginTop: 4, wordBreak: 'break-word' }}>
+                  <Text type="danger">{selected.emailError}</Text>
+                </div>
+              )}
             </Descriptions.Item>
             {selected.message && (
               <Descriptions.Item label="留言">

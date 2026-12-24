@@ -24,6 +24,19 @@ export const LEAD_STATUS_BADGE_COLORS: Record<LeadStatus, string> = {
   closed: 'default',
 };
 
+// 新咨询通知邮件的发送状态
+export type LeadEmailStatus = 'pending' | 'sent' | 'failed';
+export const LEAD_EMAIL_STATUS_LABELS: Record<LeadEmailStatus, string> = {
+  pending: '待发送',
+  sent: '已发送',
+  failed: '发送失败',
+};
+export const LEAD_EMAIL_STATUS_BADGE_COLORS: Record<LeadEmailStatus, string> = {
+  pending: 'default',
+  sent: 'green',
+  failed: 'red',
+};
+
 // 联系表单各字段的最大长度，表单与接口校验共用
 export const LEAD_FIELD_MAX = {
   firstName: 128,

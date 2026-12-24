@@ -1,6 +1,7 @@
 import type { BetterAuthPlugin } from 'better-auth';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
+import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { emailOTP } from 'better-auth/plugins';
 
 import { env } from '@/env';
@@ -8,7 +9,7 @@ import { parseAuthMethod } from '@/lib/auth-methods';
 import { db } from '@/server/db';
 import { account, session, user, verification } from '@/server/db/auth-schema';
 import { isAdminEmail } from '@/server/services/admin-check';
-import { sendEmailOtp } from '@/server/services/email';
+import { canSendEmail, sendEmailOtp } from '@/server/services/email';
 import { parseRateLimit } from '@/server/services/rate-limiter';
 
 const useSecureCookies = env.BETTER_AUTH_URL?.startsWith('https://') ?? false;
@@ -70,6 +71,17 @@ export const auth = betterAuth({
       // proxy authIpLimiter 双重兜底，这里放宽。
       '/sign-in/email-otp': otpRule(env.RATE_LIMIT_OTP_VERIFY, 10, 60_000),
     },
+  },
+  hooks: {
+    // better-auth 只把发信异常记日志，接口仍返回成功；SMTP 未配置时在此报错。
+    // 判断与邮箱无关，不会泄露哪些邮箱是管理员
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path === '/email-otp/send-verification-otp' && !canSendEmail()) {
+        throw new APIError('SERVICE_UNAVAILABLE', {
+          message: '邮件服务未配置，无法发送验证码，请联系管理员',
+        });
+      }
+    }),
   },
   database: drizzleAdapter(db, {
     provider: 'pg',

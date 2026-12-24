@@ -15,6 +15,10 @@ function esc(s: string): string {
 
 let transporter: Transporter | null = null;
 
+/** 当前环境能否发出邮件；开发环境打印到控制台，视为可用 */
+export const canSendEmail = () =>
+  env.NODE_ENV !== 'production' || !!(env.SMTP_USER && env.SMTP_PASS);
+
 function getTransporter(): Transporter {
   if (transporter) return transporter;
 

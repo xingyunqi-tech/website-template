@@ -1,5 +1,9 @@
 import { index, integer, serial, uniqueIndex } from 'drizzle-orm/pg-core';
-import type { LeadSource, LeadStatus } from '@/constants/leads';
+import type {
+  LeadEmailStatus,
+  LeadSource,
+  LeadStatus,
+} from '@/constants/leads';
 import type {
   ContentTranslations,
   NameTranslations,
@@ -29,6 +33,7 @@ export const leads = createTable(
     // 用于运营在 admin/leads 列表看到 email 是否成功通知，失败时可手动补发或排查。
     emailSendStatus: d
       .varchar('email_send_status', { length: 16 })
+      .$type<LeadEmailStatus>()
       .notNull()
       .default('pending'),
     emailError: d.text('email_error'),
