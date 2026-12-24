@@ -73,6 +73,12 @@ export const auth = betterAuth({
       // 导致「先输错再输对」也被判为「操作太频繁」。暴力破解已由 allowedAttempts 与
       // proxy authIpLimiter 双重兜底，这里放宽。
       '/sign-in/email-otp': otpRule(env.RATE_LIMIT_OTP_VERIFY, 10, 60_000),
+      // 与 proxy 的 otpSendLimiter 使用同一阈值；插件默认 3次/60s
+      '/email-otp/send-verification-otp': otpRule(
+        env.RATE_LIMIT_OTP_SEND,
+        10,
+        60_000,
+      ),
     },
   },
   hooks: {
