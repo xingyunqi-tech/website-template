@@ -13,7 +13,7 @@ import {
   Tag,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { EllipsisCell } from '@/components/antd/EllipsisCell';
 import {
   collectTranslations,
@@ -22,6 +22,8 @@ import {
   type TranslatedBodies,
 } from '@/components/antd/TranslationFields';
 import { RichTextEditor } from '@/components/RichTextEditor';
+import { useDiscardConfirm } from '@/hooks/use-discard-confirm';
+import { UploadScope, useUploadScope } from '@/hooks/use-upload';
 import type { ContentTranslations } from '@/lib/content-translations';
 import dayjs from '@/lib/dayjs';
 import { slugify, validateSlugField } from '@/lib/slug';
@@ -48,29 +50,20 @@ interface PageForm {
 export default function AdminPagesPage() {
   const trpc = useTRPC();
   const { message, modal } = App.useApp();
-  const [editingId, setEditingId] = useState<number | 'new' | null>(null);
+  // session 每次打开都递增，用作 key，让每次编辑从全新的状态开始
+  const [editing, setEditing] = useState<{
+    session: number;
+    pageId: number | null;
+  } | null>(null);
+  const sessionRef = useRef(0);
+  const openEditor = (pageId: number | null) => {
+    sessionRef.current += 1;
+    setEditing({ session: sessionRef.current, pageId });
+  };
 
   const { data, isLoading, refetch } = useQuery(
     trpc.pages.adminList.queryOptions(),
   );
-  const detail = useQuery({
-    ...trpc.pages.adminGet.queryOptions({
-      id: typeof editingId === 'number' ? editingId : 0,
-    }),
-    enabled: typeof editingId === 'number',
-    // 每次打开都从服务端读取最新内容，编辑期间不自动重新读取
-    gcTime: 0,
-    staleTime: 0,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-  });
-
-  useEffect(() => {
-    if (!detail.isError) return;
-    message.error(trpcErrorMessage(detail.error, '读取页面失败'));
-    setEditingId(null);
-  }, [detail.isError, detail.error, message]);
-
   const onError = (err: { message: string }) =>
     message.error(err.message || '操作失败');
 
@@ -129,7 +122,7 @@ export default function AdminPagesPage() {
       width: 210,
       render: (_, r) => (
         <Space>
-          <Button onClick={() => setEditingId(r.id)} size="small" type="link">
+          <Button onClick={() => openEditor(r.id)} size="small" type="link">
             编辑
           </Button>
           <Button
@@ -178,9 +171,6 @@ export default function AdminPagesPage() {
     },
   ];
 
-  const closeModal = () => setEditingId(null);
-  const loadingDetail = typeof editingId === 'number' && !detail.data;
-
   return (
     <div style={{ padding: 24 }}>
       <div
@@ -190,7 +180,7 @@ export default function AdminPagesPage() {
           justifyContent: 'flex-end',
         }}
       >
-        <Button onClick={() => setEditingId('new')} type="primary">
+        <Button onClick={() => openEditor(null)} type="primary">
           + 添加页面
         </Button>
       </div>
@@ -204,36 +194,92 @@ export default function AdminPagesPage() {
         size="middle"
       />
 
-      <Drawer
-        destroyOnHidden
-        onClose={closeModal}
-        open={editingId !== null}
-        size="min(980px, 94vw)"
-        title={editingId === 'new' ? '添加页面' : '编辑页面'}
-      >
-        {loadingDetail ? (
-          <Spin style={{ display: 'block', margin: '48px auto' }} />
-        ) : (
+      {editing && (
+        <PageDrawer
+          key={editing.session}
+          onClosed={() => setEditing(null)}
+          onSaved={() => void refetch()}
+          pageId={editing.pageId}
+        />
+      )}
+    </div>
+  );
+}
+
+/** 单页编辑抽屉，挂载即打开；pageId 为 null 表示新建 */
+function PageDrawer({
+  pageId,
+  onSaved,
+  onClosed,
+}: {
+  pageId: number | null;
+  onSaved: () => void;
+  /** 关闭动画结束后调用 */
+  onClosed: () => void;
+}) {
+  const trpc = useTRPC();
+  const { message } = App.useApp();
+  const confirmDiscard = useDiscardConfirm();
+  const { uploading, report } = useUploadScope();
+  const [open, setOpen] = useState(true);
+  const [dirty, setDirty] = useState(false);
+  const detail = useQuery({
+    ...trpc.pages.adminGet.queryOptions({ id: pageId ?? 0 }),
+    enabled: pageId !== null,
+    // 每次打开都从服务端读取最新内容，编辑期间不自动重新读取
+    gcTime: 0,
+    staleTime: 0,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+
+  useEffect(() => {
+    if (!detail.isError) return;
+    message.error(trpcErrorMessage(detail.error, '读取页面失败'));
+    setOpen(false);
+  }, [detail.isError, detail.error, message]);
+
+  return (
+    <Drawer
+      afterOpenChange={(visible) => {
+        if (!visible) onClosed();
+      }}
+      destroyOnHidden
+      onClose={() => confirmDiscard(dirty || uploading, () => setOpen(false))}
+      open={open}
+      size="min(980px, 94vw)"
+      title={pageId === null ? '添加页面' : '编辑页面'}
+    >
+      {pageId !== null && !detail.data ? (
+        <Spin style={{ display: 'block', margin: '48px auto' }} />
+      ) : (
+        <UploadScope value={report}>
           <PageEditor
-            initial={editingId === 'new' ? null : (detail.data ?? null)}
-            key={editingId ?? 'none'}
+            initial={detail.data ?? null}
+            onDirty={() => setDirty(true)}
             onSaved={() => {
               message.success('已保存');
-              closeModal();
-              void refetch();
+              setOpen(false);
+              onSaved();
             }}
+            uploading={uploading}
           />
-        )}
-      </Drawer>
-    </div>
+        </UploadScope>
+      )}
+    </Drawer>
   );
 }
 
 function PageEditor({
   initial,
+  uploading,
+  onDirty,
   onSaved,
 }: {
   initial: PageDetail | null;
+  /** 有文件正在上传，此时不能保存 */
+  uploading: boolean;
+  onDirty: () => void;
   onSaved: () => void;
 }) {
   const trpc = useTRPC();
@@ -284,6 +330,7 @@ function PageEditor({
       layout="vertical"
       onFinish={handleSubmit}
       onValuesChange={(changed: Partial<PageForm>) => {
+        onDirty();
         if (
           !initial &&
           changed.title !== undefined &&
@@ -317,7 +364,10 @@ function PageEditor({
             <Form.Item label="正文">
               <RichTextEditor
                 defaultValue={content}
-                onChange={setContent}
+                onChange={(html) => {
+                  setContent(html);
+                  onDirty();
+                }}
                 onUploadError={(msg) => message.error(msg)}
               />
             </Form.Item>
@@ -325,20 +375,22 @@ function PageEditor({
         }
         bodies={bodies}
         editorKey={initial?.id ?? 'new'}
-        onBodyChange={(locale, html) =>
-          setBodies((prev) => ({ ...prev, [locale]: html }))
-        }
+        onBodyChange={(locale, html) => {
+          setBodies((prev) => ({ ...prev, [locale]: html }));
+          onDirty();
+        }}
         onUploadError={(msg) => message.error(msg)}
         summaryRows={2}
       />
       <Form.Item>
         <Button
           block
+          disabled={uploading}
           htmlType="submit"
           loading={create.isPending || update.isPending}
           type="primary"
         >
-          保存
+          {uploading ? '上传中…' : '保存'}
         </Button>
       </Form.Item>
     </Form>

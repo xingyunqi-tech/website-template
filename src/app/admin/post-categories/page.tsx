@@ -24,7 +24,8 @@ export default function AdminPostCategoriesPage() {
   const { message, modal } = App.useApp();
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<CategoryItem | null>(null);
-  const [form] = Form.useForm<CategoryForm>();
+  // 每次打开都递增，用作 key，让表单从全新的状态开始
+  const [session, setSession] = useState(0);
 
   const { data, isLoading, refetch } = useQuery(
     trpc.postCategories.list.queryOptions(),
@@ -80,6 +81,7 @@ export default function AdminPostCategoriesPage() {
 
   const openEdit = (r: CategoryItem | null) => {
     setEditing(r);
+    setSession((n) => n + 1);
     setModalOpen(true);
   };
 
@@ -170,56 +172,71 @@ export default function AdminPostCategoriesPage() {
         open={modalOpen}
         title={editing ? '编辑分类' : '添加分类'}
       >
-        <Form<CategoryForm>
-          form={form}
-          initialValues={editing ?? undefined}
-          layout="vertical"
-          onFinish={handleSubmit}
-          onValuesChange={(changed: Partial<CategoryForm>) => {
-            if (
-              !editing &&
-              changed.name !== undefined &&
-              !form.isFieldTouched('slug')
-            ) {
-              form.setFieldValue('slug', slugify(changed.name));
-            }
-          }}
-          preserve={false}
-          style={{ marginTop: 16 }}
-        >
-          <Form.Item label="名称" name="name" rules={[{ required: true }]}>
-            <Input maxLength={64} />
-          </Form.Item>
-          {TRANSLATION_LANGUAGES.map((l) => (
-            <Form.Item
-              extra={`/${l.code} 下显示；留空时回退默认语言的名称`}
-              key={l.locale}
-              label={`名称（${l.label}）`}
-              name={['translations', l.locale, 'name']}
-            >
-              <Input lang={l.htmlLang} maxLength={64} />
-            </Form.Item>
-          ))}
-          <Form.Item
-            extra="用于列表筛选地址 /posts?category=<别名>"
-            label="URL 别名"
-            name="slug"
-            rules={[{ required: true }, { validator: validateSlugField }]}
-          >
-            <Input placeholder="例如 news" />
-          </Form.Item>
-          <Form.Item>
-            <Button
-              block
-              htmlType="submit"
-              loading={create.isPending || update.isPending}
-              type="primary"
-            >
-              保存
-            </Button>
-          </Form.Item>
-        </Form>
+        <CategoryEditor
+          editing={editing}
+          key={session}
+          onSubmit={handleSubmit}
+          saving={create.isPending || update.isPending}
+        />
       </Modal>
     </div>
+  );
+}
+
+function CategoryEditor({
+  editing,
+  saving,
+  onSubmit,
+}: {
+  /** 要编辑的分类；null 表示新建 */
+  editing: CategoryItem | null;
+  saving: boolean;
+  onSubmit: (vals: CategoryForm) => void;
+}) {
+  const [form] = Form.useForm<CategoryForm>();
+  return (
+    <Form<CategoryForm>
+      form={form}
+      initialValues={editing ?? undefined}
+      layout="vertical"
+      onFinish={onSubmit}
+      onValuesChange={(changed: Partial<CategoryForm>) => {
+        if (
+          !editing &&
+          changed.name !== undefined &&
+          !form.isFieldTouched('slug')
+        ) {
+          form.setFieldValue('slug', slugify(changed.name));
+        }
+      }}
+      style={{ marginTop: 16 }}
+    >
+      <Form.Item label="名称" name="name" rules={[{ required: true }]}>
+        <Input maxLength={64} />
+      </Form.Item>
+      {TRANSLATION_LANGUAGES.map((l) => (
+        <Form.Item
+          extra={`/${l.code} 下显示；留空时回退默认语言的名称`}
+          key={l.locale}
+          label={`名称（${l.label}）`}
+          name={['translations', l.locale, 'name']}
+        >
+          <Input lang={l.htmlLang} maxLength={64} />
+        </Form.Item>
+      ))}
+      <Form.Item
+        extra="用于列表筛选地址 /posts?category=<别名>"
+        label="URL 别名"
+        name="slug"
+        rules={[{ required: true }, { validator: validateSlugField }]}
+      >
+        <Input placeholder="例如 news" />
+      </Form.Item>
+      <Form.Item>
+        <Button block htmlType="submit" loading={saving} type="primary">
+          保存
+        </Button>
+      </Form.Item>
+    </Form>
   );
 }

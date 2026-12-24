@@ -9,12 +9,12 @@ import {
 } from '@ant-design/icons';
 import { App, Upload } from 'antd';
 import { useRef, useState } from 'react';
+import { useUpload } from '@/hooks/use-upload';
 import {
   UPLOAD_INPUT_ACCEPT,
   UPLOAD_MAX_SIZE_MB,
   type UploadAccept,
   UploadError,
-  uploadToServer,
 } from '@/lib/upload-client';
 
 type AcceptType = Exclude<UploadAccept, 'video'>;
@@ -58,6 +58,7 @@ export function ImageUploader({
   placeholder,
 }: ImageUploaderProps) {
   const { message } = App.useApp();
+  const upload = useUpload();
   const [uploading, setUploading] = useState(false);
   const [hovered, setHovered] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -69,9 +70,7 @@ export function ImageUploader({
   async function handleUpload(file: File) {
     setUploading(true);
     try {
-      onChange(
-        await uploadToServer(file, { module, accept, maxSizeMb: limit }),
-      );
+      onChange(await upload(file, { module, accept, maxSizeMb: limit }));
     } catch (err) {
       message.error(
         err instanceof UploadError ? err.message : '上传失败，请重试',

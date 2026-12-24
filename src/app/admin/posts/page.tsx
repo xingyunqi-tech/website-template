@@ -5,10 +5,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   App,
   Button,
-  Card,
-  DatePicker,
-  Drawer,
-  Form,
   Input,
   Segmented,
   Select,
@@ -19,38 +15,19 @@ import {
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useSearchParams } from 'next/navigation';
-import { Suspense, useState } from 'react';
+import { Suspense, useRef, useState } from 'react';
 import { EllipsisCell } from '@/components/antd/EllipsisCell';
-import { ImageUploader } from '@/components/antd/ImageUploader';
-import {
-  collectTranslations,
-  initialBodies,
-  isTranslated,
-  LocaleTabs,
-  type TranslatedBodies,
-} from '@/components/antd/TranslationFields';
-import { RichTextEditor } from '@/components/RichTextEditor';
+import { isTranslated } from '@/components/antd/TranslationFields';
 import { useFrontendConfig } from '@/hooks/use-frontend-config';
 import { TRANSLATION_LANGUAGES } from '@/i18n/config';
-import type { ContentTranslations } from '@/lib/content-translations';
-import dayjs, { type Dayjs } from '@/lib/dayjs';
-import { formatSiteDate, withSiteDate } from '@/lib/site-date';
-import { validateSlugField } from '@/lib/slug';
+import { formatSiteDate } from '@/lib/site-date';
 import { type TrpcErrorLike, trpcErrorMessage } from '@/lib/trpc/error-message';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc/react';
 import { PageBody, Toolbar } from '../_components/PageBody';
+import { type PostDetail, PostDrawer } from './_components/PostDrawer';
 
 type PostItem = RouterOutputs['posts']['adminList']['items'][number];
-type PostDetail = RouterOutputs['posts']['adminGet'];
 type StatusFilter = 'all' | 'published' | 'draft';
-
-const POST_FIELD_LABELS = {
-  title: '标题',
-  slug: 'URL 别名',
-  summary: '摘要',
-  content: '正文',
-  coverImage: '封面图片',
-};
 
 const PAGE_SIZE = 20;
 
@@ -72,17 +49,17 @@ function AdminPostsView() {
   const noun = casesView ? '案例' : '文章';
   const casesSlug = useFrontendConfig().cases?.category;
 
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [editing, setEditing] = useState<PostDetail | null>(null);
+  // session 每次打开都递增，用作 key，让每次编辑从全新的状态开始
+  const [editor, setEditor] = useState<{
+    session: number;
+    initial: PostDetail | null;
+  } | null>(null);
+  const sessionRef = useRef(0);
   const [openingId, setOpeningId] = useState<number | null>(null);
-  const [coverImage, setCoverImage] = useState<string>('');
-  const [content, setContent] = useState('');
-  const [bodies, setBodies] = useState<TranslatedBodies>({});
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<number | 'none' | undefined>();
   const [status, setStatus] = useState<StatusFilter>('all');
-  const [form] = Form.useForm();
 
   const { data: categories } = useQuery(
     trpc.postCategories.list.queryOptions(),
@@ -103,26 +80,6 @@ function AdminPostsView() {
     enabled: !casesView || casesId !== undefined,
   });
 
-  const onError = (err: TrpcErrorLike) =>
-    message.error(trpcErrorMessage(err, '操作失败', POST_FIELD_LABELS));
-  const onSaved = (text: string) => () => {
-    message.success(text);
-    setDrawerOpen(false);
-    void refetch();
-  };
-
-  const create = useMutation(
-    trpc.posts.adminCreate.mutationOptions({
-      onSuccess: onSaved('已添加'),
-      onError,
-    }),
-  );
-  const update = useMutation(
-    trpc.posts.adminUpdate.mutationOptions({
-      onSuccess: onSaved('已保存'),
-      onError,
-    }),
-  );
   const del = useMutation(
     trpc.posts.adminDelete.mutationOptions({
       onSuccess: () => {
@@ -142,12 +99,9 @@ function AdminPostsView() {
     }),
   );
 
-  const openCreate = () => {
-    setEditing(null);
-    setCoverImage('');
-    setContent('');
-    setBodies(initialBodies(null));
-    setDrawerOpen(true);
+  const openEditor = (initial: PostDetail | null) => {
+    sessionRef.current += 1;
+    setEditor({ session: sessionRef.current, initial });
   };
 
   const openEdit = async (r: PostItem) => {
@@ -158,41 +112,11 @@ function AdminPostsView() {
         staleTime: 0,
         gcTime: 0,
       });
-      setEditing(detail);
-      setCoverImage(detail.coverImage ?? '');
-      setContent(detail.content ?? '');
-      setBodies(initialBodies(detail.translations));
-      setDrawerOpen(true);
+      openEditor(detail);
     } catch (err) {
       message.error(trpcErrorMessage(err as TrpcErrorLike, `读取${noun}失败`));
     } finally {
       setOpeningId(null);
-    }
-  };
-
-  const handleSubmit = (vals: Record<string, unknown>) => {
-    const payload = {
-      ...vals,
-      publishedAt: withSiteDate(
-        editing?.publishedAt ?? new Date(),
-        (vals.publishedAt as Dayjs).format('YYYY-MM-DD'),
-      ),
-      content,
-      slug: (vals.slug as string | undefined)?.trim() ?? '',
-      categoryId: (vals.categoryId as number | undefined) ?? null,
-      summary: (vals.summary as string | undefined)?.trim() || null,
-      translations: collectTranslations(
-        vals.translations as ContentTranslations | undefined,
-        bodies,
-      ),
-      coverImage: coverImage || null,
-    };
-    if (editing) {
-      update.mutate({ id: editing.id, ...payload } as Parameters<
-        typeof update.mutate
-      >[0]);
-    } else {
-      create.mutate(payload as Parameters<typeof create.mutate>[0]);
     }
   };
 
@@ -335,7 +259,11 @@ function AdminPostsView() {
     <PageBody>
       <Toolbar
         actions={
-          <Button icon={<PlusOutlined />} onClick={openCreate} type="primary">
+          <Button
+            icon={<PlusOutlined />}
+            onClick={() => openEditor(null)}
+            type="primary"
+          >
             添加{noun}
           </Button>
         }
@@ -401,131 +329,16 @@ function AdminPostsView() {
         size="middle"
       />
 
-      <Drawer
-        destroyOnHidden
-        extra={
-          <Space>
-            <Button onClick={() => setDrawerOpen(false)}>取消</Button>
-            <Button
-              loading={create.isPending || update.isPending}
-              onClick={() => form.submit()}
-              type="primary"
-            >
-              保存
-            </Button>
-          </Space>
-        }
-        onClose={() => setDrawerOpen(false)}
-        open={drawerOpen}
-        size="min(1180px, 94vw)"
-        title={editing ? `编辑${noun}` : `添加${noun}`}
-      >
-        <Form
-          form={form}
-          initialValues={
-            editing
-              ? {
-                  ...editing,
-                  categoryId: editing.categoryId ?? undefined,
-                  publishedAt: dayjs(formatSiteDate(editing.publishedAt)),
-                }
-              : {
-                  publishedAt: dayjs(formatSiteDate(new Date())),
-                  // 在案例入口里新建，默认归到案例分类
-                  categoryId: casesView ? casesId : undefined,
-                }
-          }
-          layout="vertical"
-          onFinish={handleSubmit}
-          onFinishFailed={() => message.error('请先填写必填项')}
-          preserve={false}
-        >
-          {/* 左边按语言分页签写内容，右边是与语言无关的发布设置 */}
-          <div
-            style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              alignItems: 'flex-start',
-              gap: 24,
-            }}
-          >
-            <div style={{ flex: '1 1 560px', minWidth: 0 }}>
-              <LocaleTabs
-                base={
-                  <>
-                    <Form.Item
-                      label="标题"
-                      name="title"
-                      rules={[{ required: true, message: '请填写标题' }]}
-                    >
-                      <Input maxLength={512} />
-                    </Form.Item>
-                    <Form.Item
-                      extra="用于列表与 SEO 描述，留空则从正文自动截取"
-                      label="摘要"
-                      name="summary"
-                    >
-                      <Input.TextArea maxLength={512} rows={3} showCount />
-                    </Form.Item>
-                    <Form.Item label="正文">
-                      <RichTextEditor
-                        defaultValue={content}
-                        key={editing?.id ?? 'new'}
-                        onChange={setContent}
-                        onUploadError={(msg) => message.error(msg)}
-                      />
-                    </Form.Item>
-                  </>
-                }
-                bodies={bodies}
-                editorKey={editing?.id ?? 'new'}
-                onBodyChange={(locale, html) =>
-                  setBodies((prev) => ({ ...prev, [locale]: html }))
-                }
-                onUploadError={(msg) => message.error(msg)}
-              />
-            </div>
-            <Card
-              size="small"
-              style={{ flex: '0 1 320px', position: 'sticky', top: 0 }}
-              title="发布设置"
-            >
-              <Form.Item label="分类" name="categoryId">
-                <Select
-                  allowClear
-                  options={(categories ?? []).map((c) => ({
-                    value: c.id,
-                    label: c.name,
-                  }))}
-                  placeholder="未分类"
-                />
-              </Form.Item>
-              <Form.Item
-                label="发布日期"
-                name="publishedAt"
-                rules={[{ required: true, message: '请选择发布日期' }]}
-              >
-                <DatePicker style={{ width: '100%' }} />
-              </Form.Item>
-              <Form.Item
-                extra="地址为 /posts/<别名>；留空则根据标题自动生成"
-                label="URL 别名"
-                name="slug"
-                rules={[{ validator: validateSlugField }]}
-              >
-                <Input placeholder="例如 company-news-2026" />
-              </Form.Item>
-              <Form.Item label="封面图片" style={{ marginBottom: 0 }}>
-                <ImageUploader
-                  module="portal"
-                  onChange={(url) => setCoverImage(url ?? '')}
-                  value={coverImage}
-                />
-              </Form.Item>
-            </Card>
-          </div>
-        </Form>
-      </Drawer>
+      {editor && (
+        <PostDrawer
+          defaultCategoryId={casesView ? casesId : undefined}
+          initial={editor.initial}
+          key={editor.session}
+          noun={noun}
+          onClosed={() => setEditor(null)}
+          onSaved={() => void refetch()}
+        />
+      )}
     </PageBody>
   );
 }

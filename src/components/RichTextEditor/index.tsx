@@ -10,11 +10,11 @@ import {
 } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { type ReactNode, useRef, useState } from 'react';
+import { useUpload } from '@/hooks/use-upload';
 import {
   UPLOAD_INPUT_ACCEPT,
   type UploadAccept,
   UploadError,
-  uploadToServer,
 } from '@/lib/upload-client';
 import {
   AlignCenterIcon,
@@ -79,6 +79,7 @@ export function RichTextEditor({
   onUploadError = (msg) => window.alert(msg),
   minHeight = 360,
 }: RichTextEditorProps) {
+  const upload = useUpload();
   const [uploading, setUploading] = useState(0);
   const editorRef = useRef<Editor | null>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
@@ -89,7 +90,7 @@ export function RichTextEditor({
       const kind = forced ?? mediaKind(file);
       if (!kind) continue;
       setUploading((n) => n + 1);
-      uploadToServer(file, { module: uploadModule, accept: kind })
+      upload(file, { module: uploadModule, accept: kind })
         .then((src) => {
           if (editorRef.current) insertMedia(editorRef.current, kind, src);
         })

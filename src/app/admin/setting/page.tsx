@@ -1,7 +1,8 @@
 'use client';
 
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  Alert,
   Anchor,
   App,
   Button,
@@ -14,7 +15,13 @@ import {
   Typography,
   theme,
 } from 'antd';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useState,
+} from 'react';
 import ConfigEditor, {
   countMissingTranslations,
   type EditMode,
@@ -23,11 +30,13 @@ import ConfigEditor, {
   SchemaForm,
 } from '@/components/antd/ConfigEditor';
 import { frontendConfigSchema } from '@/constants/frontend-config';
+import { UploadScope, useUploadScope } from '@/hooks/use-upload';
 import { TRANSLATION_LANGUAGES } from '@/i18n/config';
 import type { JsonSchema } from '@/lib/config-schema';
 import { type FrontendConfig, mergeConfig } from '@/lib/frontend-config';
+import { isSameValue, mergeDraft } from '@/lib/merge-draft';
 import { trpcErrorMessage } from '@/lib/trpc/error-message';
-import { useTRPC } from '@/lib/trpc/react';
+import { type RouterOutputs, useTRPC } from '@/lib/trpc/react';
 
 const SECTIONS = Object.entries(frontendConfigSchema) as [
   keyof FrontendConfig,
@@ -35,6 +44,17 @@ const SECTIONS = Object.entries(frontendConfigSchema) as [
 ][];
 
 const sectionId = (key: string) => `setting-${key}`;
+
+const sectionTitle = (key: string | undefined) =>
+  SECTIONS.find(([k]) => k === key)?.[1].title ?? key ?? '';
+
+type StoredConfig = RouterOutputs['page']['getFrontendConfig'];
+
+/** 某一版本的完整配置；version 是乐观锁的版本号 */
+const toSnapshot = (stored: StoredConfig | undefined) => ({
+  config: mergeConfig(stored?.value),
+  version: stored?.updatedAt?.toISOString() ?? null,
+});
 
 const BUILTIN_LINKS: LinkOption[] = [
   { label: '首页', value: '/' },
@@ -48,6 +68,7 @@ const BUILTIN_LINKS: LinkOption[] = [
 export default function AdminSettingPage() {
   const { token } = theme.useToken();
   const trpc = useTRPC();
+  const queryClient = useQueryClient();
   const { message, modal } = App.useApp();
   const {
     data: stored,
@@ -72,25 +93,64 @@ export default function AdminSettingPage() {
     ],
     [categoryList, pageList],
   );
-  // 持有读取时的 updatedAt 作为乐观锁版本号，保存/重置时回传给后端
-  const expectedUpdatedAt = useMemo(
-    () =>
-      stored?.updatedAt instanceof Date
-        ? stored.updatedAt.toISOString()
-        : (stored?.updatedAt ?? null),
-    [stored?.updatedAt],
+  const latest = useMemo(() => toSnapshot(stored), [stored]);
+  // draft 基于哪个版本修改而来；保存时用它的版本号做乐观锁
+  const [base, setBase] = useState(latest);
+  const [draft, setDraft] = useState(base.config);
+  // 编辑期间合并过别人的修改时，列出双方都改过的区块；null 表示没有合并过
+  const [mergedWith, setMergedWith] = useState<string[] | null>(null);
+  const [editMode, setEditMode] = useState<EditMode>('visual');
+  // 加载圈等水合完成后再显示：配置查询在服务端和浏览器首帧的加载状态可能不同，
+  // 直接用它决定首帧结构会造成水合不一致
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => setHydrated(true), []);
+  const [jsonError, setJsonError] = useState<string | null>(null);
+  const { uploading, report } = useUploadScope();
+
+  const isDirty = useMemo(
+    () => !isSameValue(draft, base.config),
+    [draft, base],
   );
 
-  const handleConflict = useCallback(() => {
-    void message.error('配置已被其他管理员修改，已为你拉取最新版本');
+  const rebaseDraft = useEffectEvent(() => {
+    // JSON 有语法错误时，编辑器里的文本还没进入 draft，等改好再合并
+    if (jsonError || latest.version === base.version) return;
+    const { value, conflicts } = mergeDraft(base.config, draft, latest.config);
+    if (isDirty) {
+      const sections = conflicts.map(([key]) => sectionTitle(key));
+      setMergedWith((prev) => [...new Set([...(prev ?? []), ...sections])]);
+    }
+    setBase(latest);
+    setDraft(value);
+  });
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 读到新版本或 JSON 恢复有效时触发
+  useEffect(() => rebaseDraft(), [latest, jsonError]);
+
+  /** 保存成功后以服务端返回的内容为基准；提交之后又改动的部分留在草稿里 */
+  const acceptSaved = async (
+    saved: StoredConfig,
+    submitted: FrontendConfig,
+  ) => {
+    const queryKey = trpc.page.getFrontendConfig.queryKey();
+    // 进行中的读取可能带回保存前的内容；等取消完成再写入缓存
+    await queryClient.cancelQueries({ queryKey });
+    const next = toSnapshot(saved);
+    queryClient.setQueryData(queryKey, saved);
+    setBase(next);
+    setDraft((cur) => mergeDraft(submitted, cur, next.config).value);
+    setMergedWith(null);
+  };
+
+  const handleConflict = () => {
+    void message.warning('配置刚被其他管理员修改，请确认合并结果后重新保存');
     void refetch();
-  }, [message, refetch]);
+  };
 
   const saveMutation = useMutation(
     trpc.page.saveFrontendConfig.mutationOptions({
-      onSuccess: () => {
+      onSuccess: (saved, vars) => {
         message.success('配置已保存');
-        void refetch();
+        return acceptSaved(saved, vars.value as FrontendConfig);
       },
       onError: (err) => {
         if (err.data?.code === 'CONFLICT') {
@@ -105,9 +165,9 @@ export default function AdminSettingPage() {
   );
   const resetMutation = useMutation(
     trpc.page.saveFrontendConfig.mutationOptions({
-      onSuccess: () => {
+      onSuccess: (saved) => {
         message.success('已恢复默认配置');
-        void refetch();
+        return acceptSaved(saved, draft);
       },
       onError: (err) => {
         if (err.data?.code === 'CONFLICT') {
@@ -119,28 +179,7 @@ export default function AdminSettingPage() {
     }),
   );
 
-  const savedConfig = useMemo(
-    () => mergeConfig(stored?.value ?? {}),
-    [stored?.value],
-  );
-  const [draft, setDraft] = useState<FrontendConfig>(savedConfig);
-  const [editMode, setEditMode] = useState<EditMode>('visual');
-  // 加载圈等水合完成后再显示：配置查询在服务端和浏览器首帧的加载状态可能不同，
-  // 直接用它决定首帧结构会造成水合不一致
-  const [hydrated, setHydrated] = useState(false);
-  useEffect(() => setHydrated(true), []);
-  const [jsonError, setJsonError] = useState<string | null>(null);
-
-  useEffect(() => {
-    setDraft(savedConfig);
-  }, [savedConfig]);
-
-  const isDirty = useMemo(
-    () => JSON.stringify(draft) !== JSON.stringify(savedConfig),
-    [draft, savedConfig],
-  );
-
-  const canSave = isDirty && !jsonError;
+  const canSave = isDirty && !jsonError && !uploading;
 
   // 各语言还有多少个字段没翻译，显示在页头，改完即时更新
   const missing = useMemo(
@@ -157,8 +196,8 @@ export default function AdminSettingPage() {
       void message.error('请先修正 JSON 格式错误');
       return;
     }
-    saveMutation.mutate({ value: draft, expectedUpdatedAt });
-  }, [saveMutation, draft, jsonError, message, expectedUpdatedAt]);
+    saveMutation.mutate({ value: draft, expectedUpdatedAt: base.version });
+  }, [saveMutation, draft, jsonError, message, base.version]);
 
   const handleReset = useCallback(() => {
     modal.confirm({
@@ -166,10 +205,10 @@ export default function AdminSettingPage() {
       content: '确定要恢复默认配置吗？所有自定义修改将丢失。',
       centered: true,
       onOk: () => {
-        resetMutation.mutate({ value: {}, expectedUpdatedAt });
+        resetMutation.mutate({ value: {}, expectedUpdatedAt: base.version });
       },
     });
-  }, [resetMutation, modal, expectedUpdatedAt]);
+  }, [resetMutation, modal, base.version]);
 
   const visualDisabledTip =
     jsonError && editMode === 'code' ? '请先修正 JSON 格式错误' : '';
@@ -233,77 +272,95 @@ export default function AdminSettingPage() {
             onClick={handleSave}
             type="primary"
           >
-            保存配置
+            {uploading ? '上传中…' : '保存配置'}
           </Button>
         </Space>
       </div>
 
-      <Spin spinning={hydrated && isLoading}>
-        {editMode === 'visual' ? (
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '180px minmax(0, 1fr)',
-              gap: 24,
-              alignItems: 'start',
-            }}
-          >
-            <Anchor
-              items={SECTIONS.map(([key, section]) => ({
-                key,
-                href: `#${sectionId(key)}`,
-                title: section.title,
-              }))}
-              offsetTop={104}
-              targetOffset={112}
-            />
-            <LinkOptionsContext value={linkOptions}>
-              <div
-                style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
-              >
-                {SECTIONS.map(([key, section]) => (
-                  <Card
-                    id={sectionId(key)}
-                    key={key}
-                    style={{ scrollMarginTop: 112 }}
-                    title={
-                      <div style={{ padding: '4px 0' }}>
-                        <div>{section.title}</div>
-                        {'description' in section && section.description && (
-                          <Typography.Text
-                            style={{ fontSize: 13, fontWeight: 400 }}
-                            type="secondary"
-                          >
-                            {section.description}
-                          </Typography.Text>
-                        )}
-                      </div>
-                    }
-                  >
-                    <SchemaForm
-                      onChange={(v) =>
-                        setDraft((prev) => ({ ...prev, [key]: v }))
+      {mergedWith && (
+        <Alert
+          closable
+          description={
+            mergedWith.length > 0
+              ? `双方都改过的内容保留了你的版本，请核对：${mergedWith.join('、')}`
+              : '你的修改都已保留，确认后即可保存。'
+          }
+          onClose={() => setMergedWith(null)}
+          showIcon
+          style={{ marginBottom: 16 }}
+          title="其他管理员更新了配置，已合并到你的草稿"
+          type="warning"
+        />
+      )}
+
+      <UploadScope value={report}>
+        <Spin spinning={hydrated && isLoading}>
+          {editMode === 'visual' ? (
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: '180px minmax(0, 1fr)',
+                gap: 24,
+                alignItems: 'start',
+              }}
+            >
+              <Anchor
+                items={SECTIONS.map(([key, section]) => ({
+                  key,
+                  href: `#${sectionId(key)}`,
+                  title: section.title,
+                }))}
+                offsetTop={104}
+                targetOffset={112}
+              />
+              <LinkOptionsContext value={linkOptions}>
+                <div
+                  style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
+                >
+                  {SECTIONS.map(([key, section]) => (
+                    <Card
+                      id={sectionId(key)}
+                      key={key}
+                      style={{ scrollMarginTop: 112 }}
+                      title={
+                        <div style={{ padding: '4px 0' }}>
+                          <div>{section.title}</div>
+                          {'description' in section && section.description && (
+                            <Typography.Text
+                              style={{ fontSize: 13, fontWeight: 400 }}
+                              type="secondary"
+                            >
+                              {section.description}
+                            </Typography.Text>
+                          )}
+                        </div>
                       }
-                      schema={section.properties}
-                      value={(draft[key] ?? {}) as Record<string, unknown>}
-                    />
-                  </Card>
-                ))}
-              </div>
-            </LinkOptionsContext>
-          </div>
-        ) : (
-          <Card>
-            <ConfigEditor
-              mode="code"
-              onChange={(v) => setDraft(v as FrontendConfig)}
-              onValidityChange={setJsonError}
-              schema={frontendConfigSchema}
-              value={draft}
-            />
-          </Card>
-        )}
-      </Spin>
+                    >
+                      <SchemaForm
+                        onChange={(v) =>
+                          setDraft((prev) => ({ ...prev, [key]: v }))
+                        }
+                        schema={section.properties}
+                        value={(draft[key] ?? {}) as Record<string, unknown>}
+                      />
+                    </Card>
+                  ))}
+                </div>
+              </LinkOptionsContext>
+            </div>
+          ) : (
+            <Card>
+              <ConfigEditor
+                mode="code"
+                onChange={(v) => setDraft(v as FrontendConfig)}
+                onValidityChange={setJsonError}
+                schema={frontendConfigSchema}
+                value={draft}
+              />
+            </Card>
+          )}
+        </Spin>
+      </UploadScope>
     </div>
   );
 }
