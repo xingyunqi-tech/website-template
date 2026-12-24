@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { cacheLife, cacheTag } from 'next/cache';
+import { connection } from 'next/server';
 import { env } from '@/env';
 import { alternateHrefs, HTML_LANG, LANGS, type Lang } from '@/i18n/config';
 import { PAGES_TAG, POSTS_TAG } from '@/server/services/cache-tags';
@@ -35,7 +36,9 @@ const STATIC_PATHS = [
   { path: '/contact', priority: 0.5 },
 ];
 
-export default function sitemap(): Promise<MetadataRoute.Sitemap> {
+// BETTER_AUTH_URL 是运行时变量，按请求读取
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  await connection();
   return buildSitemap();
 }
 
