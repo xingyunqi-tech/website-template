@@ -114,6 +114,6 @@ EXPOSE 3000
 ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
 
-# 启动顺序：解析 DATABASE_URL（直传或 Secrets Manager）→ 迁移 → 可选 seed → server
+# 启动顺序：解析 DATABASE_URL（直传或 Secrets Manager）→ 迁移 → 可选 seed（内容为空时）→ server
 # 用 set -e 保证任一步失败立刻退容器（让 compose 的 on-failure 介入而不是带病运行）
-CMD ["sh", "-c", "set -e; DATABASE_URL=$(node resolve-db-url.mjs) || exit 1; export DATABASE_URL; node migrate.mjs; if [ \"$RUN_SEEDS\" = 'true' ]; then node seed.mjs; fi; if [ -n \"$SEED_ADMIN_EMAIL\" ]; then node seed-admin.mjs; fi; exec node server.js"]
+CMD ["sh", "-c", "set -e; DATABASE_URL=$(node resolve-db-url.mjs) || exit 1; export DATABASE_URL; node migrate.mjs; if [ \"$RUN_SEEDS\" = 'true' ]; then node seed.mjs --if-empty; fi; if [ -n \"$SEED_ADMIN_EMAIL\" ]; then node seed-admin.mjs; fi; exec node server.js"]

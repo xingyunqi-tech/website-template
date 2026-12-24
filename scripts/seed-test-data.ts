@@ -20,13 +20,23 @@ const sslOptions = resolveDbSslOptions({
 const conn = postgres(databaseUrl, sslOptions);
 const db = drizzle(conn, { schema });
 
-async function seed() {
+type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+async function hasContent() {
+  const { posts, postCategories, pages, leads } = schema;
+  const totals = await Promise.all(
+    [posts, postCategories, pages, leads].map((table) => db.$count(table)),
+  );
+  return totals.some((total) => total > 0);
+}
+
+async function seed(tx: Transaction) {
   console.log('🌱 开始导入演示数据（会清空现有文章、分类、单页与咨询）...\n');
 
   console.log('🏷️ 导入文章分类...');
-  await db.delete(schema.posts);
-  await db.delete(schema.postCategories);
-  const categories = await db
+  await tx.delete(schema.posts);
+  await tx.delete(schema.postCategories);
+  const categories = await tx
     .insert(schema.postCategories)
     .values(categoryRows())
     .returning({ id: schema.postCategories.id });
@@ -36,7 +46,7 @@ async function seed() {
   const categoryIdBySlug = new Map(
     CATEGORIES.map(({ slug }, i) => [slug, categories[i]?.id ?? null]),
   );
-  await db.insert(schema.posts).values(
+  await tx.insert(schema.posts).values(
     POSTS.map((post) => ({
       slug: post.slug,
       categoryId: categoryIdBySlug.get(post.category) ?? null,
@@ -45,7 +55,7 @@ async function seed() {
       content: post.zh.content,
       translations: { 'en-US': post.en },
       // 月份按 1–12 书写，Date.UTC 的月份从 0 开始。
-      // 取 UTC 正午：页面按服务器本地时区显示日期，取零点会在西半球时区显示成前一天
+      // 取 UTC 正午，换算到站点时区仍是同一天
       publishedAt: new Date(
         Date.UTC(post.date[0], post.date[1] - 1, post.date[2], 12),
       ),
@@ -59,13 +69,13 @@ async function seed() {
   );
 
   console.log('📄 导入单页...');
-  await db.delete(schema.pages);
-  await db.insert(schema.pages).values(ABOUT);
+  await tx.delete(schema.pages);
+  await tx.insert(schema.pages).values(ABOUT);
   console.log('  ✓ 1 个单页（/about-us）');
 
   console.log('📮 导入用户咨询...');
-  await db.delete(schema.leads);
-  await db
+  await tx.delete(schema.leads);
+  await tx
     .insert(schema.leads)
     .values(LEADS.map((lead) => ({ ...lead, source: 'contact' as const })));
   console.log(`  ✓ ${LEADS.length} 条咨询`);
@@ -73,7 +83,16 @@ async function seed() {
   console.log('\n✅ 演示数据导入完成！');
 }
 
-seed()
+// --if-empty：已有内容时跳过，容器启动时使用
+async function main() {
+  if (process.argv.includes('--if-empty') && (await hasContent())) {
+    console.log('已有文章、分类、单页或咨询，跳过演示数据导入');
+    return;
+  }
+  await db.transaction(seed);
+}
+
+main()
   .then(() => process.exit(0))
   .catch((e) => {
     console.error('❌ 导入失败:', e);
