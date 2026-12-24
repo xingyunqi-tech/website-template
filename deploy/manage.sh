@@ -33,11 +33,14 @@ PORT="${HOST_PORT:-80}"
 # 自动叠加 HTTPS override：当部署目录存在 docker-compose.https.yml 时启用 SSL
 # （AWS EC2 走这个；阿里云 ECS 不拷该文件，自然按 HTTP 部署）
 # docker compose 原生通过 COMPOSE_FILE 环境变量按顺序合并多份 compose 文件
-COMPOSE_FILE="docker-compose.yml"
-if [ -f "docker-compose.https.yml" ]; then
-    COMPOSE_FILE="${COMPOSE_FILE}:docker-compose.https.yml"
-fi
-export COMPOSE_FILE
+select_compose_files() {
+    COMPOSE_FILE="docker-compose.yml"
+    if [ -f "docker-compose.https.yml" ]; then
+        COMPOSE_FILE="${COMPOSE_FILE}:docker-compose.https.yml"
+    fi
+    export COMPOSE_FILE
+}
+select_compose_files
 
 # 日志函数
 log_info() { echo -e "${GREEN}[INFO]${NC} $*"; }
@@ -234,7 +237,7 @@ update_deploy() {
     log_info "等待服务就绪（10s）..."
     sleep 10
     if [ "$up_ok" = true ] && health_check 3; then
-        rm -f build_info.sh.bak docker-compose.yml.bak nginx.conf.template.bak
+        rm -rf build_info.sh.bak docker-compose.yml.bak nginx.conf.template.bak "$DEPLOY_BACKUP_DIR"
         log_info "=========================================="
         log_info "更新成功！当前版本: ${COMMIT_HASH:-${APP_IMAGE##*:}}"
         log_info "=========================================="
@@ -304,6 +307,25 @@ compose_pull_with_retry() {
     return 1
 }
 
+# CI 同步部署文件前写入的备份（见 _deploy-server.yml），内容是最近一次部署成功的版本
+DEPLOY_BACKUP_DIR=".deploy-backup"
+
+# 恢复备份中的部署文件；备份里没有的文件视为新版本新增，一并删除
+restore_deploy_files() {
+    [ -f "${DEPLOY_BACKUP_DIR}/docker-compose.yml" ] || return 0
+    local f
+    for f in build_info.sh docker-compose.yml docker-compose.https.yml nginx.conf.template nginx.https.conf; do
+        if [ -f "${DEPLOY_BACKUP_DIR}/${f}" ]; then
+            cp -p "${DEPLOY_BACKUP_DIR}/${f}" "$f"
+        else
+            rm -f "$f"
+        fi
+    done
+    rm -rf "$DEPLOY_BACKUP_DIR"
+    select_compose_files
+    log_info "已恢复上一版本的镜像版本、compose 与 nginx 配置"
+}
+
 pull_deploy() {
     local app_image="${1:-}"
     local nginx_image="${2:-}"
@@ -349,6 +371,7 @@ EOF
         if [ "$is_first_deploy" = false ]; then
             mv build_info.sh.bak build_info.sh
             log_info "已恢复 build_info.sh"
+            restore_deploy_files
         fi
         exit 1
     fi
@@ -362,7 +385,7 @@ EOF
     log_info "等待服务就绪（10s）..."
     sleep 10
     if [ "$up_ok" = true ] && health_check 3; then
-        rm -f build_info.sh.bak
+        rm -rf build_info.sh.bak "$DEPLOY_BACKUP_DIR"
         log_info "=========================================="
         log_info "部署成功！当前版本: ${app_image##*:}"
         log_info "=========================================="
@@ -377,9 +400,10 @@ EOF
         fi
         log_error "正在回滚到上一版本..."
         mv build_info.sh.bak build_info.sh
+        restore_deploy_files
         set -a; source build_info.sh; set +a
         docker compose pull || log_warn "拉取旧版镜像失败，将尝试使用本地缓存"
-        if docker compose up -d --force-recreate; then
+        if docker compose up -d --force-recreate --remove-orphans; then
             log_error "已回滚到上一版本，请检查新版本问题"
         else
             log_error "回滚也失败！请手动检查容器状态"

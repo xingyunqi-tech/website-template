@@ -87,6 +87,28 @@ jobs:
       - name: Collect deploy files
         run: cp .env.example deploy/
 
+      # 供 manage.sh pull-deploy 失败时恢复；已有备份说明上次部署中断，保留其中的版本
+      - name: Backup deploy files
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
+        with:
+          host: ${{ secrets.HOST }}
+          port: ${{ secrets.PORT || 22 }}
+          username: ${{ secrets.USER }}
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            set -e
+            [ -d "${{ secrets.DEPLOY_PATH }}" ] || exit 0
+            cd "${{ secrets.DEPLOY_PATH }}"
+            if [ ! -f docker-compose.yml ] || [ ! -f build_info.sh ] || [ -d .deploy-backup ]; then
+              exit 0
+            fi
+            rm -rf .deploy-backup.tmp
+            mkdir .deploy-backup.tmp
+            for f in build_info.sh docker-compose.yml docker-compose.https.yml nginx.conf.template nginx.https.conf; do
+              if [ -f "$f" ]; then cp -p "$f" .deploy-backup.tmp/; fi
+            done
+            mv .deploy-backup.tmp .deploy-backup
+
       - name: Sync deploy files
         uses: appleboy/scp-action@917f8b81dfc1ccd331fef9e2d61bdc6c8be94634 # v0.1.7
         with:
