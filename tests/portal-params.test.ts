@@ -73,6 +73,7 @@ describe('isMalformedPortalUrl', () => {
       false,
     );
     expect(isMalformedPortalUrl(url('/posts/hello-world'))).toBe(false);
+    expect(isMalformedPortalUrl(url('/cases?page=2'))).toBe(false);
     expect(isMalformedPortalUrl(url('/about-us'))).toBe(false);
     expect(isMalformedPortalUrl(url('/contact?page=abc'))).toBe(false);
     expect(isMalformedPortalUrl(url('/_not-found'))).toBe(false);
@@ -81,6 +82,8 @@ describe('isMalformedPortalUrl', () => {
   it('非法页码、分类与别名判定为格式错误', () => {
     expect(isMalformedPortalUrl(url('/posts?page=abc'))).toBe(true);
     expect(isMalformedPortalUrl(url('/posts?page=1&page=2'))).toBe(true);
+    expect(isMalformedPortalUrl(url('/cases?page=abc'))).toBe(true);
+    expect(isMalformedPortalUrl(url('/cases?page=1&page=2'))).toBe(true);
     expect(isMalformedPortalUrl(url('/posts?category=News'))).toBe(true);
     expect(isMalformedPortalUrl(url('/posts/Hello_World'))).toBe(true);
     expect(isMalformedPortalUrl(url('/About'))).toBe(true);

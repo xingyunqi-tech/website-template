@@ -29,9 +29,15 @@ const pad = (n: number) => String(n).padStart(2, '0');
  */
 export function Showcase({
   items,
+  offset,
+  total,
   viewLabel,
 }: {
   items: ShowcaseItem[];
+  /** 本页第一个案例之前的案例数，用于编号 */
+  offset: number;
+  /** 全部案例数 */
+  total: number;
   viewLabel: string;
 }) {
   const rootRef = useRef<HTMLElement>(null);
@@ -80,7 +86,7 @@ export function Showcase({
         card.inert = distance > 0.5;
       });
       if (counterRef.current) {
-        counterRef.current.textContent = pad(Math.round(focus) + 1);
+        counterRef.current.textContent = pad(offset + Math.round(focus) + 1);
       }
     };
     const update = () => {
@@ -97,7 +103,7 @@ export function Showcase({
       window.removeEventListener('resize', update);
       pinned.removeEventListener('change', update);
     };
-  }, []);
+  }, [offset]);
 
   return (
     <section
@@ -125,7 +131,9 @@ export function Showcase({
                 ) : (
                   // 没有配图时用箱唛样式的封面：大编号、标签和条码
                   <span aria-hidden className={styles.mark}>
-                    <span className={styles.markNo}>{pad(idx + 1)}</span>
+                    <span className={styles.markNo}>
+                      {pad(offset + idx + 1)}
+                    </span>
                     <span className={styles.markTags}>
                       {item.tags.map((tag) => (
                         <span key={tag}>{tag}</span>
@@ -154,7 +162,7 @@ export function Showcase({
           ))}
         </div>
         <p aria-hidden className={styles.counter}>
-          <span ref={counterRef}>01</span> / {pad(items.length)}
+          <span ref={counterRef}>{pad(offset + 1)}</span> / {pad(total)}
         </p>
       </div>
     </section>

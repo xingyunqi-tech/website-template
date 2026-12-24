@@ -27,6 +27,10 @@ export function isMalformedPortalUrl(url: URL): boolean {
       parseCategoryParam(categories[0]) === null
     );
   }
+  if (url.pathname === '/cases') {
+    const pages = url.searchParams.getAll('page');
+    return pages.length > 1 || parsePageParam(pages[0]) === null;
+  }
   const detail = /^\/posts\/([^/]+)\/?$/.exec(url.pathname);
   if (detail?.[1] !== undefined) return !isValidSlug(detail[1]);
   const single = /^\/([^/_][^/]*)\/?$/.exec(url.pathname);
